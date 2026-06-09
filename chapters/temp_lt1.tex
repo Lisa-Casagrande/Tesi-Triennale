@@ -1,0 +1,85 @@
+% ---- Tabella comparativa 1 ------------------------------------------------
+{%
+\tiny
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.4}
+\arrayrulecolor{gray!40}
+\begin{longtable}{|p{2.8cm}|>{\centering}p{1.28cm}|>{\centering}p{1.28cm}|>{\centering}p{1.28cm}|>{\centering}p{1.28cm}|>{\centering}p{1.28cm}|>{\centering}p{1.28cm}|>{\centering}p{1.28cm}|>{\centering\arraybackslash}p{1.28cm}|}
+\caption{Tabella comparativa degli strumenti analizzati}
+\label{tab:tabellacomparativa} \\
+\hline
+\rowcolor{compHeaderBg}
+\textcolor{white}{\textbf{Requisito}} &
+\textcolor{white}{\textbf{n8n}} &
+\textcolor{white}{\textbf{Airflow}} &
+\textcolor{white}{\textbf{Apache NiFi}} &
+\textcolor{white}{\textbf{Mage.ai}} &
+\textcolor{white}{\textbf{Qlik}} &
+\textcolor{white}{\textbf{GCP Dataflow}} &
+\textcolor{white}{\textbf{Apache Spark}} &
+\textcolor{white}{\textbf{GCP Data Fusion}} \\
+\hline
+\endfirsthead
+\multicolumn{9}{l}{\tiny\tablename~\thetable~--~\textit{continua}} \\[2pt]
+\hline
+\rowcolor{compHeaderBg}
+\textcolor{white}{\textbf{Requisito}} &
+\textcolor{white}{\textbf{n8n}} &
+\textcolor{white}{\textbf{Airflow}} &
+\textcolor{white}{\textbf{Apache NiFi}} &
+\textcolor{white}{\textbf{Mage.ai}} &
+\textcolor{white}{\textbf{Qlik}} &
+\textcolor{white}{\textbf{GCP Dataflow}} &
+\textcolor{white}{\textbf{Apache Spark}} &
+\textcolor{white}{\textbf{GCP Data Fusion}} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+\multicolumn{9}{|l|}{\cellcolor{compSectionBg}\textcolor{white}{\textbf{DATI \& CONNETTORI}}} \\
+\hline
+CSV / XLSX / file posizionali & \csodd & \cparz & \csodd & \csodd & \csodd & \cparz & \csodd & \csodd \\ \hline
+MySQL / BigQuery               & \csodd & \cparz & \csodd & \csodd & \csodd & \csodd & \csodd & \csodd \\ \hline
+FTP import / export            & \csodd & \cparz & \csodd & \csodd & \cparz & \cparz & \cparz & \cparz \\ \hline
+API REST + SOAP                & \cparz & \cparz & \csodd & \cparz & \csodd & \clacun & \csodd & \csodd \\ \hline
+\multicolumn{9}{|l|}{\cellcolor{compSectionBg}\textcolor{white}{\textbf{ELABORAZIONE \& PERFORMANCE}}} \\
+\hline
+Volumi fino a 100k righe       & \cparz & \csodd & \clacun & \csodd & \csodd & \csodd & \csodd & \csodd \\ \hline
+Trasformazioni dati (ETL)      & \cparz & \clacun & \csodd & \csodd & \csodd & \cparz & \csodd & \csodd \\ \hline
+\multicolumn{9}{|l|}{\cellcolor{compSectionBg}\textcolor{white}{\textbf{ORCHESTRAZIONE \& OPERATIVIT\`A}}} \\
+\hline
+Schedulazione avanzata         & \cparz & \csodd & \csodd & \csodd & \clacun & \clacun & \csodd & \csodd \\ \hline
+Monitoraggio \& log            & \cparz & \csodd & \cparz & \csodd & \csodd & \cparz & \cparz & \csodd \\ \hline
+Interfaccia visuale            & \csodd & \clacun & \csodd & \clacun & \clacun & \clacun & \clacun & \csodd \\ \hline
+\multicolumn{9}{|l|}{\cellcolor{compSectionBg}\textcolor{white}{\textbf{INFRASTRUTTURA \& GOVERNANCE}}} \\
+\hline
+Deploy su GCP                  & \cparz & \csodd & \cparz & \csodd & \csodd & \cparz & \cparz & \csodd \\ \hline
+Scalabilit\`a                  & \cparz & \cparz & \cparz & \clacun & \csodd & \csodd & \csodd & \csodd \\ \hline
+Multi-tenant                   & \cparz & \cparz & \cparz & \clacun & \csodd & \cparz & \cparz & \csodd \\ \hline
+IAM / gestione ruoli           & \clacun & \cparz & \cparz & \clacun & \csodd & \csodd & \csodd & \csodd \\ \hline
+\multicolumn{9}{|l|}{\cellcolor{compSectionBg}\textcolor{white}{\textbf{COSTO}}} \\
+\hline
+Costo licenza &
+  \cellcolor{compOSbg}\textcolor{compOSfg}{Open source} &
+  \cellcolor{compOSbg}\textcolor{compOSfg}{Open source} &
+  \cellcolor{compOSbg}\textcolor{compOSfg}{Open source} &
+  \cellcolor{compIbridobg}\textcolor{compIbridofg}{Ibrido} &
+  \cellcolor{compEntBg}\textcolor{compEntFg}{Enterprise \$\$\$} &
+  \cellcolor{compPPUbg}\textcolor{compPPUfg}{Pay per use} &
+  \cellcolor{compOSbg}\textcolor{compOSfg}{Open source} &
+  \cellcolor{compPPUbg}\textcolor{compPPUfg}{Pay per use} \\ \hline
+\multicolumn{9}{|l|}{\cellcolor{compSectionBg}\textcolor{white}{\textbf{RUOLO}}} \\
+\hline
+Ruolo principale &
+  Automazione leggera &
+  Orchestrazione &
+  ETL + integrazione &
+  Pipeline Python &
+  ETL enterprise &
+  Processing &
+  Processing &
+  ETL visuale GCP \\
+\hline
+\end{longtable}
+\arrayrulecolor{black}
+}

@@ -1,0 +1,348 @@
+% Load variables
+\input{config/variables}
+\input{references/glossary_acronyms}
+
+% Define custom colors
+\definecolor{hyperColor}{HTML}{0B3EE3}
+\definecolor{tableGray}{HTML}{F5F5F7}
+\definecolor{veryPeri}{HTML}{6667ab}
+
+% Colors and symbols for the comparative analysis table (Chapter 4)
+\definecolor{compHeaderBg}{HTML}{1F3864}
+\definecolor{compSectionBg}{HTML}{2E75B6}
+\definecolor{symGreen}{HTML}{1E7A34}
+\definecolor{symYellow}{HTML}{DAA520}
+\definecolor{symRed}{HTML}{C00000}
+\definecolor{grigio}{HTML}{808080}
+
+\newcommand{\csodd}{\textcolor{symGreen}{\scalebox{1.5}{\ensuremath{\bullet}}}}
+\newcommand{\cparz}{%
+  \tikz[baseline=-0.8ex]{%
+    \draw[line width=0.6pt,color=symYellow](0,0)circle(0.85ex);%
+    \fill[color=symYellow](0,-0.85ex)arc(-90:90:0.85ex)--cycle;%
+  }%
+}
+\newcommand{\clacun}{\textcolor{symRed}{\scalebox{1.5}{\ensuremath{\times}}}}
+
+% Set line height
+\linespread{1.25}
+
+% Disable automatic paragraph indentation
+\setlength{\parindent}{0pt}
+
+% Custom hyphenation rules
+\hyphenation {
+    data-base
+    al-go-rithms
+    soft-ware
+}
+
+% Images path
+\graphicspath{{img/}}
+
+% Force page color, as some editors set a grayish color as default
+\pagecolor{white}
+
+% Better spacing for footnotes
+\setlength{\skip\footins}{5mm}
+\setlength{\footnotesep}{5mm}
+
+\setlength{\headheight}{14.5pt}
+\addtolength{\topmargin}{-2.45pt}
+
+% Add a subscript G to a glossary entry
+%\newcommand{\glox}{\textsubscript{{\textit{G}}}}  g in basso
+\newcommand{\glox}{\textsuperscript{{G}}}% g in alto e nera
+
+% Improvements the paragraph command
+\titleformat{\paragraph}
+{\normalfont\normalsize\bfseries}{\theparagraph}{1em}{}
+\titlespacing*{\paragraph}
+{0pt}{3.25ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+
+\titleformat{\subparagraph}
+{\normalfont\normalsize\bfseries}{\thesubparagraph}{1em}{}
+\titlespacing*{\subparagraph}
+{0pt}{3.25ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+
+% =============================================================
+% ENVIRONMENTS E COMANDI -- copiare nel preambolo o in un file .sty
+% =============================================================
+
+% ---- Indentazione TOC per i casi d'uso -------------------------
+% Gli UC sono registrati come subsubsection/paragraph/subparagraph
+% ma appaiono direttamente sotto una section (senza subsection intermedia),
+% perciò il rientro predefinito risulta eccessivo. Si riduce al livello
+% visivamente corretto.
+\setlength{\cftsubsubsecindent}{3.8em}   % allineato a subsection (era ~7 em)
+\setlength{\cftsubsubsecnumwidth}{0em}
+\setlength{\cftparaindent}{5.2em}         % sotto-UC    (era ~10 em)
+\setlength{\cftparanumwidth}{0em}
+\setlength{\cftsubparaindent}{6.6em}      % sotto-sotto-UC (era ~12 em)
+\setlength{\cftsubparanumwidth}{0em}
+
+% ---- Contatore e ambiente per i casi d'uso principali ----------
+\newcounter{usecase}
+\renewcommand{\theusecase}{\ifnum\value{usecase}<10 0\fi\arabic{usecase}}
+
+\newenvironment{usecase}[2][]% [label]{titolo}
+{%
+  \refstepcounter{usecase}%
+  \def\@uclabel{#1}%
+  \ifx\@uclabel\empty\else\label{uc:#1}\fi
+  \vspace{0.5em}%
+  \subsubsection*{UC\theusecase{}: #2}% chktex 8
+  \addcontentsline{toc}{subsubsection}{UC\theusecase{} - #2}% chktex 8
+}%
+{\medskip}
+
+% ---- Contatore e ambiente per i sotto-casi d'uso ---------------
+\newcounter{subusecase}[usecase]
+\renewcommand{\thesubusecase}{\theusecase.\arabic{subusecase}}
+
+\newenvironment{subusecase}[2][]% [label]{titolo}
+{%
+  \refstepcounter{subusecase}%
+  \def\@subuclabel{#1}%
+  \ifx\@subuclabel\empty\else\label{uc:#1}\fi
+  \vspace{0.3em}%
+  \paragraph*{UC\thesubusecase{}: #2}% chktex 8
+  \addcontentsline{toc}{paragraph}{UC\thesubusecase{} - #2}% chktex 8
+}%
+{\smallskip}
+
+% ---- Contatore e ambiente per i sotto-sotto-casi d'uso ---------
+\newcounter{subsubusecase}[subusecase]
+\renewcommand{\thesubsubusecase}{\thesubusecase.\arabic{subsubusecase}}
+
+\newenvironment{subsubusecase}[2][]% [label]{titolo}
+{%
+  \refstepcounter{subsubusecase}%
+  \def\@subsubuclabel{#1}%
+  \ifx\@subsubuclabel\empty\else\label{uc:#1}\fi
+  \vspace{0.2em}%
+  \subparagraph*{UC\thesubsubusecase{}: #2}% chktex 8
+  \addcontentsline{toc}{subparagraph}{UC\thesubsubusecase{} - #2}% chktex 8
+}%
+{\smallskip}
+
+\usepackage{enumitem}
+\setlist{topsep=5pt, itemsep=2pt, parsep=1pt, partopsep=0pt}
+% ---- Comandi per i campi dei casi d'uso ------------------------
+\newcommand{\usecaseactor}[1]{\noindent\textbf{Attore Principale:} #1\par\smallskip}
+\newcommand{\usecasescenario}[1]{\noindent\textbf{Scenario Principale:}\par #1\par\smallskip}
+\newcommand{\usecasepre}[1]{\noindent\textbf{Precondizioni:} #1\par\smallskip}
+\newcommand{\usecasepost}[1]{\noindent\textbf{Postcondizioni:} #1\par\smallskip}
+\newcommand{\usecasealternatives}[1]{\noindent\textbf{Scenari Alternativi:}\par #1\par\smallskip}
+\newcommand{\usecaseinclude}[1]{\noindent\textbf{Inclusioni:}\par #1\par\smallskip}
+\newcommand{\usecaseextend}[1]{\noindent\textbf{Estensioni:}\par #1\par\smallskip}
+\newcommand{\usecasespec}[1]{\noindent\textbf{Specializzazioni:}\par #1\par\smallskip}
+\newcommand{\usecasetrigger}[1]{\noindent\textbf{Trigger:} #1\par\smallskip}
+
+% ---- Riferimento dinamico a un caso d'uso ----------------------
+% Uso: \ucref{label} produce "UC3" oppure "UC3.2" per un sotto-UC.
+\newcommand{\ucref}[1]{\hyperref[uc:#1]{UC\ref*{uc:#1}}}
+
+% ---- Contatore e macro per i requisiti -------------------------
+\newcounter{reqnum}
+\renewcommand{\thereqnum}{% zero-padding fino a 99
+  \ifnum\value{reqnum}<10 0\fi\arabic{reqnum}%
+}
+
+% \reqrow{label}{descrizione}{tipo}{UC di riferimento}
+% Da usare all'interno di longtable.
+% tipo: O = Obbligatorio, D = Desiderabile, Opt = Opzionale
+\newcommand{\reqrow}[4]{%
+  \refstepcounter{reqnum}%
+  \label{req:#1}%
+  REQ\nobreakdash-\thereqnum & #2 & #3 & #4 \\%
+}
+
+% Riferimento dinamico a un requisito:
+% \reqref{label} produce "REQ-05" ecc.
+\newcommand{\reqref}[1]{REQ\nobreakdash-\ref{req:#1}}
+
+% ---- Contatori e macro per RF, RQ, RV con priorità nell'ID -----
+% Requisiti Funzionali — tre contatori separati per priorità
+\newcounter{rfobnum}
+\renewcommand{\therfobnum}{\ifnum\value{rfobnum}<10 0\fi\arabic{rfobnum}}
+\newcounter{rfdenum}
+\renewcommand{\therfdenum}{\ifnum\value{rfdenum}<10 0\fi\arabic{rfdenum}}
+\newcounter{rfopnum}
+\renewcommand{\therfopnum}{\ifnum\value{rfopnum}<10 0\fi\arabic{rfopnum}}
+
+% \rfob{label}{descrizione}{UC di riferimento}
+\newcommand{\rfob}[3]{%
+  \refstepcounter{rfobnum}%
+  \label{rf:#1}%
+  RF\nobreakdash-OB\nobreakdash-\therfobnum & #2 & #3 \\%
+}
+% \rfde{label}{descrizione}{UC di riferimento}
+\newcommand{\rfde}[3]{%
+  \refstepcounter{rfdenum}%
+  \label{rf:#1}%
+  RF\nobreakdash-DE\nobreakdash-\therfdenum & #2 & #3 \\%
+}
+% \rfop{label}{descrizione}{UC di riferimento}
+\newcommand{\rfop}[3]{%
+  \refstepcounter{rfopnum}%
+  \label{rf:#1}%
+  RF\nobreakdash-OP\nobreakdash-\therfopnum & #2 & #3 \\%
+}
+
+% Requisiti di Qualità — due contatori (OB e DE)
+\newcounter{rqobnum}
+\renewcommand{\therqobnum}{\ifnum\value{rqobnum}<10 0\fi\arabic{rqobnum}}
+\newcounter{rqdenum}
+\renewcommand{\therqdenum}{\ifnum\value{rqdenum}<10 0\fi\arabic{rqdenum}}
+
+% \rqob{label}{descrizione}{fonte}
+\newcommand{\rqob}[3]{%
+  \refstepcounter{rqobnum}%
+  \label{rq:#1}%
+  RQ\nobreakdash-OB\nobreakdash-\therqobnum & #2 & #3 \\%
+}
+% \rqde{label}{descrizione}{fonte}
+\newcommand{\rqde}[3]{%
+  \refstepcounter{rqdenum}%
+  \label{rq:#1}%
+  RQ\nobreakdash-DE\nobreakdash-\therqdenum & #2 & #3 \\%
+}
+
+% Requisiti di Vincolo — due contatori (OB e DE)
+\newcounter{rvobnum}
+\renewcommand{\thervobnum}{\ifnum\value{rvobnum}<10 0\fi\arabic{rvobnum}}
+\newcounter{rvdenum}
+\renewcommand{\thervdenum}{\ifnum\value{rvdenum}<10 0\fi\arabic{rvdenum}}
+
+% \rvob{label}{descrizione}{fonte}
+\newcommand{\rvob}[3]{%
+  \refstepcounter{rvobnum}%
+  \label{rv:#1}%
+  RV\nobreakdash-OB\nobreakdash-\thervobnum & #2 & #3 \\%
+}
+% \rvde{label}{descrizione}{fonte}
+\newcommand{\rvde}[3]{%
+  \refstepcounter{rvdenum}%
+  \label{rv:#1}%
+  RV\nobreakdash-DE\nobreakdash-\thervdenum & #2 & #3 \\%
+}
+
+
+% Define risks environment
+\newcounter{riskcounter} % define a counter
+\setcounter{riskcounter}{0} % set the counter to some initial value
+% Parameters
+% #1: Title
+\newenvironment{risk}[1]{
+    \refstepcounter{riskcounter} % increment counter
+    \par \noindent % start new paragraph
+    \textbf{\arabic{riskcounter}. #1} % display the title before the content of the environment is displayed
+}{
+    \par\medskip
+}
+\newcommand{\riskname}{Rischio}
+\newcommand{\riskdescription}[1]{\textbf{\\Descrizione:} #1.}
+\newcommand{\risksolution}[1]{\textbf{\\Soluzione:} #1.}
+
+% Apply fancy styling to pages
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\leftmark} % Places Chapter N. Chatper title on the top left
+\fancyfoot[C]{\thepage} % Page number in the center of the footer
+
+% Adds a blank page while increasing the page number
+\newcommand\blankpage{ 
+\clearpage
+    \begingroup
+    \null
+    \thispagestyle{empty}
+    \hypersetup{pageanchor=false}
+    \clearpage
+\endgroup
+}
+
+% Adds a blank page while increasing the page number
+\newcommand\blankpagewithnumber{ 
+  \clearpage
+  \thispagestyle{plain} % Use plain page style to keep the page number
+  \null
+  \clearpage
+}
+
+% Increase page numbering
+\newcommand\increasepagenumbering{
+    \addtocounter{page}{+1}
+}
+
+% Make glossaries and bibliography
+\makeglossaries
+% Redefine the format for the glossary entries to be italic
+\renewcommand*{\glstextformat}[1]{\textit{#1}\glox}
+
+
+\bibliography{references/bibliography}
+\defbibheading{bibliography} {
+    \cleardoublepage
+    \phantomsection
+    \addcontentsline{toc}{chapter}{\bibname}
+    \chapter*{\bibname\markboth{\bibname}{\bibname}}
+}
+
+% Code blocks handling w/ table of codes
+\makeatletter
+\ifdefined\NR@chapter
+  \expandafter\@firstoftwo
+\else
+  \expandafter\@secondoftwo
+\fi{\patchcmd\NR@chapter}{\patchcmd\@chapter}
+  {\addtocontents{lot}{\protect\addvspace{10\p@}}}
+  {\addtocontents{lot}{\protect\addvspace{10\p@}}%
+   \addtocontents{lol}{\protect\addvspace{10\p@}}}
+  {}{}
+\makeatother
+
+\renewcommand\listingscaption{Codice}
+\renewcommand\listoflistingscaption{Elenco dei codici sorgenti}
+\counterwithin*{listing}{chapter}
+\renewcommand\thelisting{\thechapter.\arabic{listing}}
+
+% Set up hyperlinks
+\hypersetup{
+    colorlinks=true,
+    linktocpage=true,
+    pdfstartpage=1,
+    pdfstartview=,
+    breaklinks=true,
+    pdfpagemode=UseNone,
+    pageanchor=true,
+    pdfpagemode=UseOutlines,
+    plainpages=false,
+    bookmarksnumbered,
+    bookmarksopen=true,
+    bookmarksopenlevel=1,
+    hypertexnames=true,
+    pdfhighlight=/O,
+    allcolors = hyperColor
+}
+
+% Set up captions
+\captionsetup{
+    tableposition=top,
+    figureposition=bottom,
+    format=hang,
+    labelfont=normalfont
+}
+
+% When draft mode is on, the hyperlinks are removed. Useful when printing the document. To enable/disable, uncomment/comment the command
+% \hypersetup{draft}
+
+% prevents cleaning up the cache at the end of the run (needed to keep the unused caches, generated by other editions)
+\makeatletter
+\@ifundefined{minted@cleancache}{}{%
+  \renewcommand*{\minted@cleancache}{}%
+}
+\makeatother
+
+% Break lines in code blocks whe using inputminted
+\setminted{breaklines}

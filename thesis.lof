@@ -1,0 +1,30 @@
+\babel@toc {italian}{}\relax 
+\babel@toc {italian}{}\relax 
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {2.1}{\ignorespaces Macroarchitettura di Fourwayshop}}{5}{figure.caption.12}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces Flussi di integrazione attuali di Fourwayshop}}{6}{figure.caption.13}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces UC01: Autenticazione}}{11}{figure.caption.14}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Inclusioni UC01: UC01.1, UC01.2}}{12}{figure.caption.15}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces UC03: Caricamento file}}{13}{figure.caption.16}%
+\contentsline {figure}{\numberline {3.4}{\ignorespaces Specializzazioni UC03.3: UC03.3.1, UC03.3.2, UC03.3.3}}{16}{figure.caption.17}%
+\contentsline {figure}{\numberline {3.5}{\ignorespaces UC05: Avvio flusso di integrazione}}{18}{figure.caption.18}%
+\contentsline {figure}{\numberline {3.6}{\ignorespaces UC06: Visualizza risultati esecuzione file}}{19}{figure.caption.19}%
+\contentsline {figure}{\numberline {3.7}{\ignorespaces UC07: Visualizza errori file}}{22}{figure.caption.20}%
+\contentsline {figure}{\numberline {3.8}{\ignorespaces UC08: Correzione errori validazione}}{26}{figure.caption.21}%
+\contentsline {figure}{\numberline {3.9}{\ignorespaces UC09: Logout}}{28}{figure.caption.22}%
+\contentsline {figure}{\numberline {3.10}{\ignorespaces UC10: Generazione file CSV}}{29}{figure.caption.23}%
+\contentsline {figure}{\numberline {3.11}{\ignorespaces Specializzazioni UC10.2: UC10.2.1, UC10.2.2, UC10.2.3}}{31}{figure.caption.24}%
+\contentsline {figure}{\numberline {3.12}{\ignorespaces UC13: Impostazione filtri}}{34}{figure.caption.25}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Proof of Concept n8n}}{47}{figure.caption.27}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Proof of Concept Airflow - vista DAG}}{50}{figure.caption.28}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Proof of Concept Airflow - vista task}}{50}{figure.caption.29}%
+\contentsline {figure}{\numberline {4.4}{\ignorespaces Proof of Concept Apache NiFi}}{54}{figure.caption.30}%
+\contentsline {figure}{\numberline {4.5}{\ignorespaces Proof of Concept Google Cloud Data Fusion}}{56}{figure.caption.31}%
+\contentsline {figure}{\numberline {4.6}{\ignorespaces Proof of Concept Qlik}}{58}{figure.caption.32}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }

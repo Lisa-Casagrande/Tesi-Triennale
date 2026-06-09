@@ -1,0 +1,2043 @@
+Rc files read (in order):
+  NONE
+Latexmk: This is Latexmk, John Collins, 9 March 2026. Version 4.88.
+Latexmk: applying rule 'biber thesis'...
+Rule 'biber thesis':  Reasons for rerun
+Changed files or newly in use/created:
+  references/bibliography.bib
+Category 'changed_user':
+  references/bibliography.bib
+
+------------
+Run number 1 of rule 'biber thesis'
+------------
+------------
+Running 'biber  "thesis.bcf"'
+------------
+INFO - This is Biber 2.21
+INFO - Logfile is 'thesis.blg'
+INFO - Reading 'thesis.bcf'
+INFO - Using all citekeys in bib section 0
+INFO - Processing section 0
+INFO - Looking for bibtex file 'references/bibliography.bib' for section 0
+INFO - LaTeX decoding ...
+INFO - Found BibTeX data source 'references/bibliography.bib'
+INFO - Overriding locale 'it-IT' defaults 'normalization = NFD' with 'normalization = prenormalized'
+INFO - Overriding locale 'it-IT' defaults 'variable = shifted' with 'variable = non-ignorable'
+INFO - Sorting list 'nty/global//global/global/global' of type 'entry' with template 'nty' and locale 'it-IT'
+INFO - No sort tailoring available for locale 'it-IT'
+INFO - Writing 'thesis.bbl' with encoding 'UTF-8'
+INFO - Output to thesis.bbl
+Latexmk: Found biber source file(s) [references/bibliography.bib, thesis.bcf]
+Latexmk: applying rule 'pdflatex'...
+Rule 'pdflatex':  Reasons for rerun
+Changed files or newly in use/created:
+  C:/Users/csgli/AppData/Local/MiKTeX/miktex/data/le/pdftex/pdflatex.fmt
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/tfm/public/lm/ec-lmr8.tfm
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/tfm/public/lm/lmmi5.tfm
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbx12.pfb
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbx8.pfb
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbxi10.pfb
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmcsc10.pfb
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr10.pfb
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr12.pfb
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr7.pfb
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr8.pfb
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmri12.pfb
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmri8.pfb
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt10.pfb
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt12.pfb
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/tex/latex/arabi/bblopts.cfg
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/tex/latex/booktabs/booktabs.sty
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/tex/latex/epigraph/epigraph.sty
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/tex/latex/hycolor/hycolor.sty
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/tex/latex/quoting/quoting.sty
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/tex/latex/tocloft/tocloft.sty
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/tex/latex/wasysym/uwasy.fd
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/tex/latex/wasysym/wasysym.sty
+  c:/Users/csgli/OneDrive/Desktop/UNIVERSITA/ANNO3/Tesi/Tesi/thesis.tex
+  chapters/1_introduction.tex
+  chapters/2_desc_stage.tex
+  chapters/3_analisi_dei_requisiti.tex
+  config/packages.tex
+  config/thesis_config.tex
+  config/variables.tex
+  img/FlussiIntegrazione.png
+  img/MacroArchitetturaFourwayshop.png
+  img/PoC/PoC_Airflow.png
+  img/PoC/PoC_Airflow2.png
+  img/PoC/PoC_datafusion.png
+  img/PoC/PoC_n8n.png
+  img/PoC/PoC_nifi.png
+  img/logo_unipd.jpeg
+  img/usecase/uc01.1-01.2.png
+  img/usecase/uc01.png
+  img/usecase/uc03.3.png
+  img/usecase/uc03.png
+  img/usecase/uc05.png
+  img/usecase/uc06.png
+  img/usecase/uc07.png
+  img/usecase/uc08.png
+  img/usecase/uc09.png
+  img/usecase/uc10.2.png
+  img/usecase/uc10.png
+  preface/1_title_page.tex
+  preface/2_copyright.tex
+  preface/4_abstract.tex
+  preface/5_table_of_contents.tex
+  references/bibliography.tex
+  references/glossary_acronyms.tex
+  references/webliography.tex
+  thesis.bbl
+  thesis.tex
+Category 'changed_user':
+  C:/Users/csgli/AppData/Local/MiKTeX/miktex/data/le/pdftex/pdflatex.fmt
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/tfm/public/lm/ec-lmr8.tfm
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/tfm/public/lm/lmmi5.tfm
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbx12.pfb
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbx8.pfb
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbxi10.pfb
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmcsc10.pfb
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr10.pfb
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr12.pfb
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr7.pfb
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr8.pfb
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmri12.pfb
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmri8.pfb
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt10.pfb
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt12.pfb
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/tex/latex/arabi/bblopts.cfg
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/tex/latex/booktabs/booktabs.sty
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/tex/latex/epigraph/epigraph.sty
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/tex/latex/hycolor/hycolor.sty
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/tex/latex/quoting/quoting.sty
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/tex/latex/tocloft/tocloft.sty
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/tex/latex/wasysym/uwasy.fd
+  C:/Users/csgli/AppData/Local/Programs/MiKTeX/tex/latex/wasysym/wasysym.sty
+  c:/Users/csgli/OneDrive/Desktop/UNIVERSITA/ANNO3/Tesi/Tesi/thesis.tex
+  chapters/1_introduction.tex
+  chapters/2_desc_stage.tex
+  chapters/3_analisi_dei_requisiti.tex
+  config/packages.tex
+  config/thesis_config.tex
+  config/variables.tex
+  img/FlussiIntegrazione.png
+  img/MacroArchitetturaFourwayshop.png
+  img/PoC/PoC_Airflow.png
+  img/PoC/PoC_Airflow2.png
+  img/PoC/PoC_datafusion.png
+  img/PoC/PoC_n8n.png
+  img/PoC/PoC_nifi.png
+  img/logo_unipd.jpeg
+  img/usecase/uc01.1-01.2.png
+  img/usecase/uc01.png
+  img/usecase/uc03.3.png
+  img/usecase/uc03.png
+  img/usecase/uc05.png
+  img/usecase/uc06.png
+  img/usecase/uc07.png
+  img/usecase/uc08.png
+  img/usecase/uc09.png
+  img/usecase/uc10.2.png
+  img/usecase/uc10.png
+  preface/1_title_page.tex
+  preface/2_copyright.tex
+  preface/4_abstract.tex
+  preface/5_table_of_contents.tex
+  references/bibliography.tex
+  references/glossary_acronyms.tex
+  references/webliography.tex
+  thesis.tex
+
+------------
+Run number 1 of rule 'pdflatex'
+------------
+------------
+Running 'pdflatex  -interaction=nonstopmode -shell-escape -recorder  "thesis.tex"'
+------------
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.2) (preloaded format=pdflatex.fmt)
+ \write18 enabled.
+entering extended mode
+(thesis.tex
+LaTeX2e <2025-11-01>
+L3 programming layer <2026-03-20>
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/base\book.cls
+Document Class: book 2025/01/22 v1.4n Standard LaTeX document class
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/base\bk12.clo))
+(config/packages.tex
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/colorprofiles\colorpr
+ofiles.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/colorprofiles\colorpr
+ofiles.tex))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pdfx\pdfx.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/iftex\ifluatex.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/iftex\iftex.sty))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/iftex\ifpdf.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/iftex\ifxetex.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/everyshi\everyshi.sty){
+C:/Users/csgli/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map}
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/base\inputenc.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pdfx\l8u-penc.def
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pdfx\l8ugrk-penc.def)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pdfx\l8umath-penc.def))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/xcolor\xcolor.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/graphics-cfg\color.cfg)
+
+
+Package xcolor Warning: Package option `hyperref' is obsolete and ignored on in
+put line 265.
+
+
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/graphics-def\pdftex.def
+)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/graphics\mathcolor.ltx)
+) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/colortbl\colortbl.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/tools\array.sty))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/graphics\dvipsnam.def)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\hyperref.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/graphics\keyval.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/kvsetkeys\kvsetkeys.sty
+)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/kvdefinekeys\kvdefine
+keys.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pdfescape\pdfescape.s
+ty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/ltxcmds\ltxcmds.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pdftexcmds\pdftexcmds
+.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/infwarerr\infwarerr.s
+ty)))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/hycolor\hycolor.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\nameref.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/refcount\refcount.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/gettitlestring\gettit
+lestring.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/kvoptions\kvoptions.sty
+)))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/etoolbox\etoolbox.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/stringenc\stringenc.s
+ty) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\pd1enc.def
+) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/intcalc\intcalc.sty
+) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\puenc.def
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/greek-fontenc\puenc-gre
+ek.def
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/greek-fontenc\greek-fon
+tenc.def))) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/url\url.sty
+) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/bitset\bitset.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/bigintcalc\bigintcalc
+.sty)))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\hpdftex.def
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/rerunfilecheck\rerunfil
+echeck.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/uniquecounter\uniquec
+ounter.sty)))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\psdextra.def)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pdfx\AdobeColorProfiles
+.tex) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pdfx\8bit.def)
+** pdfx: No file thesis.xmpdata . Metadata will be incomplete!
+<<sRGB.icc>>
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pdfx\8bit.def)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pdftex\glyphtounicode
+.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pdfx\glyphtounicode-cmr
+.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pdfx\glyphtounicode-ntx
+.tex) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/base\ifthen.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/xmpincl\xmpincl.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pdfx\8bit.def)
+Using XMP template file: pdfa.xmp
+<<pdfa.xmpi>>
+
+Package pdfx Warning: Setting all color commands to rgb,
+consistent with the Color Model for PDF/A  on input line 3126.
+
+) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/base\utf8.def
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/base\omsenc.dfu)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/base\ot1enc.dfu)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/base\t1enc.dfu)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/base\ts1enc.dfu))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/base\fontenc.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/base\inputenc.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/babel\babel.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/babel\txtbabel.def)
+*************************************
+* Local config file bblopts.cfg used
+*
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/arabi\bblopts.cfg)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/babel/locale/it\babel
+-italian.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/babel-italian\italian.l
+df))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/bookmark\bookmark.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/bookmark\bkm-pdftex.def
+)) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/caption\caption.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/caption\caption3.sty))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/comment\comment.sty
+Excluding comment 'comment')
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/changepage\chngpage.sty
+) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/tools\calc.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/emptypage\emptypage.sty
+) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/epigraph\epigraph.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/nextpage\nextpage.sty))
+ (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/graphics\graphicx.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/graphics\graphics.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/graphics\trig.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/graphics-cfg\graphics.c
+fg)))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/mparhack\mparhack.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/relsize\relsize.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/quoting\quoting.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/tocloft\tocloft.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/subfig\subfig.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/tools\varioref.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/tools\longtable.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/glossaries/base\glossar
+ies.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/xkeyval\xkeyval.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/xkeyval\xkeyval.tex
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/xkeyval\xkvutils.tex)
+))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/mfirstuc\mfirstuc.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/xfor\xfor.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsgen.sty) ()
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/tracklang\tracklang.sty
+
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/tracklang\tracklang.t
+ex))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/translator\translator.s
+ty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/glossaries-italian\glos
+saries-italian.ldf)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/datatool\datatool-base.
+sty (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsmath.sty
+For additional information on amsmath, use the `?' option.
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amstext.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsbsy.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsopn.sty))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/datatool\datatool-l3fp.
+def)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/datatool\datatool-utf8.
+ldf)
+
+Package tracklang Warning: No `datatool' support for dialect `italian'  on inpu
+t line 9924.
+
+)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/glossaries/styles\gloss
+ary-hypernav.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/glossaries/styles\gloss
+ary-list.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/glossaries/styles\gloss
+ary-long.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/glossaries/styles\gloss
+ary-super.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/supertabular\supertabul
+ar.sty))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/glossaries/styles\gloss
+ary-tree.sty))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/biblatex\biblatex.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/logreq\logreq.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/logreq\logreq.def))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/biblatex\blx-dm.def)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/biblatex\blx-compat.def
+) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/biblatex\biblatex.def
+)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/biblatex/bbx\verbose-ib
+id.bbx
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/biblatex/bbx\authortitl
+e.bbx
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/biblatex/bbx\standard.b
+bx)))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/biblatex/cbx\verbose-ib
+id.cbx)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/biblatex\biblatex.cfg)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/l3kernel\expl3.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/l3backend\l3backend-pdf
+tex.def))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/biblatex\blx-case-expl3
+.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/l3packages/xparse\xpars
+e.sty))) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/lm\lmodern.sty
+) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/geometry\geometry.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/iftex\ifvtex.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/geometry\geometry.cfg))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/fancyhdr\fancyhdr.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/lipsum\lipsum.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/l3packages/l3keys2e\l3k
+eys2e.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/lipsum\lipsum.ltd.tex))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/setspace\setspace.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/titlesec\titlesec.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/minted\minted.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/catchfile\catchfile.s
+ty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/etexcmds\etexcmds.sty
+)) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/fvextra\fvextra.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/fancyvrb\fancyvrb.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/upquote\upquote.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/base\textcomp.sty))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/lineno\lineno.sty))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/latex2pydata\latex2pyda
+ta.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pgf/utilities\pgfkeys.s
+ty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfkeys
+.code.tex
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfkeys
+libraryfiltered.code.tex)))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pgfopts\pgfopts.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/tools\shellesc.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/float\float.sty))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/csquotes\csquotes.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/csquotes\csquotes.def)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/csquotes\csquotes.cfg))
+ (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/footmisc\footmisc.sty)
+ (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/zref\zref-totpages.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/zref\zref-base.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/auxhook\auxhook.sty))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/zref\zref-abspage.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/zref\zref-lastpage.sty)
+))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pgf/frontendlayer\tikz.
+sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pgf/basiclayer\pgf.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pgf/utilities\pgfrcs.st
+y
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfutil
+-common.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfutil
+-latex.def)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfrcs.
+code.tex
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf\pgf.revision.tex)
+))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pgf/basiclayer\pgfcore.
+sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pgf/systemlayer\pgfsys.
+sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/systemlayer\pgfsy
+s.code.tex
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/systemlayer\pgf.c
+fg)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/systemlayer\pgfsy
+s-pdftex.def
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/systemlayer\pgfsy
+s-common-pdf.def)))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/systemlayer\pgfsy
+ssoftpath.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/systemlayer\pgfsy
+sprotocol.code.tex))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+e.code.tex
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmath.code
+.tex
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathutil.
+code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathparse
+r.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunct
+ions.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunct
+ions.basic.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunct
+ions.trigonometric.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunct
+ions.random.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunct
+ions.comparison.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunct
+ions.base.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunct
+ions.round.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunct
+ions.misc.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunct
+ions.integerarithmetics.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathcalc.
+code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfloat
+.code.tex))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfint.code.
+tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+epoints.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+epathconstruct.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+epathusage.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+escopes.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+egraphicstate.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+etransformations.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+equick.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+eobjects.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+epathprocessing.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+earrows.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+eshade.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+eimage.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+eexternal.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+elayers.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+etransparency.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+epatterns.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+erdf.code.tex)))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/modules\pgfmodule
+shapes.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/modules\pgfmodule
+plot.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pgf/compatibility\pgfco
+mp-version-0-65.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pgf/compatibility\pgfco
+mp-version-1-18.sty))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pgf/utilities\pgffor.st
+y (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pgf/math\pgfmath.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmath.code
+.tex))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgffor.
+code.tex))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tik
+z\tikz.code.tex
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/libraries\pgflibr
+aryplothandlers.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/modules\pgfmodule
+matrix.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tik
+z/libraries\tikzlibrarytopaths.code.tex))) (config/thesis_config.tex
+(config/variables.tex) (references/glossary_acronyms.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/enumitem\enumitem.sty)This is makeindex, version 2.18 [MiKTeX 26.2].
+Scanning style file ./thesis.ist...........................done (27 attributes redefined, 0 ignored).
+Scanning input file thesis.glo....done (35 entries accepted, 0 rejected).
+Sorting entries....done (182 comparisons).
+Generating output file thesis.gls....done (69 lines written, 0 warnings).
+Output written in thesis.gls.
+Transcript written in thesis.glg.
+This is makeindex, version 2.18 [MiKTeX 26.2].
+Scanning style file ./thesis.ist...........................done (27 attributes redefined, 0 ignored).
+Scanning input file thesis.acn...done (0 entries accepted, 0 rejected).
+Nothing written in thesis.acr.
+Transcript written in thesis.alg.
+)
+ (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/makecell\makecell.sty)
+
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pdflscape\pdflscape.sty
+
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pdflscape\pdflscape-nom
+etadata.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/graphics\lscape.sty)))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/wasysym\wasysym.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/booktabs\booktabs.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/lm\t1lmr.fd)
+(thesis.aux)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/context/base/mkii\supp-pdf.mk
+ii
+[Loading MPS to PDF converter (version 2006.09.02).]
+)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/epstopdf-pkg\epstopdf-b
+ase.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/00miktex\epstopdf-sys.c
+fg))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/caption\ltcaption.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/glossaries-english\glos
+saries-dictionary-English.dict)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/glossaries-italian\glos
+saries-dictionary-Italian.dict)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/biblatex/lbx\italian.lb
+x) (thesis.bbl)
+*geometry* driver: auto-detecting
+*geometry* detected driver: pdftex
+(preface/1_title_page.tex [1{C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts
+/enc/dvips/lm/lm-ec.enc} <./img/logo_unipd.jpeg>]) (preface/2_copyright.tex
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/lm\ts1lmr.fd))
+(preface/4_abstract.tex [2{C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/e
+nc/dvips/lm/lm-ts1.enc}]) (preface/5_table_of_contents.tex [3] (thesis.toc
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/lm\ot1lmr.fd)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/lm\omllmm.fd)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/lm\omslmsy.fd)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/lm\omxlmex.fd)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/wasysym\uwasy.fd)
+[4] [5]) [6] (thesis.lof) [7] (thesis.lot) [8] (thesis.lol) [9]) [10]
+(chapters/1_introduction.tex
+Capitolo 1.
+[1] [2]) (chapters/2_desc_stage.tex [3]
+Capitolo 2.
+[4] [5 <./img/MacroArchitetturaFourwayshop.png>] [6 <./img/FlussiIntegrazione.p
+ng>] [7]) (chapters/3_analisi_dei_requisiti.tex [8]
+Capitolo 3.
+[9] [10] [11{C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm
+-mathsy.enc} <./img/usecase/uc01.png>] [12 <./img/usecase/uc01.1-01.2.png>]
+[13 <./img/usecase/uc03.png>] [14] [15] [16 <./img/usecase/uc03.3.png>]
+[17] [18 <./img/usecase/uc05.png>] [19 <./img/usecase/uc06.png>] [20] [21]
+[22 <./img/usecase/uc07.png>]
+Overfull \hbox (0.38818pt too wide) in paragraph at lines 567--567
+[]\T1/lmr/m/n/12 L'\T1/lmr/m/it/12 utente \T1/lmr/m/n/12 vi-sua-liz-za il va-lo
+-re er-ra-to let-to nel cam-po in-di-ca-to $\OMS/lmsy/m/n/12 !$ \T1/lmr/m/n/12 
+Ve-di [][]UC07.1.4[][][] 
+
+LaTeX Warning: Hyper reference `uc:view-error-record' on page 23 undefined on i
+nput line 567.
+
+
+LaTeX Warning: Reference `uc:view-error-record' on page 23 undefined on input l
+ine 567.
+
+[23]
+
+LaTeX Warning: Hyper reference `uc:view-error-record' on page 24 undefined on i
+nput line 578.
+
+
+LaTeX Warning: Reference `uc:view-error-record' on page 24 undefined on input l
+ine 578.
+
+[24] [25] [26 <./img/usecase/uc08.png>] [27] [28 <./img/usecase/uc09.png>]
+[29 <./img/usecase/uc10.png>] [30] [31 <./img/usecase/uc10.2.png>] [32]
+[33]
+
+LaTeX Warning: Hyper reference `uc:view-error-record' on page 34 undefined on i
+nput line 1099.
+
+
+LaTeX Warning: Reference `uc:view-error-record' on page 34 undefined on input l
+ine 1099.
+
+ [34] [35] [36] [37] [38]
+Overfull \hbox (29.38768pt too wide) in paragraph at lines 1239--1254
+ [][] 
+) (chapters/4_analisi_comparativa.tex [39] [40]
+Capitolo 4.
+
+Overfull \hbox (1.20122pt too wide) in paragraph at lines 81--81
+ []|\T1/lmr/m/n/8 Enterprise| 
+ [41]
+Overfull \hbox (1.2536pt too wide) in paragraph at lines 104--104
+ []|[]\T1/lmr/bx/n/7.5 Dataplex 
+
+Overfull \hbox (1.2536pt too wide) in paragraph at lines 118--118
+ []|[]\T1/lmr/bx/n/7.5 Dataplex 
+
+LaTeX Font Warning: Font shape `U/wasy/m/n' in size <7.5> not available
+(Font)              size <7> substituted on input line 130.
+
+
+LaTeX Font Warning: Font shape `U/wasy/m/n' in size <3.75> not available
+(Font)              size <5> substituted on input line 130.
+
+
+Underfull \hbox (badness 1033) in paragraph at lines 137--137
+[]|\T1/lmr/m/n/7.5 Trasformazioni da-ti
+[42]
+Underfull \hbox (badness 10000) in paragraph at lines 172--174
+
+[43] (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/lm\t1lmtt.fd)
+[44 <./img/PoC/PoC_n8n.png>] [45 <./img/PoC/PoC_Airflow.png> <./img/PoC/PoC_Air
+flow2.png>] [46] [47] [48 <./img/PoC/PoC_nifi.png>] [49 <./img/PoC/PoC_datafusi
+on.png>] [50] [51]
+Underfull \hbox (badness 1708) in paragraph at lines 382--382
+[]|\T1/lmr/m/n/8 Pubblicazione e ag-
+ [52] [53] [54]
+
+LaTeX Warning: Reference `chap:progettazione' on page 55 undefined on input lin
+e 439.
+
+) (chapters/5_tecnologie_strumenti.tex [55]
+Capitolo 5.
+
+LaTeX Warning: Reference `chap:progettazione' on page 56 undefined on input lin
+e 6.
+
+[56] [57]
+Overfull \hbox (0.47063pt too wide) in alignment at lines 53--58
+ [] [] [] 
+
+Overfull \hbox (0.47063pt too wide) in alignment at lines 58--63
+ [] [] [] 
+
+Overfull \hbox (0.47063pt too wide) in alignment at lines 63--87
+ [] [] [] 
+ [58] [59]
+Overfull \hbox (0.47063pt too wide) in alignment at lines 115--120
+ [] [] [] 
+
+Overfull \hbox (0.47063pt too wide) in alignment at lines 120--125
+ [] [] [] 
+
+Overfull \hbox (0.47063pt too wide) in alignment at lines 125--143
+ [] [] [] 
+ [60]
+
+LaTeX Warning: Reference `chap:analisi' on page 61 undefined on input line 149.
+
+
+[61] [62] [63]) (thesis.gls
+pdfTeX warning (ext4): destination with the same identifier (name{page.i}) has 
+been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.28 ...tentrycounter[]{page}\glsnumberformat{2}}}
+                                                  \glsgroupskip [1]
+pdfTeX warning (ext4): destination with the same identifier (name{page.ii}) has
+ been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.51 ...]{page}\glsnumberformat{40}}}\glsgroupskip
+                                                   [2])
+(references/bibliography.tex
+pdfTeX warning (ext4): destination with the same identifier (name{page.iii}) ha
+s been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.1 \chapter
+            {Bibliografia} [3]) (references/webliography.tex
+pdfTeX warning (ext4): destination with the same identifier (name{page.iv}) has
+ been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.1 \chapter
+            {Sitografia} [4])
+pdfTeX warning (ext4): destination with the same identifier (name{page.v}) has 
+been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.54 \end{document}
+                    [5] (thesis.aux
+
+Package mparhack Warning: Marginpars may have changed.
+(mparhack)                Rerun to get them right.
+
+)
+
+LaTeX Font Warning: Size substitutions with differences
+(Font)              up to 1.25pt have occurred.
+
+
+LaTeX Warning: There were undefined references.
+
+
+LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.
+
+ )
+(see the transcript file for additional information)
+pdfTeX warning (dest): name{Hfootnote.9} has been referenced but does not exist
+, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Hfootnote.8} has been referenced but does not exist
+, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Hfootnote.7} has been referenced but does not exist
+, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Hfootnote.6} has been referenced but does not exist
+, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Hfootnote.5} has been referenced but does not exist
+, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Hfootnote.4} has been referenced but does not exist
+, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Hfootnote.3} has been referenced but does not exist
+, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Hfootnote.2} has been referenced but does not exist
+, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Hfootnote.1} has been referenced but does not exist
+, replaced by a fixed one
+
+<C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbx12.pfb>
+<C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbx8.pfb><
+C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbxi10.pfb>
+<C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmcsc10.pfb
+><C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr10.pfb>
+<C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr12.pfb><
+C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr7.pfb><C:
+/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr8.pfb><C:/U
+sers/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmri10.pfb><C:/U
+sers/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmri12.pfb><C:/U
+sers/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmri8.pfb><C:/Us
+ers/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy10.pfb><C:/Us
+ers/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy8.pfb><C:/Use
+rs/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt10.pfb><C:/Use
+rs/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt12.pfb>
+Output written on thesis.pdf (78 pages, 3141187 bytes).
+Transcript written on thesis.log.
+Latexmk: Getting log file 'thesis.log'
+Latexmk: Examining 'thesis.fls'
+Latexmk: Examining 'thesis.log'
+Latexmk: Found input bbl file 'thesis.bbl'
+Latexmk: References changed.
+Latexmk: References changed.
+Latexmk: Log file says output to 'thesis.pdf'
+Latexmk: Using biber to make bibliography file(s).
+Latexmk: Bibliography file(s) from .bcf file:
+  references/bibliography.bib
+Sources for biber
+  references/bibliography.bib
+  thesis.bcf
+Latexmk: applying rule 'pdflatex'...
+Rule 'pdflatex':  Reasons for rerun
+Changed files or newly in use/created:
+  thesis.aux
+  thesis.glo
+  thesis.lof
+  thesis.lot
+  thesis.toc
+
+------------
+Run number 2 of rule 'pdflatex'
+------------
+------------
+Running 'pdflatex  -interaction=nonstopmode -shell-escape -recorder  "thesis.tex"'
+------------
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.2) (preloaded format=pdflatex.fmt)
+ \write18 enabled.
+entering extended mode
+(thesis.tex
+LaTeX2e <2025-11-01>
+L3 programming layer <2026-03-20>
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/base\book.cls
+Document Class: book 2025/01/22 v1.4n Standard LaTeX document class
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/base\bk12.clo))
+(config/packages.tex
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/colorprofiles\colorpr
+ofiles.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/colorprofiles\colorpr
+ofiles.tex))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pdfx\pdfx.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/iftex\ifluatex.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/iftex\iftex.sty))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/iftex\ifpdf.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/iftex\ifxetex.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/everyshi\everyshi.sty){
+C:/Users/csgli/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map}
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/base\inputenc.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pdfx\l8u-penc.def
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pdfx\l8ugrk-penc.def)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pdfx\l8umath-penc.def))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/xcolor\xcolor.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/graphics-cfg\color.cfg)
+
+
+Package xcolor Warning: Package option `hyperref' is obsolete and ignored on in
+put line 265.
+
+
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/graphics-def\pdftex.def
+)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/graphics\mathcolor.ltx)
+) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/colortbl\colortbl.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/tools\array.sty))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/graphics\dvipsnam.def)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\hyperref.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/graphics\keyval.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/kvsetkeys\kvsetkeys.sty
+)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/kvdefinekeys\kvdefine
+keys.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pdfescape\pdfescape.s
+ty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/ltxcmds\ltxcmds.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pdftexcmds\pdftexcmds
+.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/infwarerr\infwarerr.s
+ty)))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/hycolor\hycolor.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\nameref.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/refcount\refcount.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/gettitlestring\gettit
+lestring.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/kvoptions\kvoptions.sty
+)))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/etoolbox\etoolbox.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/stringenc\stringenc.s
+ty) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\pd1enc.def
+) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/intcalc\intcalc.sty
+) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\puenc.def
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/greek-fontenc\puenc-gre
+ek.def
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/greek-fontenc\greek-fon
+tenc.def))) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/url\url.sty
+) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/bitset\bitset.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/bigintcalc\bigintcalc
+.sty)))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\hpdftex.def
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/rerunfilecheck\rerunfil
+echeck.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/uniquecounter\uniquec
+ounter.sty)))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\psdextra.def)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pdfx\AdobeColorProfiles
+.tex) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pdfx\8bit.def)
+** pdfx: No file thesis.xmpdata . Metadata will be incomplete!
+<<sRGB.icc>>
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pdfx\8bit.def)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pdftex\glyphtounicode
+.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pdfx\glyphtounicode-cmr
+.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pdfx\glyphtounicode-ntx
+.tex) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/base\ifthen.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/xmpincl\xmpincl.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pdfx\8bit.def)
+Using XMP template file: pdfa.xmp
+<<pdfa.xmpi>>
+
+Package pdfx Warning: Setting all color commands to rgb,
+consistent with the Color Model for PDF/A  on input line 3126.
+
+) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/base\utf8.def
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/base\omsenc.dfu)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/base\ot1enc.dfu)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/base\t1enc.dfu)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/base\ts1enc.dfu))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/base\fontenc.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/base\inputenc.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/babel\babel.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/babel\txtbabel.def)
+*************************************
+* Local config file bblopts.cfg used
+*
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/arabi\bblopts.cfg)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/babel/locale/it\babel
+-italian.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/babel-italian\italian.l
+df))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/bookmark\bookmark.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/bookmark\bkm-pdftex.def
+)) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/caption\caption.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/caption\caption3.sty))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/comment\comment.sty
+Excluding comment 'comment')
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/changepage\chngpage.sty
+) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/tools\calc.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/emptypage\emptypage.sty
+) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/epigraph\epigraph.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/nextpage\nextpage.sty))
+ (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/graphics\graphicx.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/graphics\graphics.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/graphics\trig.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/graphics-cfg\graphics.c
+fg)))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/mparhack\mparhack.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/relsize\relsize.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/quoting\quoting.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/tocloft\tocloft.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/subfig\subfig.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/tools\varioref.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/tools\longtable.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/glossaries/base\glossar
+ies.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/xkeyval\xkeyval.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/xkeyval\xkeyval.tex
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/xkeyval\xkvutils.tex)
+))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/mfirstuc\mfirstuc.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/xfor\xfor.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsgen.sty) ()
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/tracklang\tracklang.sty
+
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/tracklang\tracklang.t
+ex))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/translator\translator.s
+ty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/glossaries-italian\glos
+saries-italian.ldf)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/datatool\datatool-base.
+sty (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsmath.sty
+For additional information on amsmath, use the `?' option.
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amstext.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsbsy.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsopn.sty))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/datatool\datatool-l3fp.
+def)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/datatool\datatool-utf8.
+ldf)
+
+Package tracklang Warning: No `datatool' support for dialect `italian'  on inpu
+t line 9924.
+
+)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/glossaries/styles\gloss
+ary-hypernav.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/glossaries/styles\gloss
+ary-list.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/glossaries/styles\gloss
+ary-long.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/glossaries/styles\gloss
+ary-super.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/supertabular\supertabul
+ar.sty))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/glossaries/styles\gloss
+ary-tree.sty))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/biblatex\biblatex.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/logreq\logreq.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/logreq\logreq.def))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/biblatex\blx-dm.def)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/biblatex\blx-compat.def
+) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/biblatex\biblatex.def
+)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/biblatex/bbx\verbose-ib
+id.bbx
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/biblatex/bbx\authortitl
+e.bbx
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/biblatex/bbx\standard.b
+bx)))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/biblatex/cbx\verbose-ib
+id.cbx)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/biblatex\biblatex.cfg)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/l3kernel\expl3.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/l3backend\l3backend-pdf
+tex.def))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/biblatex\blx-case-expl3
+.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/l3packages/xparse\xpars
+e.sty))) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/lm\lmodern.sty
+) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/geometry\geometry.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/iftex\ifvtex.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/geometry\geometry.cfg))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/fancyhdr\fancyhdr.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/lipsum\lipsum.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/l3packages/l3keys2e\l3k
+eys2e.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/lipsum\lipsum.ltd.tex))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/setspace\setspace.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/titlesec\titlesec.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/minted\minted.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/catchfile\catchfile.s
+ty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/etexcmds\etexcmds.sty
+)) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/fvextra\fvextra.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/fancyvrb\fancyvrb.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/upquote\upquote.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/base\textcomp.sty))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/lineno\lineno.sty))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/latex2pydata\latex2pyda
+ta.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pgf/utilities\pgfkeys.s
+ty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfkeys
+.code.tex
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfkeys
+libraryfiltered.code.tex)))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pgfopts\pgfopts.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/tools\shellesc.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/float\float.sty))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/csquotes\csquotes.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/csquotes\csquotes.def)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/csquotes\csquotes.cfg))
+ (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/footmisc\footmisc.sty)
+ (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/zref\zref-totpages.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/zref\zref-base.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/auxhook\auxhook.sty))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/zref\zref-abspage.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/zref\zref-lastpage.sty)
+))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pgf/frontendlayer\tikz.
+sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pgf/basiclayer\pgf.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pgf/utilities\pgfrcs.st
+y
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfutil
+-common.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfutil
+-latex.def)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfrcs.
+code.tex
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf\pgf.revision.tex)
+))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pgf/basiclayer\pgfcore.
+sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pgf/systemlayer\pgfsys.
+sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/systemlayer\pgfsy
+s.code.tex
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/systemlayer\pgf.c
+fg)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/systemlayer\pgfsy
+s-pdftex.def
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/systemlayer\pgfsy
+s-common-pdf.def)))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/systemlayer\pgfsy
+ssoftpath.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/systemlayer\pgfsy
+sprotocol.code.tex))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+e.code.tex
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmath.code
+.tex
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathutil.
+code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathparse
+r.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunct
+ions.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunct
+ions.basic.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunct
+ions.trigonometric.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunct
+ions.random.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunct
+ions.comparison.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunct
+ions.base.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunct
+ions.round.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunct
+ions.misc.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunct
+ions.integerarithmetics.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathcalc.
+code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfloat
+.code.tex))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfint.code.
+tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+epoints.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+epathconstruct.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+epathusage.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+escopes.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+egraphicstate.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+etransformations.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+equick.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+eobjects.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+epathprocessing.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+earrows.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+eshade.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+eimage.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+eexternal.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+elayers.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+etransparency.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+epatterns.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+erdf.code.tex)))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/modules\pgfmodule
+shapes.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/modules\pgfmodule
+plot.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pgf/compatibility\pgfco
+mp-version-0-65.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pgf/compatibility\pgfco
+mp-version-1-18.sty))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pgf/utilities\pgffor.st
+y (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pgf/math\pgfmath.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmath.code
+.tex))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgffor.
+code.tex))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tik
+z\tikz.code.tex
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/libraries\pgflibr
+aryplothandlers.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/modules\pgfmodule
+matrix.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tik
+z/libraries\tikzlibrarytopaths.code.tex))) (config/thesis_config.tex
+(config/variables.tex) (references/glossary_acronyms.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/enumitem\enumitem.sty)This is makeindex, version 2.18 [MiKTeX 26.2].
+Scanning style file ./thesis.ist...........................done (27 attributes redefined, 0 ignored).
+Scanning input file thesis.glo....done (35 entries accepted, 0 rejected).
+Sorting entries....done (182 comparisons).
+Generating output file thesis.gls....done (69 lines written, 0 warnings).
+Output written in thesis.gls.
+Transcript written in thesis.glg.
+This is makeindex, version 2.18 [MiKTeX 26.2].
+Scanning style file ./thesis.ist...........................done (27 attributes redefined, 0 ignored).
+Scanning input file thesis.acn...done (0 entries accepted, 0 rejected).
+Nothing written in thesis.acr.
+Transcript written in thesis.alg.
+)
+ (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/makecell\makecell.sty)
+
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pdflscape\pdflscape.sty
+
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pdflscape\pdflscape-nom
+etadata.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/graphics\lscape.sty)))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/wasysym\wasysym.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/booktabs\booktabs.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/lm\t1lmr.fd)
+(thesis.aux)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/context/base/mkii\supp-pdf.mk
+ii
+[Loading MPS to PDF converter (version 2006.09.02).]
+)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/epstopdf-pkg\epstopdf-b
+ase.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/00miktex\epstopdf-sys.c
+fg))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/caption\ltcaption.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/glossaries-english\glos
+saries-dictionary-English.dict)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/glossaries-italian\glos
+saries-dictionary-Italian.dict)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/biblatex/lbx\italian.lb
+x) (thesis.bbl)
+*geometry* driver: auto-detecting
+*geometry* detected driver: pdftex
+(preface/1_title_page.tex [1{C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts
+/enc/dvips/lm/lm-ec.enc} <./img/logo_unipd.jpeg>]) (preface/2_copyright.tex
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/lm\ts1lmr.fd))
+(preface/4_abstract.tex [2{C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/e
+nc/dvips/lm/lm-ts1.enc}]) (preface/5_table_of_contents.tex [3] (thesis.toc
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/lm\ot1lmr.fd)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/lm\omllmm.fd)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/lm\omslmsy.fd)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/lm\omxlmex.fd)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/wasysym\uwasy.fd)
+[4] [5]) [6] (thesis.lof) [7] (thesis.lot) [8] (thesis.lol) [9]) [10]
+(chapters/1_introduction.tex
+Capitolo 1.
+[1] [2]) (chapters/2_desc_stage.tex [3]
+Capitolo 2.
+[4] [5 <./img/MacroArchitetturaFourwayshop.png>] [6 <./img/FlussiIntegrazione.p
+ng>] [7]) (chapters/3_analisi_dei_requisiti.tex [8]
+Capitolo 3.
+[9] [10] [11{C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm
+-mathsy.enc} <./img/usecase/uc01.png>] [12 <./img/usecase/uc01.1-01.2.png>]
+[13 <./img/usecase/uc03.png>] [14] [15] [16 <./img/usecase/uc03.3.png>]
+[17] [18 <./img/usecase/uc05.png>] [19 <./img/usecase/uc06.png>] [20] [21]
+[22 <./img/usecase/uc07.png>]
+Overfull \hbox (0.38818pt too wide) in paragraph at lines 567--567
+[]\T1/lmr/m/n/12 L'\T1/lmr/m/it/12 utente \T1/lmr/m/n/12 vi-sua-liz-za il va-lo
+-re er-ra-to let-to nel cam-po in-di-ca-to $\OMS/lmsy/m/n/12 !$ \T1/lmr/m/n/12 
+Ve-di [][]UC07.1.4[][][] 
+[23] [24] [25] [26 <./img/usecase/uc08.png>] [27] [28 <./img/usecase/uc09.png>]
+ [29 <./img/usecase/uc10.png>] [30] [31 <./img/usecase/uc10.2.png>] [32]
+[33] [34] [35] [36] [37] [38]
+Overfull \hbox (29.38768pt too wide) in paragraph at lines 1239--1254
+ [][] 
+) (chapters/4_analisi_comparativa.tex [39] [40]
+Capitolo 4.
+
+Overfull \hbox (1.20122pt too wide) in paragraph at lines 81--81
+ []|\T1/lmr/m/n/8 Enterprise| 
+ [41]
+Overfull \hbox (1.2536pt too wide) in paragraph at lines 104--104
+ []|[]\T1/lmr/bx/n/7.5 Dataplex 
+
+Overfull \hbox (1.2536pt too wide) in paragraph at lines 118--118
+ []|[]\T1/lmr/bx/n/7.5 Dataplex 
+
+LaTeX Font Warning: Font shape `U/wasy/m/n' in size <7.5> not available
+(Font)              size <7> substituted on input line 130.
+
+
+LaTeX Font Warning: Font shape `U/wasy/m/n' in size <3.75> not available
+(Font)              size <5> substituted on input line 130.
+
+
+Underfull \hbox (badness 1033) in paragraph at lines 137--137
+[]|\T1/lmr/m/n/7.5 Trasformazioni da-ti
+[42]
+Underfull \hbox (badness 10000) in paragraph at lines 172--174
+
+[43] (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/lm\t1lmtt.fd)
+[44 <./img/PoC/PoC_n8n.png>] [45 <./img/PoC/PoC_Airflow.png> <./img/PoC/PoC_Air
+flow2.png>] [46] [47] [48 <./img/PoC/PoC_nifi.png>] [49 <./img/PoC/PoC_datafusi
+on.png>] [50] [51]
+Underfull \hbox (badness 1708) in paragraph at lines 382--382
+[]|\T1/lmr/m/n/8 Pubblicazione e ag-
+ [52] [53] [54]
+
+LaTeX Warning: Reference `chap:progettazione' on page 55 undefined on input lin
+e 439.
+
+) (chapters/5_tecnologie_strumenti.tex [55]
+Capitolo 5.
+
+LaTeX Warning: Reference `chap:progettazione' on page 56 undefined on input lin
+e 6.
+
+[56] [57]
+Overfull \hbox (0.47063pt too wide) in alignment at lines 53--58
+ [] [] [] 
+
+Overfull \hbox (0.47063pt too wide) in alignment at lines 58--63
+ [] [] [] 
+
+Overfull \hbox (0.47063pt too wide) in alignment at lines 63--87
+ [] [] [] 
+ [58] [59]
+Overfull \hbox (0.47063pt too wide) in alignment at lines 115--120
+ [] [] [] 
+
+Overfull \hbox (0.47063pt too wide) in alignment at lines 120--125
+ [] [] [] 
+
+Overfull \hbox (0.47063pt too wide) in alignment at lines 125--143
+ [] [] [] 
+ [60]
+
+LaTeX Warning: Reference `chap:analisi' on page 61 undefined on input line 149.
+
+
+[61] [62] [63]) (thesis.gls
+pdfTeX warning (ext4): destination with the same identifier (name{page.i}) has 
+been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.28 ...tentrycounter[]{page}\glsnumberformat{2}}}
+                                                  \glsgroupskip [1]
+pdfTeX warning (ext4): destination with the same identifier (name{page.ii}) has
+ been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.51 ...]{page}\glsnumberformat{41}}}\glsgroupskip
+                                                   [2])
+(references/bibliography.tex
+pdfTeX warning (ext4): destination with the same identifier (name{page.iii}) ha
+s been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.1 \chapter
+            {Bibliografia} [3]) (references/webliography.tex
+pdfTeX warning (ext4): destination with the same identifier (name{page.iv}) has
+ been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.1 \chapter
+            {Sitografia} [4])
+pdfTeX warning (ext4): destination with the same identifier (name{page.v}) has 
+been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.54 \end{document}
+                    [5] (thesis.aux)
+
+LaTeX Font Warning: Size substitutions with differences
+(Font)              up to 1.25pt have occurred.
+
+
+LaTeX Warning: There were undefined references.
+
+ )
+(see the transcript file for additional information)
+pdfTeX warning (dest): name{Hfootnote.9} has been referenced but does not exist
+, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Hfootnote.8} has been referenced but does not exist
+, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Hfootnote.7} has been referenced but does not exist
+, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Hfootnote.6} has been referenced but does not exist
+, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Hfootnote.5} has been referenced but does not exist
+, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Hfootnote.4} has been referenced but does not exist
+, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Hfootnote.3} has been referenced but does not exist
+, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Hfootnote.2} has been referenced but does not exist
+, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Hfootnote.1} has been referenced but does not exist
+, replaced by a fixed one
+
+<C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbx12.pfb>
+<C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbx8.pfb><
+C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbxi10.pfb>
+<C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmcsc10.pfb
+><C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr10.pfb>
+<C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr12.pfb><
+C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr7.pfb><C:
+/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr8.pfb><C:/U
+sers/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmri10.pfb><C:/U
+sers/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmri12.pfb><C:/U
+sers/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmri8.pfb><C:/Us
+ers/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy10.pfb><C:/Us
+ers/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy8.pfb><C:/Use
+rs/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt10.pfb><C:/Use
+rs/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt12.pfb>
+Output written on thesis.pdf (78 pages, 3141977 bytes).
+Transcript written on thesis.log.
+Latexmk: Getting log file 'thesis.log'
+Latexmk: Examining 'thesis.fls'
+Latexmk: Examining 'thesis.log'
+Latexmk: Found input bbl file 'thesis.bbl'
+Latexmk: Log file says output to 'thesis.pdf'
+Latexmk: Using biber to make bibliography file(s).
+Latexmk: Bibliography file(s) from .bcf file:
+  references/bibliography.bib
+Sources for biber
+  references/bibliography.bib
+  thesis.bcf
+Latexmk: applying rule 'pdflatex'...
+Rule 'pdflatex':  Reasons for rerun
+Changed files or newly in use/created:
+  thesis.gls
+Category 'changed_user':
+  thesis.gls
+
+------------
+Run number 3 of rule 'pdflatex'
+------------
+------------
+Running 'pdflatex  -interaction=nonstopmode -shell-escape -recorder  "thesis.tex"'
+------------
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.2) (preloaded format=pdflatex.fmt)
+ \write18 enabled.
+entering extended mode
+(thesis.tex
+LaTeX2e <2025-11-01>
+L3 programming layer <2026-03-20>
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/base\book.cls
+Document Class: book 2025/01/22 v1.4n Standard LaTeX document class
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/base\bk12.clo))
+(config/packages.tex
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/colorprofiles\colorpr
+ofiles.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/colorprofiles\colorpr
+ofiles.tex))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pdfx\pdfx.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/iftex\ifluatex.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/iftex\iftex.sty))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/iftex\ifpdf.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/iftex\ifxetex.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/everyshi\everyshi.sty){
+C:/Users/csgli/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map}
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/base\inputenc.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pdfx\l8u-penc.def
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pdfx\l8ugrk-penc.def)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pdfx\l8umath-penc.def))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/xcolor\xcolor.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/graphics-cfg\color.cfg)
+
+
+Package xcolor Warning: Package option `hyperref' is obsolete and ignored on in
+put line 265.
+
+
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/graphics-def\pdftex.def
+)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/graphics\mathcolor.ltx)
+) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/colortbl\colortbl.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/tools\array.sty))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/graphics\dvipsnam.def)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\hyperref.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/graphics\keyval.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/kvsetkeys\kvsetkeys.sty
+)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/kvdefinekeys\kvdefine
+keys.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pdfescape\pdfescape.s
+ty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/ltxcmds\ltxcmds.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pdftexcmds\pdftexcmds
+.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/infwarerr\infwarerr.s
+ty)))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/hycolor\hycolor.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\nameref.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/refcount\refcount.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/gettitlestring\gettit
+lestring.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/kvoptions\kvoptions.sty
+)))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/etoolbox\etoolbox.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/stringenc\stringenc.s
+ty) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\pd1enc.def
+) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/intcalc\intcalc.sty
+) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\puenc.def
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/greek-fontenc\puenc-gre
+ek.def
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/greek-fontenc\greek-fon
+tenc.def))) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/url\url.sty
+) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/bitset\bitset.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/bigintcalc\bigintcalc
+.sty)))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\hpdftex.def
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/rerunfilecheck\rerunfil
+echeck.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/uniquecounter\uniquec
+ounter.sty)))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\psdextra.def)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pdfx\AdobeColorProfiles
+.tex) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pdfx\8bit.def)
+** pdfx: No file thesis.xmpdata . Metadata will be incomplete!
+<<sRGB.icc>>
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pdfx\8bit.def)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pdftex\glyphtounicode
+.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pdfx\glyphtounicode-cmr
+.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pdfx\glyphtounicode-ntx
+.tex) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/base\ifthen.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/xmpincl\xmpincl.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pdfx\8bit.def)
+Using XMP template file: pdfa.xmp
+<<pdfa.xmpi>>
+
+Package pdfx Warning: Setting all color commands to rgb,
+consistent with the Color Model for PDF/A  on input line 3126.
+
+) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/base\utf8.def
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/base\omsenc.dfu)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/base\ot1enc.dfu)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/base\t1enc.dfu)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/base\ts1enc.dfu))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/base\fontenc.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/base\inputenc.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/babel\babel.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/babel\txtbabel.def)
+*************************************
+* Local config file bblopts.cfg used
+*
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/arabi\bblopts.cfg)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/babel/locale/it\babel
+-italian.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/babel-italian\italian.l
+df))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/bookmark\bookmark.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/bookmark\bkm-pdftex.def
+)) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/caption\caption.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/caption\caption3.sty))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/comment\comment.sty
+Excluding comment 'comment')
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/changepage\chngpage.sty
+) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/tools\calc.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/emptypage\emptypage.sty
+) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/epigraph\epigraph.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/nextpage\nextpage.sty))
+ (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/graphics\graphicx.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/graphics\graphics.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/graphics\trig.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/graphics-cfg\graphics.c
+fg)))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/mparhack\mparhack.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/relsize\relsize.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/quoting\quoting.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/tocloft\tocloft.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/subfig\subfig.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/tools\varioref.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/tools\longtable.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/glossaries/base\glossar
+ies.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/xkeyval\xkeyval.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/xkeyval\xkeyval.tex
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/xkeyval\xkvutils.tex)
+))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/mfirstuc\mfirstuc.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/xfor\xfor.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsgen.sty) ()
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/tracklang\tracklang.sty
+
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/tracklang\tracklang.t
+ex))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/translator\translator.s
+ty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/glossaries-italian\glos
+saries-italian.ldf)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/datatool\datatool-base.
+sty (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsmath.sty
+For additional information on amsmath, use the `?' option.
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amstext.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsbsy.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsopn.sty))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/datatool\datatool-l3fp.
+def)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/datatool\datatool-utf8.
+ldf)
+
+Package tracklang Warning: No `datatool' support for dialect `italian'  on inpu
+t line 9924.
+
+)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/glossaries/styles\gloss
+ary-hypernav.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/glossaries/styles\gloss
+ary-list.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/glossaries/styles\gloss
+ary-long.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/glossaries/styles\gloss
+ary-super.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/supertabular\supertabul
+ar.sty))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/glossaries/styles\gloss
+ary-tree.sty))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/biblatex\biblatex.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/logreq\logreq.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/logreq\logreq.def))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/biblatex\blx-dm.def)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/biblatex\blx-compat.def
+) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/biblatex\biblatex.def
+)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/biblatex/bbx\verbose-ib
+id.bbx
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/biblatex/bbx\authortitl
+e.bbx
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/biblatex/bbx\standard.b
+bx)))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/biblatex/cbx\verbose-ib
+id.cbx)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/biblatex\biblatex.cfg)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/l3kernel\expl3.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/l3backend\l3backend-pdf
+tex.def))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/biblatex\blx-case-expl3
+.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/l3packages/xparse\xpars
+e.sty))) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/lm\lmodern.sty
+) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/geometry\geometry.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/iftex\ifvtex.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/geometry\geometry.cfg))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/fancyhdr\fancyhdr.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/lipsum\lipsum.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/l3packages/l3keys2e\l3k
+eys2e.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/lipsum\lipsum.ltd.tex))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/setspace\setspace.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/titlesec\titlesec.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/minted\minted.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/catchfile\catchfile.s
+ty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/etexcmds\etexcmds.sty
+)) (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/fvextra\fvextra.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/fancyvrb\fancyvrb.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/upquote\upquote.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/base\textcomp.sty))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/lineno\lineno.sty))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/latex2pydata\latex2pyda
+ta.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pgf/utilities\pgfkeys.s
+ty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfkeys
+.code.tex
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfkeys
+libraryfiltered.code.tex)))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pgfopts\pgfopts.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/tools\shellesc.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/float\float.sty))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/csquotes\csquotes.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/csquotes\csquotes.def)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/csquotes\csquotes.cfg))
+ (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/footmisc\footmisc.sty)
+ (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/zref\zref-totpages.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/zref\zref-base.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/auxhook\auxhook.sty))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/zref\zref-abspage.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/zref\zref-lastpage.sty)
+))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pgf/frontendlayer\tikz.
+sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pgf/basiclayer\pgf.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pgf/utilities\pgfrcs.st
+y
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfutil
+-common.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfutil
+-latex.def)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfrcs.
+code.tex
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf\pgf.revision.tex)
+))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pgf/basiclayer\pgfcore.
+sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pgf/systemlayer\pgfsys.
+sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/systemlayer\pgfsy
+s.code.tex
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/systemlayer\pgf.c
+fg)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/systemlayer\pgfsy
+s-pdftex.def
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/systemlayer\pgfsy
+s-common-pdf.def)))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/systemlayer\pgfsy
+ssoftpath.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/systemlayer\pgfsy
+sprotocol.code.tex))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+e.code.tex
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmath.code
+.tex
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathutil.
+code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathparse
+r.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunct
+ions.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunct
+ions.basic.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunct
+ions.trigonometric.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunct
+ions.random.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunct
+ions.comparison.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunct
+ions.base.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunct
+ions.round.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunct
+ions.misc.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunct
+ions.integerarithmetics.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathcalc.
+code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfloat
+.code.tex))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfint.code.
+tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+epoints.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+epathconstruct.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+epathusage.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+escopes.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+egraphicstate.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+etransformations.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+equick.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+eobjects.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+epathprocessing.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+earrows.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+eshade.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+eimage.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+eexternal.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+elayers.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+etransparency.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+epatterns.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
+erdf.code.tex)))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/modules\pgfmodule
+shapes.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/modules\pgfmodule
+plot.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pgf/compatibility\pgfco
+mp-version-0-65.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pgf/compatibility\pgfco
+mp-version-1-18.sty))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pgf/utilities\pgffor.st
+y (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pgf/math\pgfmath.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmath.code
+.tex))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgffor.
+code.tex))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tik
+z\tikz.code.tex
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/libraries\pgflibr
+aryplothandlers.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/modules\pgfmodule
+matrix.code.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tik
+z/libraries\tikzlibrarytopaths.code.tex))) (config/thesis_config.tex
+(config/variables.tex) (references/glossary_acronyms.tex)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/enumitem\enumitem.sty)This is makeindex, version 2.18 [MiKTeX 26.2].
+Scanning style file ./thesis.ist...........................done (27 attributes redefined, 0 ignored).
+Scanning input file thesis.glo....done (35 entries accepted, 0 rejected).
+Sorting entries....done (182 comparisons).
+Generating output file thesis.gls....done (69 lines written, 0 warnings).
+Output written in thesis.gls.
+Transcript written in thesis.glg.
+This is makeindex, version 2.18 [MiKTeX 26.2].
+Scanning style file ./thesis.ist...........................done (27 attributes redefined, 0 ignored).
+Scanning input file thesis.acn...done (0 entries accepted, 0 rejected).
+Nothing written in thesis.acr.
+Transcript written in thesis.alg.
+)
+ (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/makecell\makecell.sty)
+
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pdflscape\pdflscape.sty
+
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/pdflscape\pdflscape-nom
+etadata.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/graphics\lscape.sty)))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/wasysym\wasysym.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/booktabs\booktabs.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/lm\t1lmr.fd)
+(thesis.aux)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/context/base/mkii\supp-pdf.mk
+ii
+[Loading MPS to PDF converter (version 2006.09.02).]
+)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/epstopdf-pkg\epstopdf-b
+ase.sty
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/00miktex\epstopdf-sys.c
+fg))
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/caption\ltcaption.sty)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/glossaries-english\glos
+saries-dictionary-English.dict)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/glossaries-italian\glos
+saries-dictionary-Italian.dict)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/biblatex/lbx\italian.lb
+x) (thesis.bbl)
+*geometry* driver: auto-detecting
+*geometry* detected driver: pdftex
+(preface/1_title_page.tex [1{C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts
+/enc/dvips/lm/lm-ec.enc} <./img/logo_unipd.jpeg>]) (preface/2_copyright.tex
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/lm\ts1lmr.fd))
+(preface/4_abstract.tex [2{C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/e
+nc/dvips/lm/lm-ts1.enc}]) (preface/5_table_of_contents.tex [3] (thesis.toc
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/lm\ot1lmr.fd)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/lm\omllmm.fd)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/lm\omslmsy.fd)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/lm\omxlmex.fd)
+(C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/wasysym\uwasy.fd)
+[4] [5]) [6] (thesis.lof) [7] (thesis.lot) [8] (thesis.lol) [9]) [10]
+(chapters/1_introduction.tex
+Capitolo 1.
+[1] [2]) (chapters/2_desc_stage.tex [3]
+Capitolo 2.
+[4] [5 <./img/MacroArchitetturaFourwayshop.png>] [6 <./img/FlussiIntegrazione.p
+ng>] [7]) (chapters/3_analisi_dei_requisiti.tex [8]
+Capitolo 3.
+[9] [10] [11{C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm
+-mathsy.enc} <./img/usecase/uc01.png>] [12 <./img/usecase/uc01.1-01.2.png>]
+[13 <./img/usecase/uc03.png>] [14] [15] [16 <./img/usecase/uc03.3.png>]
+[17] [18 <./img/usecase/uc05.png>] [19 <./img/usecase/uc06.png>] [20] [21]
+[22 <./img/usecase/uc07.png>]
+Overfull \hbox (0.38818pt too wide) in paragraph at lines 567--567
+[]\T1/lmr/m/n/12 L'\T1/lmr/m/it/12 utente \T1/lmr/m/n/12 vi-sua-liz-za il va-lo
+-re er-ra-to let-to nel cam-po in-di-ca-to $\OMS/lmsy/m/n/12 !$ \T1/lmr/m/n/12 
+Ve-di [][]UC07.1.4[][][] 
+[23] [24] [25] [26 <./img/usecase/uc08.png>] [27] [28 <./img/usecase/uc09.png>]
+ [29 <./img/usecase/uc10.png>] [30] [31 <./img/usecase/uc10.2.png>] [32]
+[33] [34] [35] [36] [37] [38]
+Overfull \hbox (29.38768pt too wide) in paragraph at lines 1239--1254
+ [][] 
+) (chapters/4_analisi_comparativa.tex [39] [40]
+Capitolo 4.
+
+Overfull \hbox (1.20122pt too wide) in paragraph at lines 81--81
+ []|\T1/lmr/m/n/8 Enterprise| 
+ [41]
+Overfull \hbox (1.2536pt too wide) in paragraph at lines 104--104
+ []|[]\T1/lmr/bx/n/7.5 Dataplex 
+
+Overfull \hbox (1.2536pt too wide) in paragraph at lines 118--118
+ []|[]\T1/lmr/bx/n/7.5 Dataplex 
+
+LaTeX Font Warning: Font shape `U/wasy/m/n' in size <7.5> not available
+(Font)              size <7> substituted on input line 130.
+
+
+LaTeX Font Warning: Font shape `U/wasy/m/n' in size <3.75> not available
+(Font)              size <5> substituted on input line 130.
+
+
+Underfull \hbox (badness 1033) in paragraph at lines 137--137
+[]|\T1/lmr/m/n/7.5 Trasformazioni da-ti
+[42]
+Underfull \hbox (badness 10000) in paragraph at lines 172--174
+
+[43] (C:\Users\csgli\AppData\Local\Programs\MiKTeX\tex/latex/lm\t1lmtt.fd)
+[44 <./img/PoC/PoC_n8n.png>] [45 <./img/PoC/PoC_Airflow.png> <./img/PoC/PoC_Air
+flow2.png>] [46] [47] [48 <./img/PoC/PoC_nifi.png>] [49 <./img/PoC/PoC_datafusi
+on.png>] [50] [51]
+Underfull \hbox (badness 1708) in paragraph at lines 382--382
+[]|\T1/lmr/m/n/8 Pubblicazione e ag-
+ [52] [53] [54]
+
+LaTeX Warning: Reference `chap:progettazione' on page 55 undefined on input lin
+e 439.
+
+) (chapters/5_tecnologie_strumenti.tex [55]
+Capitolo 5.
+
+LaTeX Warning: Reference `chap:progettazione' on page 56 undefined on input lin
+e 6.
+
+[56] [57]
+Overfull \hbox (0.47063pt too wide) in alignment at lines 53--58
+ [] [] [] 
+
+Overfull \hbox (0.47063pt too wide) in alignment at lines 58--63
+ [] [] [] 
+
+Overfull \hbox (0.47063pt too wide) in alignment at lines 63--87
+ [] [] [] 
+ [58] [59]
+Overfull \hbox (0.47063pt too wide) in alignment at lines 115--120
+ [] [] [] 
+
+Overfull \hbox (0.47063pt too wide) in alignment at lines 120--125
+ [] [] [] 
+
+Overfull \hbox (0.47063pt too wide) in alignment at lines 125--143
+ [] [] [] 
+ [60]
+
+LaTeX Warning: Reference `chap:analisi' on page 61 undefined on input line 149.
+
+
+[61] [62] [63]) (thesis.gls
+pdfTeX warning (ext4): destination with the same identifier (name{page.i}) has 
+been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.28 ...tentrycounter[]{page}\glsnumberformat{2}}}
+                                                  \glsgroupskip [1]
+pdfTeX warning (ext4): destination with the same identifier (name{page.ii}) has
+ been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.51 ...]{page}\glsnumberformat{41}}}\glsgroupskip
+                                                   [2])
+(references/bibliography.tex
+pdfTeX warning (ext4): destination with the same identifier (name{page.iii}) ha
+s been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.1 \chapter
+            {Bibliografia} [3]) (references/webliography.tex
+pdfTeX warning (ext4): destination with the same identifier (name{page.iv}) has
+ been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.1 \chapter
+            {Sitografia} [4])
+pdfTeX warning (ext4): destination with the same identifier (name{page.v}) has 
+been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.54 \end{document}
+                    [5] (thesis.aux)
+
+LaTeX Font Warning: Size substitutions with differences
+(Font)              up to 1.25pt have occurred.
+
+
+LaTeX Warning: There were undefined references.
+
+ )
+(see the transcript file for additional information)
+pdfTeX warning (dest): name{Hfootnote.9} has been referenced but does not exist
+, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Hfootnote.8} has been referenced but does not exist
+, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Hfootnote.7} has been referenced but does not exist
+, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Hfootnote.6} has been referenced but does not exist
+, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Hfootnote.5} has been referenced but does not exist
+, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Hfootnote.4} has been referenced but does not exist
+, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Hfootnote.3} has been referenced but does not exist
+, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Hfootnote.2} has been referenced but does not exist
+, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{Hfootnote.1} has been referenced but does not exist
+, replaced by a fixed one
+
+<C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbx12.pfb>
+<C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbx8.pfb><
+C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbxi10.pfb>
+<C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmcsc10.pfb
+><C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr10.pfb>
+<C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr12.pfb><
+C:/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr7.pfb><C:
+/Users/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr8.pfb><C:/U
+sers/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmri10.pfb><C:/U
+sers/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmri12.pfb><C:/U
+sers/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmri8.pfb><C:/Us
+ers/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy10.pfb><C:/Us
+ers/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy8.pfb><C:/Use
+rs/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt10.pfb><C:/Use
+rs/csgli/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt12.pfb>
+Output written on thesis.pdf (78 pages, 3141977 bytes).
+Transcript written on thesis.log.
+Latexmk: Getting log file 'thesis.log'
+Latexmk: Examining 'thesis.fls'
+Latexmk: Examining 'thesis.log'
+Latexmk: Found input bbl file 'thesis.bbl'
+Latexmk: Log file says output to 'thesis.pdf'
+Latexmk: Using biber to make bibliography file(s).
+Latexmk: Bibliography file(s) from .bcf file:
+  references/bibliography.bib
+Sources for biber
+  references/bibliography.bib
+  thesis.bcf
+Latexmk: Summary of warnings from last run of *latex:
+  Latex failed to resolve 13 reference(s)
+Latexmk: ====Problematic refs and citations with line #s in .tex file:
+  Reference `chap:progettazione' on page 55 undefined on input line 439
+  Reference `chap:progettazione' on page 56 undefined on input line 6
+  Reference `chap:analisi' on page 61 undefined on input line 149
+  Reference `chap:analisi' on page 61 undefined on input line 149
+  name{Hfootnote.9} has been referenced but does not exist, replaced by a fixed one
+  name{Hfootnote.8} has been referenced but does not exist, replaced by a fixed one
+  name{Hfootnote.7} has been referenced but does not exist, replaced by a fixed one
+ And 6 more --- see log file 'thesis.log'
+Latexmk: All targets (thesis.pdf) are up-to-date
+

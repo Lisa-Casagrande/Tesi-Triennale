@@ -1,0 +1,177 @@
+\chapter{Tecnologie e strumenti}
+\label{chap:tecnologie}
+
+Il progetto è organizzato come un monorepo gestito con pnpm workspaces, suddiviso in tre macro-componenti principali che collaborano tra loro per realizzare il sistema di integrazione dei dati:
+
+\begin{itemize}
+    \item \texttt{typescript-backend/} — API REST sviluppata con Node.js ed Express;
+    \item \texttt{typescript-frontend/} — Single Page Application sviluppata con React e Vite;
+    \item \texttt{n8n/} — pipeline ETL orchestrata tramite n8n.
+\end{itemize}
+
+% ---------------------------------------------------------------
+\section{Backend}
+% ---------------------------------------------------------------
+
+\subsection{Linguaggio e runtime: TypeScript e Node.js}
+
+Il backend è sviluppato in TypeScript, il superset tipizzato di JavaScript, eseguito su Node.js in versione LTS. La scelta di TypeScript risponde a un requisito di vincolo aziendale e garantisce la sicurezza dei tipi a compile-time, riducendo la classe di errori rilevabili solo a runtime. Il sistema di tipi di TypeScript viene sfruttato in modo trasversale da tutte le altre librerie adottate, in particolare dalla validazione degli schemi e dalla generazione automatica della documentazione API.
+
+\subsection{Framework web: Express.js}
+
+Express.js è il framework HTTP utilizzato per esporre le API REST. È stato scelto per la sua leggerezza, la maturità dell'ecosistema e la flessibilità nella composizione della catena di middleware. Nella configurazione adottata, ogni richiesta attraversa i seguenti middleware:
+
+\begin{itemize}
+    \item \textbf{Helmet}: aggiunge automaticamente header HTTP di sicurezza;
+    \item \textbf{CORS}: gestisce le politiche di cross-origin resource sharing;
+    \item \textbf{express-rate-limit} con store Redis: limita il numero di richieste per IP in modo distribuito;
+    \item middleware di autenticazione: verifica il token JWT ad ogni richiesta protetta;
+    \item \textbf{pino-http}: registra automaticamente ogni richiesta HTTP nel log strutturato.
+\end{itemize}
+
+\subsection{Persistenza dei dati: Sequelize e MySQL}
+
+Il database applicativo è MySQL. L'accesso avviene tramite Sequelize, un ORM per Node.js che, nella sua variante \texttt{sequelize-typescript}, permette di definire i modelli tramite decoratori TypeScript. Questo approccio consente di mantenere la coerenza tra i tipi del dominio e le strutture del database, riducendo il codice ripetitivo.\\
+Per le operazioni più specifiche della pipeline ETL — come l'utilizzo delle funzioni MySQL \texttt{BIN\_TO\_UUID} e \texttt{UUID\_TO\_BIN} — vengono utilizzate query SQL raw, che offrono maggiore controllo rispetto all'astrazione dell'ORM.
+
+\subsection{Autenticazione: Firebase Admin SDK}
+
+La gestione dell'autenticazione è affidata a Firebase Authentication, come da requisito di vincolo aziendale. Il flusso adottato è basato su JWT Bearer Token:
+
+\begin{enumerate}
+    \item il frontend autentica l'utente tramite Firebase e ottiene un ID token JWT;
+    \item ad ogni richiesta, il token viene inviato come header \texttt{Authorization: Bearer <token>};
+    \item il backend verifica il token tramite \texttt{firebase-admin.auth().verifyIdToken()}.
+\end{enumerate}
+
+Questo approccio è stateless: il backend non mantiene sessioni lato server, delegando interamente la gestione delle identità a Firebase.
+
+\subsection{Validazione e documentazione API: Zod e OpenAPI}
+
+La validazione dei dati in ingresso è gestita tramite Zod, una libreria di schema validation che permette di definire le strutture dati una volta sola e di inferire automaticamente i tipi TypeScript corrispondenti. Gli stessi schemi Zod vengono utilizzati dalla libreria \texttt{zod-to-openapi} per generare automaticamente la documentazione OpenAPI, esposta tramite Swagger UI direttamente dall'applicazione. Questo approccio elimina il rischio di disallineamento che si creerebbe mantenendo documentazione e codice separati.
+
+\subsection{Logging: Pino}
+
+Il logging è gestito da Pino, un logger JSON ad alte prestazioni per Node.js. Il sistema supporta quattro modalità configurabili tramite la variabile d'ambiente \texttt{LOG\_FORMAT}:
+
+\begin{itemize}
+    \item \texttt{pretty}: output formattato e leggibile per lo sviluppo locale;
+    \item \texttt{gcp}: log strutturati compatibili con Google Cloud Logging per la produzione;
+    \item \texttt{console} e \texttt{console-sync}: varianti per contesti specifici.
+\end{itemize}
+
+\subsection{Cache e rate limiting: Redis}
+
+Redis viene utilizzato in due ruoli distinti: come store per il rate limiter distribuito, tramite \texttt{rate-limit-redis}, e come cache applicativa. L'utilizzo di Redis per il rate limiting, anziché una soluzione in-memory, garantisce che i limiti vengano applicati correttamente anche in presenza di più istanze del servizio in esecuzione in parallelo.
+
+\subsection{Tooling di sviluppo}
+
+\begin{itemize}
+    \item \textbf{tsup} e \textbf{tsx}: rispettivamente il bundler per la build di produzione e l'esecutore TypeScript per il server di sviluppo locale, che non richiede una fase di compilazione esplicita;
+    \item \textbf{Vitest} e \textbf{Supertest}: framework di testing unitario e per i test delle API HTTP;
+    \item \textbf{Biome}: linter e formatter unificato, adottato come alternativa alla combinazione ESLint + Prettier, con tempi di esecuzione significativamente inferiori;
+    \item \textbf{Husky}, \textbf{lint-staged}, \textbf{commitlint} e \textbf{commitizen}: automazione dei git hook per garantire la qualità del codice e la conformità dei messaggi di commit allo standard Conventional Commits.
+\end{itemize}
+
+% ---------------------------------------------------------------
+\section{Frontend}
+% ---------------------------------------------------------------
+
+\subsection{Linguaggio e framework: TypeScript e React}
+
+Il frontend è una Single Page Application sviluppata in TypeScript con React 19. React è stato scelto per la sua architettura a componenti, che favorisce la riusabilità del codice e la separazione delle responsabilità all'interno dell'interfaccia utente. L'utilizzo di TypeScript, condiviso con il backend, permette di riutilizzare gli schemi Zod per la validazione dei form, mantenendo un'unica sorgente di verità per le strutture dati.
+
+\subsection{Build tool: Vite}
+
+Vite è il build tool e dev server utilizzato per il frontend. Rispetto a soluzioni più datate come Webpack, offre tempi di avvio del server di sviluppo significativamente inferiori grazie all'utilizzo dei moduli ES nativi. La compilazione dei componenti React avviene tramite il plugin SWC (\texttt{@vitejs/plugin-react-swc}), più veloce del tradizionale Babel.
+
+\subsection{Routing: TanStack Router}
+
+Il routing è gestito da TanStack Router, una soluzione type-safe con file-based routing: le route vengono definite come file nella cartella \texttt{src/routes/} e le tipizzazioni vengono generate automaticamente dal plugin Vite dedicato. La struttura delle route distingue tra un layout autenticato (\texttt{\_authenticated}), che richiede una sessione attiva, e route pubbliche accessibili senza autenticazione, come la pagina di login.
+
+\subsection{Data fetching e state management}
+
+Per la gestione dei dati remoti viene utilizzato TanStack Query, che si occupa di fetching, caching e sincronizzazione dei dati con il server. Questo elimina la necessità di gestire manualmente stati di caricamento, errore e invalidazione della cache. La persistenza della cache tra sessioni è configurata tramite \texttt{react-query-persist-client}.\\
+Per lo stato globale dell'applicazione non legato al server viene utilizzato Zustand, una libreria di state management leggera con un'API minimalista.
+
+\subsection{Componenti UI: PrimeReact e Tailwind CSS}
+
+L'interfaccia utente è costruita combinando due approcci complementari:
+\begin{itemize}
+    \item \textbf{PrimeReact}: libreria di componenti UI ricchi e preconfezionati, utilizzata per elementi complessi come DataTable, Dialog e form controls;
+    \item \textbf{Tailwind CSS}: framework CSS utility-first per la personalizzazione dello stile e la composizione del layout.
+\end{itemize}
+
+\subsection{Gestione form: React Hook Form e Zod}
+
+I form dell'applicazione sono gestiti con React Hook Form, che adotta un approccio basato su uncontrolled components per massimizzare le prestazioni di rendering. La validazione dei campi è delegata a Zod tramite il resolver \texttt{@hookform/resolvers}, riutilizzando gli stessi schemi già definiti nel backend e garantendo coerenza nelle regole di validazione tra client e server.
+
+\subsection{Autenticazione: Firebase}
+
+Lato frontend, l'autenticazione è gestita dall'SDK Firebase client-side. Dopo il login, Firebase restituisce un ID token JWT che viene aggiunto automaticamente a ogni richiesta HTTP tramite un interceptor di axios, senza richiedere interventi espliciti nei singoli componenti.
+
+\subsection{Internazionalizzazione: i18next}
+
+L'interfaccia supporta italiano e inglese tramite i18next. Le traduzioni sono organizzate in file JSON nella cartella \texttt{src/assets/locales/} e vengono caricate in modo lazy tramite \texttt{i18next-http-backend}. La lingua viene rilevata automaticamente dalle impostazioni del browser tramite \texttt{i18next-browser-languagedetector}.
+
+% ---------------------------------------------------------------
+\section{Pipeline ETL: n8n}
+% ---------------------------------------------------------------
+
+\subsection{La piattaforma n8n}
+
+n8n è la piattaforma open-source no-code/low-code scelta per l'orchestrazione della pipeline ETL, come emerso dall'analisi comparativa descritta nel capitolo precedente. Nella configurazione adottata, n8n si occupa esclusivamente dell'orchestrazione del flusso, delegando le trasformazioni più complesse a nodi Code con JavaScript custom e a stored procedure MySQL. Il backend comunica con n8n tramite chiamate HTTP POST ai webhook esposti dalla piattaforma.
+
+\subsection{Infrastruttura: Docker e Docker Compose}
+
+n8n è eseguito in ambiente containerizzato tramite Docker. Docker Compose orchestra due container: n8n stesso e un'istanza PostgreSQL 16, che funge da database interno per la persistenza dei workflow e dei metadati delle esecuzioni. In fase di sviluppo locale senza Docker, n8n utilizza SQLite come database interno.
+
+\subsection{Nodi utilizzati nei workflow}
+
+I workflow ETL fanno uso dei seguenti nodi n8n:
+
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.30\textwidth}|>{\raggedright\arraybackslash}p{0.60\textwidth}|}
+\hline
+\rowcolor[gray]{0.9}
+\textbf{Nodo} & \textbf{Ruolo} \\
+\hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.9}
+\textbf{Nodo} & \textbf{Ruolo} \\
+\hline
+\endhead
+\texttt{webhook} & Punto di ingresso HTTP; attiva la pipeline alla ricezione di una richiesta POST dal backend \\
+\hline
+\texttt{manualTrigger} & Avvio manuale del workflow in fase di test \\
+\hline
+\texttt{code} & Esecuzione di codice JavaScript custom per la normalizzazione e il parsing dei file CSV \\
+\hline
+\texttt{mySql} & Esecuzione di query SQL su MySQL: INSERT, UPDATE e chiamate a stored procedure \\
+\hline
+\texttt{ftp} & Lettura di file dal server tramite protocollo SFTP \\
+\hline
+\texttt{set} & Impostazione di variabili intermedie nel flusso \\
+\hline
+\texttt{splitInBatches} & Suddivisione dei dati in batch per l'elaborazione iterativa \\
+\hline
+\caption{Nodi n8n utilizzati nei workflow ETL}
+\label{tab:nodi-n8n}
+\end{longtable}
+
+% ---------------------------------------------------------------
+\section{Infrastruttura e DevOps}
+% ---------------------------------------------------------------
+
+\begin{itemize}
+    \item \textbf{Google Cloud Platform}: target di produzione del sistema. Il logging è configurato tramite Pino per produrre output strutturati compatibili con Google Cloud Logging;
+    \item \textbf{Docker e Docker Compose}: utilizzati per containerizzare e orchestrare n8n e PostgreSQL sia in locale che in produzione;
+    \item \textbf{Firebase}: gestisce l'autenticazione e le identità degli utenti come servizio esterno, eliminando la necessità di implementare un sistema di gestione delle identità proprietario;
+    \item \textbf{Redis}: utilizzato per il rate limiting distribuito e il caching applicativo;
+    \item \textbf{SFTP}: protocollo tramite cui i clienti depositano i file di input, che vengono poi letti dalla pipeline n8n;
+    \item \textbf{pnpm}: package manager con supporto ai workspaces, che consente di gestire backend e frontend come pacchetti indipendenti all'interno dello stesso repository;
+    \item \textbf{Git + Husky + commitlint}: source control con automazione dei pre-commit hook per garantire la qualità del codice e la conformità dei messaggi di commit allo standard Conventional Commits.
+\end{itemize}
+
+\newpage

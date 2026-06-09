@@ -1,0 +1,48 @@
+\chapter{Introduzione}
+\label{chap:introduzione}
+
+\section{L'azienda}
+
+Sinesy S.r.l. è una società italiana con sede a Oderzo (TV), specializzata nello sviluppo di soluzioni software e nella consulenza per la trasformazione digitale delle imprese. L'azienda opera in diversi settori: Retail, Manufacturing, Finance e Healthcare, affiancando i propri clienti nell'analisi, progettazione e implementazione di applicazioni web e mobile, con l'obiettivo di digitalizzare e ottimizzare i processi aziendali. Dal 2013 è riconosciuta come centro di ricerca accreditato dal Ministero dell'Università e della Ricerca (M.I.U.R.), a testimonianza di un impegno continuativo nell'innovazione tecnologica.\\
+Internamente il personale è organizzato in aree funzionali che coprono la direzione, l'amministrazione, le vendite e il marketing, lo sviluppo di prodotti e progetti e il supporto ai clienti.
+
+\section{Lo stage}
+\subsection{Il contesto applicativo}
+Il contesto applicativo del presente progetto di stage è Fourwayshop, uno spin-off di Sinesy dedicato al settore retail. Si tratta di una \gls{suite} gestionale modulare sviluppata su 4WS.Platform, una piattaforma proprietaria di Sinesy, pensata per supportare la gestione di punti vendita, anagrafiche, documenti e analisi dei dati.\\
+Lo sviluppo e il mantenimento della piattaforma sono affidati a un team che adotta una metodologia Agile ed è organizzato in diverse aree funzionali, tra cui: prodotto, delivery, integrazioni e supporto. Il tutor aziendale del presente stage, Luca Biasotto, ricopre all'interno del team il ruolo di Cloud \& Mobile Architect.
+
+La suite è composta da diversi prodotti integrati tra loro:
+\begin{itemize}
+    \item \textbf{KeepIT}: gestione delle anagrafiche;
+    \item \textbf{MobileShop}: applicazione mobile per la vendita;
+    \item \textbf{Manager Web}: gestione documentale;
+    \item \textbf{Fourwayshop}: piattaforma di nuova generazione;
+    \item \textbf{Moduli aggiuntivi}: per operazioni massive, registrazione clienti, integrazioni, gestione stock e attività instore;
+    \item \textbf{\gls{bi}}: strumenti di business intelligence per l'analisi dei dati.
+\end{itemize}
+
+\subsection{Il progetto di stage}
+
+Il team di integrazioni di Sinesy ha il compito di acquisire dati forniti dai clienti prevalentemente in formato \gls{csv}, ma anche tramite file Excel, file posizionali, database relazionali e chiamate \gls{api}, e di integrarli nei sistemi aziendali attraverso le API di Fourwayshop o inserimenti diretti nelle basi dati.
+
+Attualmente questo processo è gestito da una soluzione sviluppata internamente, che nel tempo ha mostrato limiti sempre più evidenti man mano che crescono il numero di clienti e la complessità dei flussi: difficoltà nella gestione di grandi volumi di dati, assenza di isolamento tra \gls{tenant} diversi, scarsa osservabilità e manutenibilità elevata.
+
+Il progetto di stage nasce dalla necessità di analizzare le soluzioni moderne disponibili sul mercato per lo sviluppo di sistemi di integrazione ed \gls{etl}/\gls{elt}, con l'obiettivo di identificare e validare un'architettura \gls{cloudnative} in grado di superare tali limitazioni. L'architettura attuale e le sue criticità sono descritte nel dettaglio nel \autoref{sec:ContestoTecnologico}.
+
+\section{Struttura del documento}
+
+Il presente documento è organizzato come segue:
+
+Il \textbf{Capitolo~2} descrive il contesto tecnologico di partenza, illustrando l’architettura AS-IS di Fourwayshop ed evidenziando le criticità del sistema attuale che hanno motivato il progetto.
+
+Il \textbf{Capitolo~3} presenta l’analisi dei requisiti del sistema da sviluppare, vengono descritti: gli attori coinvolti, i casi d’uso individuati e i requisiti funzionali, di qualità e di vincolo raccolti.
+
+Il \textbf{Capitolo~4} fornisce un’analisi comparativa delle soluzioni ETL/ELT individuate sul mercato, illustra i risultati emersi dallo sviluppo dei \gls{poc} realizzati per validarle e presenta una tabella di confronto che motiva la scelta architetturale adottata.
+
+Il \textbf{Capitolo~5} descrive le tecnologie e gli strumenti adottati per lo sviluppo della soluzione, illustrandone le caratteristiche principali e le motivazioni alla base della loro scelta.
+
+Il \textbf{Capitolo~6} illustra il modello dei dati tramite diagramma ER e descrive le scelte progettuali adottate in risposta ai requisiti raccolti.
+
+Il \textbf{Capitolo~7} descrive il lavoro di sviluppo svolto durante lo stage, esponendo le funzionalità implementate, le problematiche riscontrate e le soluzioni adottate per risolverle.
+
+Il \textbf{Capitolo~8} raccoglie le conclusioni del percorso, valutando gli obiettivi raggiunti e delineando possibili sviluppi futuri.

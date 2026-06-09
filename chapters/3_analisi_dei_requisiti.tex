@@ -1,0 +1,1397 @@
+% =============================================================
+\chapter{Analisi dei Requisiti}
+% =============================================================
+
+Il presente capitolo definisce i requisiti funzionali e non funzionali della piattaforma ETL sviluppata. Nella prima parte vengono descritti gli attori coinvolti e i casi d'uso individuati, che modellano le interazioni tra gli utenti e il sistema coprendo l'intero ciclo di vita del dato: dall'acquisizione tramite sorgenti FTP, alla trasformazione e validazione, fino alla visualizzazione dei risultati nell'interfaccia web. Nella seconda parte i requisiti vengono formalizzati in tabelle distinte per categoria: funzionali, di qualità e di vincolo, ciascuna corredata di identificativo, descrizione e fonte.
+
+\section{Attori}
+
+Il sistema adotta un modello multi-tenant in cui ogni cliente dispone di un proprio spazio isolato. Il modello dei casi d'uso prevede un unico attore, l'\textit{utente}, che rappresenta chiunque interagisca con la piattaforma attraverso l'interfaccia web. Dietro a questo attore si collocano due ruoli:
+
+\begin{description}
+  \item[\textbf{Cliente}] Utente associato a uno specifico tenant. Accede in sola lettura alle proprie integrazioni, carica file di input tramite UI e può avviare manualmente le proprie esecuzioni. Non accede alle risorse di altri tenant.
+  \item[\textbf{Amministratore}] Operatore di Sinesy responsabile della configurazione dei flussi di integrazione, della gestione degli utenti e della modifica delle integrazioni. Tali operazioni non passano per l'interfaccia web, ma avvengono a livello di codice: per scelta operativa di Sinesy non è previsto un ruolo di amministratore globale tramite UI. Quando è necessario operare su un tenant tramite interfaccia, ad esempio per consultare le integrazioni o verificare lo stato di un'esecuzione, l'Amministratore vi accede con le credenziali del tenant stesso.
+\end{description}
+
+A livello di interfaccia web entrambi i ruoli invocano le medesime funzionalità: l'Amministratore che opera con le credenziali di un tenant si comporta a tutti gli effetti come il Cliente di quel tenant. Per questa ragione il modello non li distingue come attori separati e, nei casi d'uso che seguono, l'attore è indicato genericamente come \textit{utente}.
+
+% =============================================================
+\section{Casi d'Uso}
+% =============================================================
+Ogni Caso d'Uso si compone di tutte le informazioni presenti nella seguente tabella, salvo i casi in cui uno specifico campo non risulti rilevante.
+
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.25\textwidth}|>{\raggedright\arraybackslash}p{0.65\textwidth}|}
+\hline
+\rowcolor[gray]{0.9}
+\textbf{Campo} & \textbf{Descrizione} \\
+\hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.9}
+\textbf{Campo} & \textbf{Descrizione} \\
+\hline
+\endhead
+% --- righe della tabella ---
+Grafico UML & Rappresenta lo scenario dei Casi d'Uso in oggetto. \\
+\hline
+Attore Principale & Rappresenta coloro che interagiscono in quel sistema, senza il controllo da parte del sistema. \\
+\hline
+Precondizioni & Lista di elementi necessari per far sì che l'Attore possa soddisfare il Caso d'Uso in oggetto. \\
+\hline
+Scenario Principale & La sequenza ragionevole delle operazioni che l'Attore deve effettuare per portare a compimento lo scenario. \\
+\hline
+Postcondizioni & Lista di elementi che descrive le modifiche effettuate internamente dopo il corretto avvenimento dello scenario principale. \\
+\hline
+Scenario alternativo & Rappresenta un comportamento valido ma non principale, che devia dal flusso base a causa di errori. \\
+\hline
+Inclusioni & Ulteriori Casi d'Uso che l'Attore deve compiere per portare a termine lo scenario. \\
+\hline
+Estensioni & Relazione che aggiunge comportamento opzionale o alternativo a un caso d’uso completo, attivata solo al verificarsi di una condizione specifica. \\
+\hline
+Specializzazioni & Le specializzazioni rappresentano varianti del caso d’uso generale e sono tra loro mutuamente esclusive, senza imporre un percorso di esecuzione obbligatorio. \\
+\hline
+Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
+\hline
+\caption{Campi dei Casi d'Uso}
+\label{tab:campi_uc}
+\end{longtable}
+
+% --------UC-----------------------------------------------------
+
+\begin{usecase}[auth]{Autenticazione al sistema}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[alt={UC_01}, width=0.6\columnwidth]{img/usecase/uc01.png}
+    \caption{UC01: Autenticazione}
+    \label{fig:uc01}
+\end{figure}
+
+\usecaseactor{\textit{utente}}
+\usecasepre{L'\textit{utente} possiede credenziali valide registrate nel sistema}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} si trova nella pagina di login
+    \item L'\textit{utente} inserisce lo username $\rightarrow$ Vedi \ucref{insert-user}
+    \item L'\textit{utente} inserisce la password $\rightarrow$ Vedi \ucref{insert-pass}
+  \end{enumerate}
+}
+\usecaseinclude{
+  \begin{itemize}[noitemsep]
+    \item \ucref{insert-user} - Inserimento username
+    \item \ucref{insert-pass} - Inserimento password
+  \end{itemize}
+}
+\usecasepost{L'\textit{utente} è autenticato e accede alle funzionalità del proprio ruolo}
+\usecasetrigger{L'\textit{utente} accede all'interfaccia web e inserisce le proprie credenziali}
+\end{usecase}
+
+\ucref{auth} presenta due ulteriori inclusioni, come mostrato in figura:
+\begin{figure}[H]
+    \centering
+    \includegraphics[alt={UC01.1 e UC01.2}, width=0.9\columnwidth]{img/usecase/uc01.1-01.2.png}
+    \caption{Inclusioni UC01: UC01.1, UC01.2}
+    \label{fig:uc01.1-01.2}
+\end{figure}
+
+\begin{subusecase}[insert-user]{Inserimento username}
+\usecaseactor{\textit{utente}}
+\usecasepre{L'\textit{utente} si trova nella pagina di login}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} inserisce lo username
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha inserito un username valido}
+\usecasealternatives{
+  \begin{itemize}[noitemsep]
+    \item Le credenziali inserite non sono valide
+  \end{itemize}
+}
+\usecaseextend{%
+  \begin{itemize}[noitemsep]
+    \item \ucref{auth-error} - Credenziali non valide
+  \end{itemize}
+}
+\end{subusecase}
+
+\begin{subusecase}[insert-pass]{Inserimento password}
+\usecaseactor{\textit{utente}}
+\usecasepre{L'\textit{utente} si trova nella pagina di login}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} inserisce la password
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha inserito una password valida}
+\usecasealternatives{
+  \begin{itemize}[noitemsep]
+    \item Le credenziali inserite non sono valide
+  \end{itemize}
+}
+\usecaseextend{%
+  \begin{itemize}[noitemsep]
+    \item \ucref{auth-error} - Credenziali non valide
+  \end{itemize}
+}
+\end{subusecase}
+
+\begin{usecase}[auth-error]{Credenziali non valide}
+\usecaseactor{\textit{utente}}
+\usecasepre{L'\textit{utente} ha inserito delle credenziali non valide}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} visualizza un messaggio di errore che indica che le credenziali inserite non sono corrette
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} non è autenticato e non può accedere alle funzionalità del sistema}
+\usecasetrigger{L'\textit{utente} vuole visualizzare un messaggio di errore nel caso in cui abbia inserito credenziali non valide}
+\end{usecase}
+
+\begin{usecase}[upload]{Caricamento file}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[alt={UC_03}, width=0.9\columnwidth]{img/usecase/uc03.png}
+    \caption{UC03: Caricamento file}
+    \label{fig:uc03}
+\end{figure}
+
+\usecaseactor{\textit{utente}}
+\usecasepre{
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} è autenticato nel sistema
+    \item L'\textit{utente} si trova nella pagina di caricamento file
+  \end{itemize}
+}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} visualizza le istruzioni di caricamento $\rightarrow$ Vedi \ucref{view-instructions}
+    \item L'\textit{utente} visualizza il link al template del documento $\rightarrow$ Vedi \ucref{view-template-link}
+    \item L'\textit{utente} seleziona un file da caricare $\rightarrow$ Vedi \ucref{select}
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha caricato un file}
+\usecaseinclude{
+  \begin{itemize}[noitemsep]
+    \item \ucref{view-instructions} - Visualizza istruzioni caricamento
+    \item \ucref{view-template-link} - Visualizza link template documento
+    \item \ucref{select} - Selezione file
+  \end{itemize}
+}
+\usecaseextend{%
+  \begin{itemize}[noitemsep]
+    \item \ucref{upload-error} - Errore caricamento file
+  \end{itemize}
+}
+\usecasetrigger{L'\textit{utente} vuole caricare un file tramite l'interfaccia web}
+\end{usecase}
+
+\begin{subusecase}[view-instructions]{Visualizza istruzioni caricamento}
+\usecaseactor{\textit{utente}}
+\usecasepre{%
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} si trova nella pagina di caricamento file $\rightarrow$ Vedi \ucref{upload}
+  \end{itemize}
+}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} visualizza le istruzioni relative al formato e alla modalità di caricamento del file
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha visualizzato le istruzioni di caricamento}
+\usecasetrigger{L'\textit{utente} vuole conoscere le modalità di caricamento del file}
+\end{subusecase}
+
+\begin{subusecase}[view-template-link]{Visualizza link template documento}
+\usecaseactor{\textit{utente}}
+\usecasepre{%
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} si trova nella pagina di caricamento file $\rightarrow$ Vedi \ucref{upload}
+  \end{itemize}
+}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} visualizza il link per scaricare il template del documento
+    \item L'\textit{utente} può scaricare il template $\rightarrow$ Vedi \ucref{download-template}
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha visualizzato il link al template del documento}
+\usecaseinclude{%
+  \begin{itemize}[noitemsep]
+    \item \ucref{download-template} - Download template documento
+  \end{itemize}
+}
+\usecasetrigger{L'\textit{utente} vuole visualizzare il link al template del documento}
+\end{subusecase}
+
+\begin{subsubusecase}[download-template]{Download template documento}
+\usecaseactor{\textit{utente}}
+\usecasepre{%
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} visualizza il link al template del documento $\rightarrow$ Vedi \ucref{view-template-link}
+  \end{itemize}
+}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} preme il link per scaricare il template del documento
+    \item L'\textit{utente} visualizza il download del file
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha scaricato il template del documento}
+\usecasetrigger{L'\textit{utente} vuole scaricare il template del documento}
+\end{subsubusecase}
+
+\begin{subusecase}[select]{Selezione file}
+
+\usecaseactor{\textit{utente}}
+\usecasepre{
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} si trova nella pagina di caricamento file $\rightarrow$ Vedi \ucref{upload}
+  \end{itemize}
+}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} apre il file picker per selezionare un file da caricare
+    \item L'\textit{utente} seleziona un file da caricare
+    \item L'\textit{utente} conferma il caricamento del file
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha caricato un file}
+\usecasespec{
+  \begin{itemize}[noitemsep]
+    \item \ucref{upload-csv} - Selezione file CSV
+    \item \ucref{upload-xlsx} - Selezione file XLSX
+    \item \ucref{upload-pos} - Selezione file posizionale
+  \end{itemize}
+}
+\usecasetrigger{L'\textit{utente} vuole selezionare un file tramite l'interfaccia web}
+\end{subusecase}
+
+\ucref{select} presenta tre specializzazioni, come mostrato in figura:
+\begin{figure}[H]
+    \centering
+    \includegraphics[alt={uc03.3}, width=0.9\columnwidth]{img/usecase/uc03.3.png}
+    \caption{Specializzazioni UC03.3: UC03.3.1, UC03.3.2, UC03.3.3}
+    \label{fig:uc03.3}
+\end{figure}
+
+\begin{subsubusecase}[upload-csv]{Selezione file CSV}
+\usecaseactor{\textit{utente}}
+\usecasepre{
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} è autenticato nel sistema
+    \item L'\textit{utente} ha aperto la finestra di selezione file $\rightarrow$ Vedi \ucref{select}
+  \end{itemize}
+}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} seleziona un file CSV
+    \item L'\textit{utente} conferma la selezione
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha selezionato un file CSV}
+\end{subsubusecase}
+
+\begin{subsubusecase}[upload-xlsx]{Selezione file XLSX}
+\usecaseactor{\textit{utente}}
+\usecasepre{
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} è autenticato nel sistema
+    \item L'\textit{utente} ha aperto la finestra di selezione file $\rightarrow$ Vedi \ucref{select}
+  \end{itemize}
+}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} seleziona un file XLSX
+    \item L'\textit{utente} conferma la selezione
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha selezionato un file XLSX}
+\end{subsubusecase}
+
+\begin{subsubusecase}[upload-pos]{Selezione file posizionale}
+\usecaseactor{\textit{utente}}
+\usecasepre{
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} è autenticato nel sistema
+    \item L'\textit{utente} ha aperto la finestra di selezione file $\rightarrow$ Vedi \ucref{select}
+  \end{itemize}
+}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} seleziona un file posizionale
+    \item L'\textit{utente} conferma la selezione
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha selezionato un file posizionale}
+\end{subsubusecase}
+
+\begin{usecase}[upload-error]{Visualizza errore caricamento file}
+\usecaseactor{\textit{utente}}
+\usecasepre{L'\textit{utente} ha inserito un formato di file non valido o si è verificato un errore durante il caricamento}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} visualizza un messaggio di errore che indica che il formato del file non è valido o si è verificato un errore durante il caricamento
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} non ha caricato il file e non può procedere con l'elaborazione}
+\usecasetrigger{L'\textit{utente} vuole visualizzare un messaggio di errore nel caso in cui abbia inserito un formato di file non valido}
+\end{usecase}
+
+\begin{usecase}[start-workflow]{Avvio flusso di integrazione}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[alt={UC_05}, width=0.6\columnwidth]{img/usecase/uc05.png}
+    \caption{UC05: Avvio flusso di integrazione}
+    \label{fig:uc05}
+\end{figure}
+
+\usecaseactor{\textit{utente}}
+\usecasepre{
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} è autenticato nel sistema
+    \item Esiste un flusso di integrazione configurato per il tenant dell'\textit{utente}
+    \item L'\textit{utente} ha caricato un file di input tramite l'interfaccia web $\rightarrow$ Vedi \ucref{upload}
+  \end{itemize}
+}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} preme il pulsante di avvio del flusso di integrazione
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha avviato l'esecuzione del flusso di integrazione}
+\usecasetrigger{L'\textit{utente} avvia un flusso di integrazione tramite l'interfaccia web}
+\end{usecase}
+
+\begin{usecase}[view-results]{Visualizza risultati esecuzione file}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[alt={UC_06}, width=1\columnwidth]{img/usecase/uc06.png}
+    \caption{UC06: Visualizza risultati esecuzione file}
+    \label{fig:uc06}
+\end{figure}
+
+\usecaseactor{\textit{utente}}
+\usecasepre{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} è autenticato nel sistema
+    \item L'\textit{utente} ha avviato un flusso di integrazione tramite l'interfaccia web $\rightarrow$ Vedi \ucref{start-workflow}
+  \end{enumerate}
+}
+
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} accede alla sezione di visualizzazione dei risultati
+    \item L'\textit{utente} visualizza la lista delle esecuzioni associate al suo tenant
+    \item L'\textit{utente} visualizza le singole esecuzioni $\rightarrow$ Vedi \ucref{view-exec}
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} visualizza i dettagli delle esecuzioni dei file}
+\usecaseinclude{%
+  \begin{itemize}[noitemsep]
+    \item \ucref{view-exec} - Visualizza risultati esecuzione singolo file
+  \end{itemize}
+}
+\usecasetrigger{L'\textit{utente} vuole consultare i risultati delle esecuzioni dei flussi di integrazione}
+\end{usecase}
+
+\begin{subusecase}[view-exec]{Visualizza risultati esecuzione singolo file}
+\usecaseactor{\textit{utente}}
+\usecasepre{%
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} è autenticato nel sistema
+    \item L'\textit{utente} si trova nella pagina di visualizzazione delle esecuzioni $\rightarrow$ Vedi \ucref{view-results}
+    \item È presente almeno un'esecuzione per il tenant dell'\textit{utente}
+  \end{itemize}
+}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} visualizza i dettagli di un'esecuzione
+    \item L'\textit{utente} visualizza il nome del file $\rightarrow$ Vedi \ucref{view-filename}
+    \item L'\textit{utente} visualizza lo stato dell'esecuzione $\rightarrow$ Vedi \ucref{view-status}
+    \item L'\textit{utente} visualizza il numero di righe del file elaborato $\rightarrow$ Vedi \ucref{view-rows}
+    \item L'\textit{utente} visualizza il numero di righe valide del file elaborato $\rightarrow$ Vedi \ucref{view-rows-valid}
+    \item L'\textit{utente} visualizza il numero di righe non valide del file elaborato $\rightarrow$ Vedi \ucref{view-rows-invalid}
+    \item L'\textit{utente} visualizza il timestamp di inizio dell'esecuzione $\rightarrow$ Vedi \ucref{view-start-ts}
+    \item L'\textit{utente} visualizza il timestamp di fine dell'esecuzione $\rightarrow$ Vedi \ucref{view-end-ts}
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} visualizza i dettagli dell'esecuzione del file}
+\usecaseinclude{%
+  \begin{itemize}[noitemsep]
+    \item \ucref{view-filename} - Visualizza nome file
+    \item \ucref{view-status} - Visualizza stato esecuzione
+    \item \ucref{view-rows} - Visualizza numero righe file
+    \item \ucref{view-rows-valid} - Visualizza numero righe valide
+    \item \ucref{view-rows-invalid} - Visualizza numero righe non valide
+    \item \ucref{view-start-ts} - Visualizza timestamp inizio flusso
+    \item \ucref{view-end-ts} - Visualizza timestamp fine flusso
+  \end{itemize}
+}
+\end{subusecase}
+
+\begin{subsubusecase}[view-filename]{Visualizza nome file}
+\usecaseactor{\textit{utente}}
+\usecasepre{L'\textit{utente} visualizza i dettagli di un'esecuzione $\rightarrow$ Vedi \ucref{view-exec}}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} visualizza il nome del file caricato per l'esecuzione selezionata
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha visualizzato il nome del file associato all'esecuzione}
+\end{subsubusecase}
+
+\begin{subsubusecase}[view-status]{Visualizza stato esecuzione}
+\usecaseactor{\textit{utente}}
+\usecasepre{L'\textit{utente} visualizza i dettagli di un'esecuzione $\rightarrow$ Vedi \ucref{view-exec}}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} visualizza lo stato corrente dell'esecuzione
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha visualizzato lo stato dell'esecuzione}
+\end{subsubusecase}
+
+\begin{subsubusecase}[view-rows]{Visualizza numero righe file}
+\usecaseactor{\textit{utente}}
+\usecasepre{L'\textit{utente} visualizza i dettagli di un'esecuzione $\rightarrow$ Vedi \ucref{view-exec}}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} visualizza il numero totale di righe del file elaborato durante l'esecuzione
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha visualizzato il numero di righe del file}
+\end{subsubusecase}
+
+\begin{subsubusecase}[view-rows-valid]{Visualizza numero righe valide}
+\usecaseactor{\textit{utente}}
+\usecasepre{L'\textit{utente} visualizza i dettagli di un'esecuzione $\rightarrow$ Vedi \ucref{view-exec}}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} visualizza il numero di righe valide del file elaborato durante l'esecuzione
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha visualizzato il numero di righe valide del file}
+\end{subsubusecase}
+
+\begin{subsubusecase}[view-rows-invalid]{Visualizza numero righe non valide}
+\usecaseactor{\textit{utente}}
+\usecasepre{L'\textit{utente} visualizza i dettagli di un'esecuzione $\rightarrow$ Vedi \ucref{view-exec}}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} visualizza il numero di righe non valide del file elaborato durante l'esecuzione
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha visualizzato il numero di righe non valide del file}
+\end{subsubusecase}
+
+\begin{subsubusecase}[view-start-ts]{Visualizza timestamp inizio flusso}
+\usecaseactor{\textit{utente}}
+\usecasepre{L'\textit{utente} visualizza i dettagli di un'esecuzione $\rightarrow$ Vedi \ucref{view-exec}}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} visualizza il timestamp di avvio dell'esecuzione del flusso
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha visualizzato il timestamp di inizio dell'esecuzione}
+\end{subsubusecase}
+
+\begin{subsubusecase}[view-end-ts]{Visualizza timestamp fine flusso}
+\usecaseactor{\textit{utente}}
+\usecasepre{L'\textit{utente} visualizza i dettagli di un'esecuzione $\rightarrow$ Vedi \ucref{view-exec}}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} visualizza il timestamp di completamento dell'esecuzione del flusso
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha visualizzato il timestamp di fine dell'esecuzione}
+\end{subsubusecase}
+
+\begin{usecase}[view-errors]{Visualizza errori file}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[alt={UC_07}, width=1\columnwidth]{img/usecase/uc07.png}
+    \caption{UC07: Visualizza errori file}
+    \label{fig:uc07}
+\end{figure}
+
+\usecaseactor{\textit{utente}}
+\usecasepre{%
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} è autenticato nel sistema
+    \item È presente almeno un'esecuzione con errori di validazione per il tenant dell'\textit{utente}
+  \end{itemize}
+}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} accede alla sezione di visualizzazione degli errori
+    \item L'\textit{utente} visualizza la lista degli errori rilevati durante l'elaborazione del file
+    \item L'\textit{utente} visualizza un singolo errore $\rightarrow$ Vedi \ucref{view-error-single}
+    \item L'\textit{utente} visualizza il tasto di correzione errori $\rightarrow$ Vedi \ucref{view-errorbtn-correction}
+
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha visualizzato i dettagli degli errori del file}
+\usecaseinclude{%
+  \begin{itemize}[noitemsep]
+    \item \ucref{view-error-single} - Visualizza singolo errore file
+    \item \ucref{view-errorbtn-correction} - Visualizza tasto di correzione errori  
+  \end{itemize}
+}
+\usecasetrigger{L'\textit{utente} vuole consultare gli errori di validazione rilevati durante l'elaborazione di un file}
+\end{usecase}
+
+\begin{subusecase}[view-error-single]{Visualizza singolo errore file}
+\usecaseactor{\textit{utente}}
+\usecasepre{%
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} è autenticato nel sistema
+    \item È presente almeno un errore di validazione per il file in esame $\rightarrow$ Vedi \ucref{view-errors}
+  \end{itemize}
+}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} visualizza i dettagli dell'errore selezionato
+    \item L'\textit{utente} visualizza il numero di riga del file in cui è stato rilevato l'errore $\rightarrow$ Vedi \ucref{view-error-row}
+    \item L'\textit{utente} visualizza il nome del campo del file in cui è stato rilevato l'errore $\rightarrow$ Vedi \ucref{view-error-field}
+    \item L'\textit{utente} visualizza il codice dell'errore rilevato, che identifica la regola di validazione che è stata violata $\rightarrow$ Vedi \ucref{view-error-code}
+    \item L'\textit{utente} visualizza il valore errato letto nel campo indicato $\rightarrow$ Vedi \ucref{view-error-value}
+    \item L'\textit{utente} visualizza il messaggio descrittivo che spiega la natura dell'errore rilevato $\rightarrow$ Vedi \ucref{view-error-msg}
+    \item L'\textit{utente} visualizza i dati completi del record in cui è stato rilevato l'errore $\rightarrow$ Vedi \ucref{view-error-record}
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha visualizzato i dettagli dell'errore}
+\usecaseinclude{%
+  \begin{itemize}[noitemsep]
+    \item \ucref{view-error-row} - Visualizza numero riga contenente errore
+    \item \ucref{view-error-field} - Visualizza campo contenente errore
+    \item \ucref{view-error-code} - Visualizza codice errore
+    \item \ucref{view-error-value} - Visualizza valore errato inserito nel campo
+    \item \ucref{view-error-msg} - Visualizza messaggio di errore
+    \item \ucref{view-error-record} - Visualizza dati completi del record
+  \end{itemize}
+}
+\end{subusecase}
+
+\begin{subsubusecase}[view-error-row]{Visualizza numero riga contenente errore}
+\usecaseactor{\textit{utente}}
+\usecasepre{L'\textit{utente} visualizza i dettagli di un errore $\rightarrow$ Vedi \ucref{view-error-single}}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} visualizza il numero della riga del file in cui è stato rilevato l'errore
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha visualizzato il numero di riga del file in cui è presente l'errore}
+\end{subsubusecase}
+
+\begin{subsubusecase}[view-error-field]{Visualizza campo contenente errore}
+\usecaseactor{\textit{utente}}
+\usecasepre{L'\textit{utente} visualizza i dettagli di un errore $\rightarrow$ Vedi \ucref{view-error-single}}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} visualizza il nome del campo del file in cui è stato rilevato l'errore
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha visualizzato il nome del campo in cui si trova l'errore}
+\end{subsubusecase}
+
+\begin{subsubusecase}[view-error-code]{Visualizza codice errore}
+\usecaseactor{\textit{utente}}
+\usecasepre{L'\textit{utente} visualizza i dettagli di un errore $\rightarrow$ Vedi \ucref{view-error-single}}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} visualizza il codice dell'errore rilevato, che identifica la regola di validazione che è stata violata
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha visualizzato il codice dell'errore rilevato}
+\end{subsubusecase}
+
+\begin{subsubusecase}[view-error-value]{Visualizza valore errato inserito nel campo}
+\usecaseactor{\textit{utente}}
+\usecasepre{L'\textit{utente} visualizza i dettagli di un errore $\rightarrow$ Vedi \ucref{view-error-single}}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} visualizza il valore errato letto nel campo indicato
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha visualizzato il valore errato presente nel campo}
+\end{subsubusecase}
+
+\begin{subsubusecase}[view-error-msg]{Visualizza messaggio di errore}
+\usecaseactor{\textit{utente}}
+\usecasepre{L'\textit{utente} visualizza i dettagli di un errore $\rightarrow$ Vedi \ucref{view-error-single}}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} visualizza il messaggio descrittivo che spiega la natura dell'errore rilevato
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha visualizzato il messaggio che spiega l'errore rilevato}
+\end{subsubusecase}
+
+\begin{subsubusecase}[view-error-record]{Visualizza dati completi del record}
+\usecaseactor{\textit{utente}}
+\usecasepre{L'\textit{utente} visualizza i dettagli di un errore $\rightarrow$ Vedi \ucref{view-error-single}}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} visualizza i dati completi del record in cui è stato rilevato l'errore
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha visualizzato i dati completi del record contenente l'errore}
+\end{subsubusecase}
+
+\begin{subusecase}[view-errorbtn-correction]{Visualizza tasto di correzione errori}
+\usecaseactor{\textit{utente}}
+\usecasepre{
+  \begin{enumerate}[noitemsep]
+    \item È presente almeno un errore di validazione per il file in esame
+    \item L'\textit{utente} visualizza gli errori del file $\rightarrow$ Vedi \ucref{view-errors}
+  \end{enumerate}
+}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} visualizza il tasto di correzione degli errori
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha visualizzato il tasto di correzione degli errori}
+\end{subusecase}
+
+\begin{usecase}[correct-error]{Correzione errori validazione}
+\begin{figure}[H]
+    \centering
+    \includegraphics[alt={UC_08}, width=0.8\columnwidth]{img/usecase/uc08.png}
+    \caption{UC08: Correzione errori validazione}
+    \label{fig:uc08}
+\end{figure}
+
+\usecaseactor{\textit{utente}}
+\usecasepre{%
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} è autenticato nel sistema
+    \item È presente almeno un errore di validazione per il file in esame
+    \item L'\textit{utente} ha premuto il tasto di correzione degli errori $\rightarrow$ Vedi \ucref{view-errorbtn-correction}
+  \end{itemize}
+}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} accede alla sezione di correzione degli errori di validazione
+    \item L'\textit{utente} corregge uno o più errori di validazione secondo una delle modalità disponibili
+    \item L'\textit{utente} riavvia la validazione sul file modificato $\rightarrow$ Vedi \ucref{restart-validation}
+  \end{enumerate}
+}
+\usecasepost{Gli errori di validazione selezionati sono stati corretti e la validazione è stata riavviata}
+\usecaseinclude{%
+  \begin{itemize}[noitemsep]
+    \item \ucref{restart-validation} - Riavvia validazione
+  \end{itemize}
+}
+\usecasespec{%
+  \begin{itemize}[noitemsep]
+    \item \ucref{correct-error-single} - Correzione singolo errore di validazione
+    \item \ucref{correct-error-by-code} - Correzione errori di validazione per codice errore
+  \end{itemize}
+}
+\usecasetrigger{L'\textit{utente} vuole correggere uno o più errori di validazione rilevati nel file}
+\end{usecase}
+
+\begin{subusecase}[correct-error-single]{Correzione singolo errore di validazione}
+\usecaseactor{\textit{utente}}
+\usecasepre{%
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} è autenticato nel sistema
+    \item L'\textit{utente} visualizza i dettagli di un errore di validazione $\rightarrow$ Vedi \ucref{view-error-single}
+  \end{itemize}
+}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} seleziona un singolo errore di validazione da correggere
+    \item L'\textit{utente} modifica il valore errato nel campo indicato
+    \item L'\textit{utente} conferma la correzione
+  \end{enumerate}
+}
+\usecasepost{Il singolo errore di validazione è stato corretto nel sistema}
+\usecasetrigger{L'\textit{utente} vuole correggere un errore di validazione specifico}
+\end{subusecase}
+
+\begin{subusecase}[correct-error-by-code]{Correzione errori di validazione per codice errore}
+\usecaseactor{\textit{utente}}
+\usecasepre{%
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} è autenticato nel sistema
+    \item Sono presenti più errori con lo stesso codice errore nel file in esame $\rightarrow$ Vedi \ucref{view-errors}
+  \end{itemize}
+}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} seleziona la sezione di uno dei codici errore
+    \item L'\textit{utente} inserisce il valore corretto da applicare a tutti gli errori della sezione
+    \item L'\textit{utente} conferma la correzione massiva
+  \end{enumerate}
+}
+\usecasepost{Tutti gli errori di validazione con il codice selezionato sono stati corretti}
+\usecasetrigger{L'\textit{utente} vuole correggere in blocco tutti gli errori dello stesso tipo}
+\end{subusecase}
+
+\begin{subusecase}[restart-validation]{Riavvia validazione}
+\usecaseactor{\textit{utente}}
+\usecasepre{%
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} ha effettuato almeno una correzione su un errore di validazione $\rightarrow$ Vedi \ucref{correct-error}
+  \end{itemize}
+}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} riavvia il processo di validazione sul file modificato
+    \item L'\textit{utente} visualizza la lista di eventuali errori residui
+  \end{enumerate}
+}
+\usecasepost{Il processo di validazione è stato rieseguito e i risultati aggiornati sono disponibili}
+\end{subusecase}
+
+\begin{usecase}[logout]{Logout}
+\begin{figure}[H]
+    \centering
+    \includegraphics[alt={UC_09}, width=0.6\columnwidth]{img/usecase/uc09.png}
+    \caption{UC09: Logout}
+    \label{fig:uc09}
+\end{figure}
+
+\usecaseactor{\textit{utente}}
+\usecasepre{%
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} è autenticato nel sistema
+  \end{itemize}
+}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} preme il pulsante di logout
+    \item L'\textit{utente} viene disconnesso e reindirizzato alla pagina di login
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha effettuato il logout dal sistema}
+\usecasetrigger{L'\textit{utente} vuole disconnettersi dal sistema e tornare alla pagina di login}
+\end{usecase}
+
+\begin{usecase}[generate-csv]{Generazione file CSV}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[alt={UC_10}, width=1\columnwidth]{img/usecase/uc10.png}
+    \caption{UC10: Generazione file CSV}
+    \label{fig:uc10}
+\end{figure}
+
+\usecaseactor{\textit{utente}}
+\usecasepre{%
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} è autenticato nel sistema
+    \item L'\textit{utente} si trova nella pagina di generazione file CSV
+  \end{itemize}
+}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} visualizza le istruzioni di generazione $\rightarrow$ Vedi \ucref{view-instructions-csv}
+    \item L'\textit{utente} carica il file di input $\rightarrow$ Vedi \ucref{load-input}
+    \item L'\textit{utente} avvia la generazione del file CSV $\rightarrow$ Vedi \ucref{start-generation}
+    \item L'\textit{utente} scarica il file CSV generato $\rightarrow$ Vedi \ucref{download-csv}
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha generato e scaricato un file CSV a partire dal file di input}
+\usecaseinclude{%
+  \begin{itemize}[noitemsep]
+    \item \ucref{view-instructions-csv} - Visualizza istruzioni
+    \item \ucref{load-input} - Carica input
+    \item \ucref{start-generation} - Avvia generazione
+    \item \ucref{download-csv} - Scarica file
+  \end{itemize}
+}
+\usecasetrigger{L'\textit{utente} vuole generare un file CSV a partire da un documento o un'immagine di input}
+\end{usecase}
+
+\begin{subusecase}[view-instructions-csv]{Visualizza istruzioni}
+\usecaseactor{\textit{utente}}
+\usecasepre{%
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} si trova nella pagina di generazione file CSV $\rightarrow$ Vedi \ucref{generate-csv}
+  \end{itemize}
+}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} visualizza le istruzioni relative al formato e alla modalità di utilizzo della funzionalità di generazione del file CSV
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha visualizzato le istruzioni di generazione}
+\usecasetrigger{L'\textit{utente} vuole conoscere la procedura di generazione di un file CSV}
+\end{subusecase}
+
+\begin{subusecase}[load-input]{Caricamento input}
+\usecaseactor{\textit{utente}}
+\usecasepre{%
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} è autenticato nel sistema
+    \item L'\textit{utente} si trova nella pagina di generazione file CSV $\rightarrow$ Vedi \ucref{generate-csv}
+  \end{itemize}
+}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} apre il file picker per selezionare il file o l'immagine di input
+    \item L'\textit{utente} seleziona un file o un'immagine
+    \item L'\textit{utente} conferma il caricamento
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha caricato il file o l'immagine di input}
+\usecaseextend{%
+  \begin{itemize}[noitemsep]
+    \item \ucref{input-error} - Errore caricamento input
+  \end{itemize}
+}
+\usecasespec{%
+  \begin{itemize}[noitemsep]
+    \item \ucref{load-pdf} - Caricamento file PDF
+    \item \ucref{load-png} - Caricamento immagine PNG
+    \item \ucref{load-jpg} - Caricamento immagine JPG
+  \end{itemize}
+}
+\usecasetrigger{L'\textit{utente} vuole caricare un input per la generazione del CSV}
+\end{subusecase}
+
+\ucref{load-input} presenta tre specializzazioni, come mostrato in figura:
+\begin{figure}[H]
+    \centering
+    \includegraphics[alt={UC_10.2}, width=1\columnwidth]{img/usecase/uc10.2.png}
+    \caption{Specializzazioni UC10.2: UC10.2.1, UC10.2.2, UC10.2.3}
+    \label{fig:uc10.2}
+\end{figure}
+
+\begin{subsubusecase}[load-pdf]{Caricamento file PDF}
+\usecaseactor{\textit{utente}}
+\usecasepre{
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} è autenticato nel sistema
+    \item L'\textit{utente} ha aperto la finestra di selezione file $\rightarrow$ Vedi \ucref{load-input}
+  \end{itemize}
+}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} seleziona un file PDF
+    \item L'\textit{utente} conferma la selezione
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha caricato un file PDF}
+\end{subsubusecase}
+
+\begin{subsubusecase}[load-png]{Caricamento immagine PNG}
+\usecaseactor{\textit{utente}}
+\usecasepre{
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} è autenticato nel sistema
+    \item L'\textit{utente} ha aperto la finestra di selezione file $\rightarrow$ Vedi \ucref{load-input}
+  \end{itemize}
+}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} seleziona un'immagine con formato PNG
+    \item L'\textit{utente} conferma la selezione
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha caricato un'immagine con formato PNG}
+\end{subsubusecase}
+
+\begin{subsubusecase}[load-jpg]{Caricamento immagine JPG}
+\usecaseactor{\textit{utente}}
+\usecasepre{
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} è autenticato nel sistema
+    \item L'\textit{utente} ha aperto la finestra di selezione file $\rightarrow$ Vedi \ucref{load-input}
+  \end{itemize}
+}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} seleziona un'immagine con formato JPG
+    \item L'\textit{utente} conferma la selezione
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha caricato un'immagine con formato JPG}
+\end{subsubusecase}
+
+\begin{subusecase}[start-generation]{Avvia generazione}
+\usecaseactor{\textit{utente}}
+\usecasepre{%
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} è autenticato nel sistema
+    \item L'\textit{utente} ha caricato il file o l'immagine di input $\rightarrow$ Vedi \ucref{load-input}
+  \end{itemize}
+}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} preme il pulsante di avvio della generazione del file CSV
+  \end{enumerate}
+}
+\usecasepost{Il file CSV è stato generato dal sistema a partire dal file di input}
+\usecasealternatives{
+  \begin{itemize}[noitemsep]
+    \item La generazione del file CSV non va a buon fine
+  \end{itemize}
+}
+\usecaseextend{%
+  \begin{itemize}[noitemsep]
+    \item \ucref{generation-error} - Visualizza errore generazione CSV
+  \end{itemize}
+}
+\usecasetrigger{L'\textit{utente} vuole avviare la generazione del file CSV}
+\end{subusecase}
+
+\begin{subusecase}[download-csv]{Scarica file}
+\usecaseactor{\textit{utente}}
+\usecasepre{%
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} è autenticato nel sistema
+    \item Il file CSV è stato generato correttamente $\rightarrow$ Vedi \ucref{start-generation}
+  \end{itemize}
+}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} preme il pulsante di download del file CSV generato
+    \item L'\textit{utente} visualizza il download del file CSV
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha scaricato il file CSV generato}
+\usecasetrigger{L'\textit{utente} vuole scaricare il file CSV generato dalla funzionalità}
+\end{subusecase}
+
+\begin{usecase}[input-error]{Visualizza errore caricamento input}
+\usecaseactor{\textit{utente}}
+\usecasepre{L'\textit{utente} ha inserito un input non valido o si è verificato un errore durante il caricamento}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} visualizza un messaggio di errore che indica che il formato dell'input non è valido o si è verificato un errore durante il caricamento
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} non ha caricato l'input e non può procedere con l'elaborazione}
+\usecasetrigger{L'\textit{utente} vuole visualizzare un messaggio di errore nel caso in cui abbia inserito un input non valido}
+\end{usecase}
+
+\begin{usecase}[generation-error]{Visualizza errore generazione CSV}
+\usecaseactor{\textit{utente}}
+\usecasepre{%
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} è autenticato nel sistema
+    \item Si è verificato un errore durante la generazione del file CSV $\rightarrow$ Vedi \ucref{start-generation}
+  \end{itemize}
+}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} visualizza un messaggio di errore che indica che la generazione del file CSV non è andata a buon fine
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} non ha ottenuto il file CSV e può riprovare la generazione}
+\usecasetrigger{L'\textit{utente} vuole visualizzare un messaggio di errore nel caso in cui la generazione del file CSV non venga completata correttamente}
+\end{usecase}
+
+\begin{usecase}[filters]{Impostazione filtri}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[alt={UC_13}, width=1\columnwidth]{img/usecase/uc13.png}
+    \caption{UC13: Impostazione filtri}
+    \label{fig:uc13}
+\end{figure}
+
+\usecaseactor{\textit{utente}}
+\usecasepre{%
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} è autenticato nel sistema
+    \item L'\textit{utente} si trova nella pagina di visualizzazione dei risultati delle esecuzioni $\rightarrow$ Vedi \ucref{view-results}
+  \end{itemize}
+}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} imposta uno o più filtri per restringere la lista delle esecuzioni visualizzate
+    \item L'\textit{utente} filtra per stato $\rightarrow$ Vedi \ucref{filter-status}
+    \item L'\textit{utente} filtra per nome file $\rightarrow$ Vedi \ucref{filter-filename}
+    \item L'\textit{utente} filtra per data di inizio $\rightarrow$ Vedi \ucref{filter-start-date}
+    \item L'\textit{utente} filtra per data di fine $\rightarrow$ Vedi \ucref{filter-end-date}
+  \end{enumerate}
+}
+\usecasepost{La lista delle esecuzioni è filtrata secondo i criteri selezionati dall'\textit{utente}}
+\usecaseinclude{%
+  \begin{itemize}[noitemsep]
+    \item \ucref{filter-status} - Filtra per stato
+    \item \ucref{filter-filename} - Filtra per nome file
+    \item \ucref{filter-start-date} - Filtra per data inizio
+    \item \ucref{filter-end-date} - Filtra per data fine
+  \end{itemize}
+}
+\usecaseextend{%
+  \begin{itemize}[noitemsep]
+    \item \ucref{filter-reset} - Reset filtri
+  \end{itemize}
+}
+\usecasetrigger{L'\textit{utente} vuole filtrare la lista delle esecuzioni secondo determinati criteri}
+\end{usecase}
+
+\begin{subusecase}[filter-status]{Filtra per stato}
+\usecaseactor{\textit{utente}}
+\usecasepre{%
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} si trova nella pagina di visualizzazione dei risultati $\rightarrow$ Vedi \ucref{filters}
+  \end{itemize}
+}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} seleziona uno stato di esecuzione come criterio di filtro
+    \item La lista delle esecuzioni viene aggiornata mostrando solo quelle con lo stato selezionato
+  \end{enumerate}
+}
+\usecasepost{La lista delle esecuzioni è filtrata per lo stato selezionato}
+\usecasetrigger{L'\textit{utente} vuole visualizzare solo le esecuzioni con un determinato stato}
+\end{subusecase}
+
+\begin{subusecase}[filter-filename]{Filtra per nome file}
+\usecaseactor{\textit{utente}}
+\usecasepre{%
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} si trova nella pagina di visualizzazione dei risultati $\rightarrow$ Vedi \ucref{filters}
+  \end{itemize}
+}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} inserisce una stringa di ricerca corrispondente al nome del file
+    \item La lista delle esecuzioni viene aggiornata mostrando solo quelle il cui nome file corrisponde al criterio inserito
+  \end{enumerate}
+}
+\usecasepost{La lista delle esecuzioni è filtrata per nome file}
+\usecasetrigger{L'\textit{utente} vuole visualizzare solo le esecuzioni relative a un determinato file}
+\end{subusecase}
+
+\begin{subusecase}[filter-start-date]{Filtra per data inizio}
+\usecaseactor{\textit{utente}}
+\usecasepre{%
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} si trova nella pagina di visualizzazione dei risultati $\rightarrow$ Vedi \ucref{filters}
+  \end{itemize}
+}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} seleziona una data come limite inferiore per il timestamp di inizio dell'esecuzione
+    \item La lista delle esecuzioni viene aggiornata mostrando solo quelle avviate a partire dalla data selezionata
+  \end{enumerate}
+}
+\usecasepost{La lista delle esecuzioni è filtrata per data di inizio}
+\usecasetrigger{L'\textit{utente} vuole visualizzare solo le esecuzioni avviate da una certa data in poi}
+\end{subusecase}
+
+\begin{subusecase}[filter-end-date]{Filtra per data fine}
+\usecaseactor{\textit{utente}}
+\usecasepre{%
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} si trova nella pagina di visualizzazione dei risultati $\rightarrow$ Vedi \ucref{filters}
+  \end{itemize}
+}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} seleziona una data come limite superiore per il timestamp di fine dell'esecuzione
+    \item La lista delle esecuzioni viene aggiornata mostrando solo quelle completate entro la data selezionata
+  \end{enumerate}
+}
+\usecasepost{La lista delle esecuzioni è filtrata per data di fine}
+\usecasetrigger{L'\textit{utente} vuole visualizzare solo le esecuzioni completate entro una certa data}
+\end{subusecase}
+
+\begin{subusecase}[filter-reset]{Reset filtri}
+\usecaseactor{\textit{utente}}
+\usecasepre{%
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} si trova nella pagina di visualizzazione dei risultati $\rightarrow$ Vedi \ucref{filters}
+    \item È attivo almeno un filtro sulla lista delle esecuzioni
+  \end{itemize}
+}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} preme il pulsante di reset dei filtri
+    \item La lista delle esecuzioni viene ripristinata mostrando tutte le esecuzioni del tenant
+  \end{enumerate}
+}
+\usecasepost{Tutti i filtri attivi sono stati rimossi e la lista delle esecuzioni è visualizzata nella sua interezza}
+\usecasetrigger{L'\textit{utente} vuole rimuovere i filtri attivi e visualizzare nuovamente tutte le esecuzioni}
+\end{subusecase}
+% =============================================================
+\section{Tabella dei Requisiti}
+% =============================================================
+
+I requisiti raccolti sono organizzati in tre categorie:
+
+\begin{itemize}
+  \item \textbf{Requisiti Funzionali (RF)}: descrivono le funzionalità che il sistema deve offrire.
+  \item \textbf{Requisiti di Qualità (RQ)}: descrivono attributi qualitativi del sistema, quali prestazioni, scalabilità, affidabilità e manutenibilità.
+  \item \textbf{Requisiti di Vincolo (RV)}: descrivono i limiti tecnici e organizzativi entro cui il sistema deve operare.
+\end{itemize}
+
+La priorità di ogni requisito è codificata direttamente nel suo identificativo, secondo lo schema seguente:
+\begin{itemize}
+  \item \textbf{XX-OB-NN} Obbligatorio: requisito indispensabile per il corretto funzionamento del sistema;
+  \item \textbf{XX-DE-NN} Desiderabile: requisito non critico ma fortemente raccomandato;
+  \item \textbf{XX-OP-NN} Opzionale: requisito facoltativo, implementabile in fasi successive.
+\end{itemize}
+Ad esempio, \textbf{RF-OB-01} indica il primo Requisito Funzionale Obbligatorio; \textbf{RQ-DE-01} il primo Requisito di Qualità Desiderabile.
+
+\renewcommand{\arraystretch}{1.15}
+
+% -----------------------------------------------------------------
+\subsection{Requisiti Funzionali}
+% -----------------------------------------------------------------
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.20\textwidth}|>{\raggedright\arraybackslash}p{0.57\textwidth}|>{\raggedright\arraybackslash}p{0.13\textwidth}|}
+\hline
+\rowcolor[gray]{0.9}
+\textbf{Identificativo} & \textbf{Descrizione} & \textbf{Fonte} \\
+\hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.9}
+\textbf{Identificativo} & \textbf{Descrizione} & \textbf{Fonte} \\
+\hline
+\endhead
+
+% ---- UC01: Autenticazione ----------------------------------------
+\rfob{login-submit}{L'\textit{utente} deve poter autenticarsi nel sistema}{\ucref{auth}}
+\hline
+\rfob{login-username}{L'\textit{utente} deve poter inserire il proprio username nel modulo di login}{\ucref{insert-user}}
+\hline
+\rfob{login-password}{L'\textit{utente} deve poter inserire la propria password nel modulo di login}{\ucref{insert-pass}}
+\hline
+% ---- UC02: Credenziali non valide --------------------------------
+\rfob{login-error}{L'\textit{utente} deve visualizzare un messaggio di errore nel caso in cui le credenziali inserite non fossero valide}{\ucref{auth-error}}
+\hline
+% ---- UC03: Caricamento file --------------------------------------
+\rfob{upload-file}{L'\textit{utente} deve poter caricare un file tramite l'interfaccia web}{\ucref{upload}}
+\hline
+\rfob{view-instructions}{L'\textit{utente} deve poter visualizzare le istruzioni di caricamento del file}{\ucref{view-instructions}}
+\hline
+\rfob{view-template-link}{L'\textit{utente} deve poter visualizzare il link al template del documento}{\ucref{view-template-link}}
+\hline
+\rfob{download-template}{L'\textit{utente} deve poter scaricare il template del documento tramite il link fornito}{\ucref{download-template}}
+\hline
+\rfob{upload-csv-support}{L'\textit{utente} deve poter caricare file in formato CSV}{\ucref{upload-csv}}
+\hline
+\rfob{upload-xlsx-support}{L'\textit{utente} deve poter caricare file in formato XLSX}{\ucref{upload-xlsx}}
+\hline
+\rfob{upload-pos-support}{L'\textit{utente} deve poter caricare file in formato posizionale}{\ucref{upload-pos}}
+\hline
+% ---- UC04: Errore caricamento file --------------------------------
+\rfob{upload-error-fmt}{L'\textit{utente} deve visualizzare un messaggio di errore in caso di formato file non valido}{\ucref{upload-error}}
+\hline
+\rfob{upload-error-fail}{L'\textit{utente} deve visualizzare un messaggio di errore in caso di errore durante il caricamento}{\ucref{upload-error}}
+\hline
+% ---- UC05: Avvio workflow ----------------------------------------
+\rfob{start-wf}{L'\textit{utente} deve poter avviare manualmente l'esecuzione di un flusso di integrazione tramite l'interfaccia web}{\ucref{start-workflow}}
+\hline
+% ---- UC06: Visualizzazione risultati esecuzione ------------------
+\rfob{view-exec-list}{L'\textit{utente} deve poter visualizzare la lista delle esecuzioni associate al proprio tenant}{\ucref{view-results}}
+\hline
+\rfob{view-exec-single}{L'\textit{utente} deve poter visualizzare le singole esecuzioni}{\ucref{view-exec}}
+\hline
+\rfob{view-exec-filename}{L'\textit{utente} deve poter visualizzare il nome del file per ogni esecuzione}{\ucref{view-filename}}
+\hline
+\rfob{view-exec-status}{L'\textit{utente} deve poter visualizzare lo stato corrente di ogni esecuzione}{\ucref{view-status}}
+\hline
+\rfob{view-exec-rows}{L'\textit{utente} deve poter visualizzare il numero totale di righe del file eseguito}{\ucref{view-rows}}
+\hline
+\rfob{view-exec-rows-valid}{L'\textit{utente} deve poter visualizzare il numero di righe valide del file eseguito}{\ucref{view-rows-valid}}
+\hline
+\rfob{view-exec-rows-invalid}{L'\textit{utente} deve poter visualizzare il numero di righe non valide del file eseguito}{\ucref{view-rows-invalid}}
+\hline
+\rfob{view-exec-start}{L'\textit{utente} deve poter visualizzare il timestamp di avvio per ogni esecuzione}{\ucref{view-start-ts}}
+\hline
+\rfob{view-exec-end}{L'\textit{utente} deve poter visualizzare il timestamp di completamento per ogni esecuzione}{\ucref{view-end-ts}}
+\hline
+% ---- UC07: Visualizzazione errori --------------------------------
+\rfob{view-err-list}{L'\textit{utente} deve poter visualizzare la lista degli errori di validazione rilevati durante l'elaborazione di un file}{\ucref{view-errors}}
+\hline
+\rfob{view-err-single}{L'\textit{utente} deve poter visualizzare i singoli errori di validazione rilevati durante l'elaborazione di un file}{\ucref{view-error-single}}
+\hline
+\rfob{view-err-row}{L'\textit{utente} deve poter visualizzare il numero di riga del file in cui è stato rilevato l'errore}{\ucref{view-error-row}}
+\hline
+\rfob{view-err-field}{L'\textit{utente} deve poter visualizzare il nome del campo in cui è stato rilevato l'errore}{\ucref{view-error-field}}
+\hline
+\rfob{view-err-code}{L’\textit{utente} deve poter visualizzare il codice identificativo dell’errore rilevato}{\ucref{view-error-code}}
+\hline
+\rfob{view-err-value}{L'\textit{utente} deve poter visualizzare il valore errato letto nel campo indicato}{\ucref{view-error-value}}
+\hline
+\rfob{view-err-msg}{L'\textit{utente} deve poter visualizzare un messaggio descrittivo della natura di ogni errore rilevato}{\ucref{view-error-msg}}
+\hline
+\rfob{view-err-record}{L'\textit{utente} deve poter visualizzare i dati completi del record in cui è stato rilevato l'errore}{\ucref{view-error-record}}
+\hline
+\rfob{view-err-btn-correction}{L'\textit{utente} deve poter visualizzare il tasto di correzione per gli errori di validazione}{\ucref{view-errorbtn-correction}}
+\hline
+% ---- UC08: Correzione errori validazione -------------------------
+\rfob{correct-errors}{L'\textit{utente} deve poter correggere gli errori di validazione rilevati nel file}{\ucref{correct-error}}
+\hline
+\rfob{correct-error-single-fn}{L'\textit{utente} deve poter correggere un singolo errore di validazione modificando il valore del campo indicato}{\ucref{correct-error-single}}
+\hline
+\rfob{correct-errors-by-code}{L'\textit{utente} deve poter correggere in blocco tutti gli errori di validazione aventi lo stesso codice errore e stesso valore}{\ucref{correct-error-by-code}}
+\hline
+\rfob{restart-valid}{L'\textit{utente} deve poter riavviare il processo di validazione a seguito della correzione di uno o più errori}{\ucref{restart-validation}}
+\hline
+% ---- UC09: Logout ------------------------------------------------
+\rfob{logout-btn}{L'\textit{utente} deve poter premere il pulsante di logout}{\ucref{logout}}
+\hline
+\rfob{logout-redirect}{L'\textit{utente} deve poter disconnettersi dal sistema e tornare alla pagina di login}{\ucref{logout}}
+\hline
+% ---- Sorgenti e destinazioni dati (Piano di lavoro) --------------
+\rfob{import-ftp}{La soluzione deve supportare l’import da area FTP.}{Tutor aziendale}
+\hline
+\rfob{write-mysql}{La soluzione deve supportare la scrittura su database MySQL.}{Tutor aziendale}
+\hline
+\rfob{write-ftp}{La soluzione deve supportare l’export verso area FTP.}{Tutor aziendale}
+\hline
+\rfob{normalize}{La soluzione deve consentire la normalizzazione dei dati importati.}{Tutor aziendale}
+\hline
+\rfob{validate}{La soluzione deve consentire la validazione dei dati importati.}{Tutor aziendale}
+\hline
+\rfob{brd-table}{La soluzione deve consentire l’integrazione dei dati nei sistemi aziendali
+con inserimento in tabelle nel database tramite API.}{Tutor aziendale}
+\hline
+\rfob{multi-wf}{La soluzione deve supportare la gestione di più flussi di integrazione.}{Tutor aziendale}
+\hline
+% ---- UC10: Generazione file CSV ----------------------------------
+\rfde{generate-csv}{L'\textit{utente} deve poter generare un file CSV a partire da un documento di input}{\ucref{generate-csv}}
+\hline
+\rfde{generate-csv-fn}{L'\textit{utente} deve poter generare un file CSV a partire da un'immagine}{\ucref{generate-csv}}
+\hline
+\rfde{view-instructions-csv-fn}{L'\textit{utente} deve poter visualizzare le istruzioni di utilizzo della funzionalità di generazione del file CSV}{\ucref{view-instructions-csv}}
+\hline
+\rfde{load-input-fn}{L'\textit{utente} deve poter caricare un file di input per la generazione del CSV}{\ucref{load-input}}
+\hline
+\rfde{load-pdf-support}{L'\textit{utente} deve poter caricare un file in formato PDF come input per la generazione del CSV}{\ucref{load-pdf}}
+\hline
+\rfde{load-png-support}{L'\textit{utente} deve poter caricare un file in formato PNG come input per la generazione del CSV}{\ucref{load-png}}
+\hline
+\rfde{load-jpg-support}{L'\textit{utente} deve poter caricare un file in formato JPG come input per la generazione del CSV}{\ucref{load-jpg}}
+\hline
+\rfde{start-generation-fn}{L'\textit{utente} deve poter avviare la generazione del file CSV tramite apposito pulsante}{\ucref{start-generation}}
+\hline
+\rfde{download-csv-fn}{L'\textit{utente} deve poter scaricare il file CSV generato}{\ucref{download-csv}}
+\hline
+\rfde{error-input-invalid}{L'\textit{utente} deve poter visualizzare un messaggio di errore nel caso in cui abbia inserito un input non valido}{\ucref{input-error}}
+\hline
+\rfde{error-generation}{L'\textit{utente} deve poter visualizzare un messaggio di errore nel caso in cui il file CSV non venga generato correttamente}{\ucref{generation-error}}
+\hline
+% ---- UC13: Impostazione filtri -----------------------------------
+\rfde{filter-exec}{L’\textit{utente} deve poter impostare filtri per restringere la lista delle esecuzioni visualizzate}{\ucref{filters}}
+\hline
+\rfde{filter-exec-status}{L’\textit{utente} deve poter filtrare la lista delle esecuzioni per stato}{\ucref{filter-status}}
+\hline
+\rfde{filter-exec-filename}{L’\textit{utente} deve poter filtrare la lista delle esecuzioni per nome file}{\ucref{filter-filename}}
+\hline
+\rfde{filter-exec-start-date}{L’\textit{utente} deve poter filtrare la lista delle esecuzioni per data di inizio}{\ucref{filter-start-date}}
+\hline
+\rfde{filter-exec-end-date}{L’\textit{utente} deve poter filtrare la lista delle esecuzioni per data di fine}{\ucref{filter-end-date}}
+\hline
+\rfde{filter-exec-reset}{L’\textit{utente} deve poter ripristinare la lista delle esecuzioni rimuovendo tutti i filtri attivi}{\ucref{filter-reset}}
+\hline
+%-------------------------------------------------------
+\rfde{reuse-wf}{La soluzione deve permettere di riutilizzare flussi standard per clienti
+diversi.}{Tutor aziendale}
+\hline
+\rfde{reporting}{La soluzione dovrebbe prevedere reportistica sull’andamento delle integrazioni.}{Piano di lavoro}
+\hline
+\caption{Requisiti Funzionali}
+\label{tab:rf}
+\end{longtable}
+
+% -----------------------------------------------------------------
+\subsection{Requisiti di Qualità}
+% -----------------------------------------------------------------
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.20\textwidth}|>{\raggedright\arraybackslash}p{0.57\textwidth}|>{\raggedright\arraybackslash}p{0.13\textwidth}|}
+\hline
+\rowcolor[gray]{0.9}
+\textbf{Identificativo} & \textbf{Descrizione} & \textbf{Fonte} \\
+\hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.9}
+\textbf{Identificativo} & \textbf{Descrizione} & \textbf{Fonte} \\
+\hline
+\endhead
+
+\rqob{rq-largedata}{Il sistema deve essere in grado di elaborare più di 100.000 righe di dati in input senza degradazione significativa delle prestazioni}{Tutor aziendale}
+\hline
+\rqob{rq-parallel}{Il sistema deve garantire che l'esecuzione dei flussi di un tenant non blocchi né rallenti l'esecuzione dei flussi di un altro tenant}{Tutor aziendale}
+\hline
+\rqob{rq-scalability}{Il sistema deve essere scalabile, garantendo che un aumento nel numero di integrazioni non comprometta le prestazioni complessive}{Tutor aziendale}
+\hline
+\rqob{rq-log}{Il sistema deve registrare un log dettagliato per ogni esecuzione, includendo l'esito, gli eventuali errori, i timestamp di inizio e fine e i metadati dell'operazione}{Tutor aziendale}
+\hline
+
+\caption{Requisiti di Qualità}
+\label{tab:rq}
+\end{longtable}
+
+% -----------------------------------------------------------------
+\subsection{Requisiti di Vincolo}
+% -----------------------------------------------------------------
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.20\textwidth}|>{\raggedright\arraybackslash}p{0.57\textwidth}|>{\raggedright\arraybackslash}p{0.13\textwidth}|}
+\hline
+\rowcolor[gray]{0.9}
+\textbf{Identificativo} & \textbf{Descrizione} & \textbf{Fonte} \\
+\hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.9}
+\textbf{Identificativo} & \textbf{Descrizione} & \textbf{Fonte} \\
+\hline
+\endhead
+
+\rvob{rv-gcp}{La soluzione deve poter essere distribuita su Google Cloud Platform aziendale}{Tutor aziendale}
+\hline
+\rvob{rv-infra}{La soluzione deve poter essere eseguita nell’infrastruttura aziendale prevista da Sinesy}{Tutor aziendale}
+\hline
+\rvob{rv-backend}{Il backend della soluzione deve essere sviluppato in Node.js con TypeScript}{Tutor aziendale}
+\hline
+\rvob{rv-frontend}{Il frontend della soluzione deve essere sviluppato con React e TypeScript}{Tutor aziendale}
+\hline
+\rvob{rv-auth}{La gestione dell’autenticazione deve essere affidata a Firebase Authentication}{Tutor aziendale}
+\hline
+\rvob{rv-tenant-isolation}{I dati di ciascun tenant devono essere logicamente isolati: nessun \textit{utente} deve poter accedere ai dati appartenenti a un tenant diverso dal proprio}{Tutor aziendale}
+\hline
+\rvde{rv-browser}{L’interfaccia web deve essere fruibile sui principali browser moderni (Chrome, Firefox, Edge) nelle loro versioni aggiornate}{Tutor aziendale}
+\hline
+
+\caption{Requisiti di Vincolo}
+\label{tab:rv}
+\end{longtable}
+
+% -----------------------------------------------------------------
+\subsection{Riepilogo dei Requisiti}
+% -----------------------------------------------------------------
+
+La seguente tabella riepiloga il numero totale di requisiti raccolti, suddivisi per categoria e priorità.
+
+\renewcommand{\arraystretch}{1.3}
+\begin{table}[H]
+\centering
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.25\textwidth}|>{\centering\arraybackslash}p{0.17\textwidth}|>{\centering\arraybackslash}p{0.17\textwidth}|>{\centering\arraybackslash}p{0.15\textwidth}|>{\centering\arraybackslash}p{0.09\textwidth}|}
+\hline
+\rowcolor[gray]{0.9}
+\textbf{Categoria} & \textbf{Obbligatori} & \textbf{Desiderabili} & \textbf{Opzionali} & \textbf{Totale} \\
+\hline
+Requisiti Funzionali  & 45 & 19 & 0 & 64 \\
+\hline
+Requisiti di Qualità  &  4 &  0 & 0 &  4 \\
+\hline
+Requisiti di Vincolo  &  6 &  1 & 0 &  7 \\
+\hline
+\rowcolor[gray]{0.9}
+\textbf{Totale}       & \textbf{55} & \textbf{20} & \textbf{0} & \textbf{75} \\
+\hline
+\end{tabular}
+\caption{Riepilogo dei requisiti}
+\label{tab:riepilogo-requisiti}
+\end{table}

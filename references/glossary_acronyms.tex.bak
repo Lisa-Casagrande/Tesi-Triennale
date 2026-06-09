@@ -1,0 +1,291 @@
+% ============================================================
+%  glossario.tex  –  Acronimi e voci di glossario
+%  Tesi: "Analisi comparativa, progettazione e sviluppo
+%         di un sistema ETL/ELT cloud-native per
+%         l'integrazione dati multi-tenant"
+%  Autrice: Lisa Casagrande
+% ============================================================
+
+% ------------------------------------------------------------
+%  ACRONIMI
+%  Uso nel testo:
+%    \gls{etl}   → prima occorrenza: "Extract, Transform, Load (ETL)"
+%                  occorrenze successive: "ETL"
+%    \Gls{etl}   → maiuscolo iniziale
+% ------------------------------------------------------------
+
+% ------------------------------------------------------------
+%  GLOSSARIO
+% ------------------------------------------------------------
+
+\newglossaryentry{api}{
+    name={API},
+    sort=api,
+    description={\textit{(Application Programming Interface)} \\
+    Insieme di definizioni, protocolli e strumenti che permettono a componenti software distinti di comunicare. Nel contesto del progetto, le API di Fourwayshop espongono \gls{endpoint} \gls{rest}/\gls{json} per operazioni puntuali e BULK per volumi massivi di dati}
+}
+
+\newglossaryentry{backpressure}{
+    name={backpressure},
+    sort=backpressure,
+    description={Meccanismo di controllo del flusso che regola la velocità di produzione dei dati in funzione della capacità di elaborazione a valle, prevenendo la saturazione delle risorse. Apache NiFi lo gestisce nativamente all'interno delle proprie \gls{pipeline}}
+}
+
+\newglossaryentry{bi}{
+    name={BI},
+    sort=bi,
+    description={\textit{(Business Intelligence)} \\
+    Insieme di tecnologie, processi e strumenti per la raccolta, l'elaborazione e l'analisi dei dati aziendali al fine di supportare le decisioni strategiche. Fourwayshop integra strumenti di BI basati su BigQuery per l'analisi dei dati di vendita}
+}
+
+\newglossaryentry{cdc}{
+    name={CDC},
+    sort=cdc,
+    description={\textit{(Change Data Capture)} \\
+    Tecnica che identifica e cattura in tempo reale le modifiche (inserimenti, aggiornamenti, cancellazioni) applicate a una sorgente dati, propagandole verso i sistemi destinatari senza dover rielaborare l'intero dataset. Qlik Replicate adotta questo approccio per la replica dei dati}
+}
+
+\newglossaryentry{chunk}{
+    name={chunk},
+    sort=chunk,
+    description={Porzione di un file o di un flusso di dati suddiviso in blocchi di dimensione ridotta per essere elaborato in modo incrementale. La suddivisione in chunk (\textit{chunking}) consente di gestire file di grandi dimensioni senza caricarli interamente in memoria}
+}
+
+\newglossaryentry{cicd}{
+    name={CI/CD},
+    sort=cicd,
+    description={\textit{(Continuous Integration / Continuous Delivery)} \\
+    Insieme di pratiche che automatizzano l'integrazione, il test e il rilascio del codice, riducendo gli interventi manuali e accelerando la pubblicazione degli aggiornamenti}
+}
+
+\newglossaryentry{cloudnative}{
+    name={cloud-native},
+    sort=cloudnative,
+    description={Approccio allo sviluppo software progettato per sfruttare nativamente le caratteristiche del cloud, quali scalabilità elastica, resilienza e \gls{containerizzazione}, anziché adattare successivamente applicazioni concepite per ambienti on-premise}
+}
+
+\newglossaryentry{containerizzazione}{
+    name={containerizzazione},
+    sort=containerizzazione,
+    description={Tecnica di virtualizzazione leggera che consiste nell'isolare un'applicazione e le sue dipendenze all'interno di un'unità autonoma ed eseguibile denominata container. A differenza delle macchine virtuali, i container condividono il kernel del sistema operativo sottostante, risultando più efficienti in termini di risorse e tempi di avvio. Nel progetto, i microservizi di Fourwayshop sono containerizzati ed eseguiti su Google Cloud Run}
+}
+
+\newglossaryentry{csv}{
+    name={CSV},
+    sort=csv,
+    description={\textit{(Comma-Separated Values)} \\Formato testuale utilizzato per rappresentare dati tabulari, nel quale i valori di ciascuna riga sono separati da un delimitatore, tipicamente la virgola}
+}
+
+\newglossaryentry{dag}{
+    name={DAG},
+    sort=dag,
+    description={\textit{(Directed Acyclic Graph)} \\
+    Grafo orientato privo di cicli, in cui i nodi rappresentano operazioni e gli archi le dipendenze tra di esse. In Apache Airflow i flussi di lavoro sono definiti come DAG, dove ogni task viene eseguito rispettando l'ordine imposto dalle dipendenze}
+}
+
+\newglossaryentry{datacleaning}{
+    name={data cleaning},
+    sort=datacleaning,
+    description={Processo di identificazione, correzione e normalizzazione di errori, inconsistenze e valori anomali presenti in un dataset, al fine di migliorarne la qualità prima dell'integrazione nei sistemi destinatari. È una delle fasi fondamentali di una \gls{pipeline} \gls{etl}/\gls{elt}}
+}
+
+\newglossaryentry{datawarehouse}{
+    name={data warehouse},
+    sort=datawarehouse,
+    description={Repository centralizzato progettato per l'archiviazione e l'analisi di grandi volumi di dati storici provenienti da sorgenti eterogenee. BigQuery, usato da Fourwayshop, è un data warehouse \gls{serverless} offerto da Google Cloud}
+}
+
+\newglossaryentry{elt}{
+    name={ELT},
+    sort=elt,
+    description={\textit{(Extract, Load, Transform)} \\Variante moderna del paradigma \gls{etl} in cui i dati vengono inizialmente estratti e caricati nella destinazione in forma grezza  (tipicamente un \gls{datawarehouse} cloud), e solo successivamente trasformati sfruttando la potenza computazionale del sistema di destinazione stesso}
+}
+
+\newglossaryentry{endpoint}{
+    name={endpoint},
+    sort=endpoint,
+    description={Punto di accesso esposto da un servizio web, identificato da un \gls{url}, attraverso cui un client invia richieste per usufruire di una specifica funzionalità. Le \gls{api} di Fourwayshop espongono endpoint distinti per le operazioni puntuali e massive}
+}
+
+\newglossaryentry{etl}{
+    name={ETL},
+    sort=etl,
+    description={\textit{(Extract, Transform, Load)} \\Paradigma classico di integrazione in cui i dati vengono prima estratti dalla sorgente, trasformati (pulizia, validazione, mappatura) in un ambiente intermedio, e infine caricati nella destinazione. La trasformazione avviene prima del caricamento, a differenza dell'approccio \gls{elt}}
+}
+
+\newglossaryentry{ftp}{
+    name={FTP},
+    sort=ftp,
+    description={\textit{(File Transfer Protocol)} \\Protocollo di rete utilizzato per il trasferimento di file tra client e server. Nel sistema attuale, ogni cliente dispone di un'area FTP dedicata in cui depositare i file \gls{csv} da integrare}
+}
+
+\newglossaryentry{iam}{
+    name={IAM},
+    sort=iam,
+    description={\textit{(Identity and Access Management)} \\
+    Insieme di politiche e strumenti per la gestione delle identità degli utenti e dei loro permessi di accesso alle risorse. In Google Cloud l'IAM consente di definire ruoli e autorizzazioni in modo centralizzato}
+}
+
+\newglossaryentry{json}{
+    name={JSON},
+    sort=json,
+    description={\textit{(JavaScript Object Notation)} \\
+    Formato leggero per lo scambio di dati, basato su una sintassi di coppie chiave-valore e array. È il formato di serializzazione utilizzato dalle \gls{api} \gls{rest} di Fourwayshop}
+}
+
+\newglossaryentry{jwt}{
+    name={JWT},
+    sort=jwt,
+    description={\textit{(JSON Web Token)} \\
+    Standard per la rappresentazione di informazioni di autenticazione in un token firmato e compatto, scambiato tra client e server. Nel progetto il client ottiene un JWT da Firebase, che il backend verifica a ogni richiesta protetta}
+}
+
+\newglossaryentry{mappatura}{
+    name={mappatura dei dati},
+    sort=mappatura,
+    description={Operazione di corrispondenza tra i campi di un file sorgente e quelli attesi dai sistemi destinatari, che traduce la struttura dei dati del cliente nel formato richiesto dall'applicazione. Costituisce una fase chiave del processo \gls{etl}}
+}
+
+\newglossaryentry{microservizio}{
+    name={microservizio},
+    sort=microservizio,
+    description={Stile architetturale in cui un'applicazione è decomposta in piccoli servizi, indipendenti e deployabili autonomamente, ciascuno responsabile di una singola funzionalità e comunicante con gli altri tramite \gls{api}. Fourwayshop utilizza microservizi containerizzati su Google Cloud Run}
+}
+
+\newglossaryentry{middleware}{
+    name={middleware},
+    sort=middleware,
+    description={Componente software che si interpone nella catena di elaborazione di una richiesta, eseguendo operazioni trasversali (sicurezza, autenticazione, logging, rate limiting) prima che la richiesta raggiunga la logica applicativa. Il backend basato su Express organizza queste funzionalità come una catena di middleware}
+}
+
+\newglossaryentry{monorepo}{
+    name={monorepo},
+    sort=monorepo,
+    description={Strategia di organizzazione del codice in cui più moduli o applicazioni distinte risiedono in un unico repository, condividendo configurazioni, convenzioni e dipendenze. Il progetto adotta un monorepo gestito tramite i workspace di pnpm}
+}
+
+\newglossaryentry{multitenant}{
+    name={multi-tenant},
+    sort=multitenant,
+    description={Architettura software in cui una singola istanza dell'applicazione serve più clienti (\gls{tenant}) mantenendo isolamento logico tra dati, configurazioni e flussi operativi.}
+}
+
+\newglossaryentry{nosql}{
+    name={NoSQL},
+    sort=nosql,
+    description={\textit{(Not only SQL)} \\Categoria di sistemi di gestione di basi di dati che si discostano dal modello relazionale tradizionale, offrendo schemi flessibili e scalabilità orizzontale. Firebase in modalità Datastore, utilizzato da Fourwayshop, è un database NoSQL di tipo documentale}
+}
+
+\newglossaryentry{orm}{
+    name={ORM},
+    sort=orm,
+    description={\textit{(Object-Relational Mapping)} \\
+    Tecnica che consente di interagire con un database relazionale tramite oggetti del linguaggio di programmazione, senza scrivere direttamente query SQL. Nel backend la persistenza su MySQL è gestita tramite l'ORM Sequelize}
+}
+
+\newglossaryentry{paas}{
+    name={PaaS},
+    sort=paas,
+    description={\textit{(Platform as a Service)} \\Modello di cloud computing che fornisce una piattaforma gestita su cui sviluppare, eseguire e gestire applicazioni, senza dover gestire l'infrastruttura sottostante. Google App Engine, utilizzato da Fourwayshop, è un esempio di PaaS}
+}
+
+\newglossaryentry{parser}{
+    name={parser},
+    sort=parser,
+    description={Componente software che analizza un testo o un flusso di dati strutturato secondo una grammatica definita, trasformandolo in una rappresentazione interna elaborabile dall’applicazione}
+}
+
+\newglossaryentry{pipeline}{
+    name={pipeline},
+    sort=pipeline,
+    description={Sequenza strutturata di fasi di elaborazione dati in cui l'output di una fase costituisce l'input della successiva. Nel contesto \gls{etl}/\gls{elt}, una pipeline definisce le operazioni di estrazione, trasformazione e caricamento dei dati}
+}
+
+\newglossaryentry{poc}{
+    name={PoC},
+    sort=poc,
+    description={vedi la definizione di \gls{proofofconcept}}
+}
+
+\newglossaryentry{proofofconcept}{
+    name={Proof of Concept},
+    sort=proofofconcept,
+    description={Prototipo sviluppato con l’obiettivo di dimostrare la fattibilità tecnica di una soluzione o di un’idea su un caso d’uso reale, prima della realizzazione completa del sistema},
+}
+
+\newglossaryentry{rest}{
+    name={REST},
+    sort=rest,
+    description={\textit{(Representational State Transfer)} \\Stile architetturale per la progettazione di servizi web basato sull’utilizzo dei metodi HTTP standard (GET, POST, PUT, DELETE). Le \gls{api} di Fourwayshop seguono questo paradigma, restituendo dati in formato \gls{json}}
+}
+
+\newglossaryentry{retry}{
+    name={retry},
+    sort=retry,
+    description={Tentativo automatico di rieseguire un'operazione fallita, eventualmente dopo un intervallo di attesa, al fine di gestire errori transitori senza intervento manuale}
+}
+
+\newglossaryentry{serverless}{
+    name={serverless},
+    sort=serverless,
+    description={Modello di esecuzione cloud in cui il provider gestisce interamente l'infrastruttura sottostante, allocando e rilasciando risorse in modo automatico in base al carico. Lo sviluppatore si concentra esclusivamente sul codice applicativo, senza dover configurare o dimensionare server. BigQuery e Google Cloud Run, utilizzati da Fourwayshop, seguono questo modello}
+}
+
+\newglossaryentry{sftp}{
+    name={SFTP},
+    sort=sftp,
+    description={\textit{(SSH File Transfer Protocol)} \\
+    Protocollo per il trasferimento sicuro di file che incapsula le operazioni di trasferimento all'interno di una connessione cifrata SSH, a differenza del tradizionale \gls{ftp}}
+}
+
+\newglossaryentry{soap}{
+    name={SOAP},
+    sort=soap,
+    description={\textit{(Simple Object Access Protocol)} \\
+    Protocollo per lo scambio di messaggi strutturati tra servizi web, basato su \gls{xml} e indipendente dal trasporto sottostante. Rispetto a \gls{rest} risulta più rigido e verboso, ed è supportato solo da alcuni degli strumenti analizzati}
+}
+
+\newglossaryentry{spa}{
+    name={SPA},
+    sort=spa,
+    description={\textit{(Single Page Application)} \\
+    Applicazione web che carica una singola pagina e ne aggiorna dinamicamente i contenuti senza ricaricarla interamente, offrendo un'esperienza più fluida. Il frontend del sistema è sviluppato come SPA in React}
+}
+
+\newglossaryentry{suite}{
+    name={suite},
+    sort=suite,
+    description={Insieme integrato di applicazioni software correlate, distribuite come un unico prodotto e progettate per cooperare all’interno di uno stesso dominio funzionale. Fourwayshop è una suite gestionale modulare per il settore retail, composta da prodotti quali KeepIT, MobileShop e Manager Web}
+}
+
+\newglossaryentry{tenant}{
+    name={tenant},
+    sort=tenant,
+    description={Nel contesto di un'architettura multitenant, indica un singolo cliente o organizzazione che utilizza la piattaforma condivisa, con i propri dati e configurazioni logicamente isolati dagli altri utenti del sistema}
+}
+
+\newglossaryentry{url}{
+    name={URL},
+    sort=url,
+    description={\textit{(Uniform Resource Locator)} \\
+    Stringa che identifica univocamente la posizione di una risorsa in rete e il protocollo con cui accedervi}
+}
+
+\newglossaryentry{vm}{
+    name={VM},
+    sort=vm,
+    description={\textit{(Virtual Machine)} \\
+    Ambiente software che emula un sistema hardware fisico, consentendo l’esecuzione isolata di un sistema operativo e delle relative applicazioni.}
+}
+
+\newglossaryentry{webhook}{
+    name={webhook},
+    sort=webhook,
+    description={Meccanismo con cui un'applicazione notifica un evento a un'altra inviando una richiesta HTTP a un \gls{url} predefinito nel momento in cui l'evento si verifica. Nel sistema, il backend avvia l'esecuzione dei workflow n8n richiamandone i webhook}
+}
+
+\newglossaryentry{xml}{
+    name={XML},
+    sort=xml,
+    description={\textit{(eXtensible Markup Language)} \\Linguaggio di markup gerarchico per la rappresentazione e lo scambio di dati strutturati. Alcuni clienti di Fourwayshop forniscono i dati in questo formato, richiedendo \gls{parser} dedicati rispetto ai tradizionali flussi \gls{csv}}
+}

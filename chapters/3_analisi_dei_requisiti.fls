@@ -1,0 +1,8 @@
+PWD c:\Users\csgli\OneDrive\Desktop\UNIVERSITA\ANNO3\Tesi\Tesi\chapters
+INPUT C:\Users\csgli\AppData\Local\MiKTeX\miktex\data\le\pdftex\pdflatex.fmt
+INPUT c:\Users\csgli\OneDrive\Desktop\UNIVERSITA\ANNO3\Tesi\Tesi\chapters\3_analisi_dei_requisiti.tex
+OUTPUT 3_analisi_dei_requisiti.log
+INPUT C:\Users\csgli\AppData\Local\Programs\MiKTeX\fonts\tfm\public\cm\cmti10.tfm
+INPUT C:\Users\csgli\AppData\Local\Programs\MiKTeX\fonts\tfm\public\cm\cmbx10.tfm
+OUTPUT 3_analisi_dei_requisiti.pdf
+INPUT C:\Users\csgli\AppData\Local\MiKTeX\fonts\map\pdftex\pdftex.map

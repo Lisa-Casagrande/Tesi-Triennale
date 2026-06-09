@@ -1,0 +1,54 @@
+\documentclass[
+    table,
+    12pt,
+    oneside,
+    a4paper,
+    italian
+]{book}
+
+\input{config/packages}
+\input{config/thesis_config}
+
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{makecell}
+\usepackage{pdflscape}
+\usepackage{wasysym}
+\usepackage{caption}   % per \captionof fuori da float
+
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\date{}
+
+\hypersetup{pdfstartview=}
+\begin{document}
+    \frontmatter
+    \input{preface/1_title_page}
+    \increasepagenumbering % increase the page numbrering by 1, in order to cout the frontispiece
+    \input{preface/2_copyright}
+    %--\input{preface/3_acknowledgements}
+    \input{preface/4_abstract}
+    \input{preface/5_table_of_contents}
+    \blankpage % example of a blank page that also increases the page couter by 1
+
+    \mainmatter
+    \input{chapters/1_introduction}
+    \input{chapters/2_desc_stage}
+    \input{chapters/3_analisi_dei_requisiti}
+    \input{chapters/4_analisi_comparativa}
+    \input{chapters/5_tecnologie_strumenti}
+    \input{chapters/altri/6_progettazioneProvv}
+    %\input{chapters/7_sviluppo}
+    %\input{chapters/8_conclusioni}
+
+    \backmatter
+    \pagenumbering{roman}
+    %--decommenta se usi acronimi -- \printglossary[type=\acronymtype, title=Acronimi e abbreviazioni, toctitle=Acronimi e abbreviazioni]
+    \printglossary[type=main, title=Glossario, toctitle=Glossario]
+    \input{references/bibliography}
+    \input{references/webliography}
+\end{document}

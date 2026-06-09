@@ -1,0 +1,85 @@
+% ---- Tabella comparativa 2 ------------------------------------------------
+{%
+\tiny
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.4}
+\arrayrulecolor{gray!40}
+\begin{longtable}{|p{2.8cm}|>{\centering}p{1.28cm}|>{\centering}p{1.28cm}|>{\centering}p{1.28cm}|>{\centering}p{1.28cm}|>{\centering}p{1.28cm}|>{\centering}p{1.28cm}|>{\centering}p{1.28cm}|>{\centering\arraybackslash}p{1.28cm}|}
+\caption{Tabella comparativa degli strumenti analizzati (continua)}
+\label{tab:tabellacomparativa-b} \\
+\hline
+\rowcolor{compHeaderBg}
+\textcolor{white}{\textbf{Requisito}} &
+\textcolor{white}{\textbf{GCP Composer}} &
+\textcolor{white}{\textbf{Cloud Run +Sched.}} &
+\textcolor{white}{\textbf{GCP Workflows}} &
+\textcolor{white}{\textbf{Beam* Dataflow}} &
+\textcolor{white}{\textbf{Dataplex DQ}} &
+\textcolor{white}{\textbf{Prefect}} &
+\textcolor{white}{\textbf{Dagster}} &
+\textcolor{white}{\textbf{Airbyte/ Meltano}} \\
+\hline
+\endfirsthead
+\multicolumn{9}{l}{\tiny\tablename~\thetable~--~\textit{continua}} \\[2pt]
+\hline
+\rowcolor{compHeaderBg}
+\textcolor{white}{\textbf{Requisito}} &
+\textcolor{white}{\textbf{GCP Composer}} &
+\textcolor{white}{\textbf{Cloud Run +Sched.}} &
+\textcolor{white}{\textbf{GCP Workflows}} &
+\textcolor{white}{\textbf{Beam* Dataflow}} &
+\textcolor{white}{\textbf{Dataplex DQ}} &
+\textcolor{white}{\textbf{Prefect}} &
+\textcolor{white}{\textbf{Dagster}} &
+\textcolor{white}{\textbf{Airbyte/ Meltano}} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+\multicolumn{9}{|l|}{\cellcolor{compSectionBg}\textcolor{white}{\textbf{DATI \& CONNETTORI}}} \\
+\hline
+CSV / XLSX / file posizionali & \cparz & \csodd & \clacun & \csodd & \clacun & \cparz & \cparz & \csodd \\ \hline
+MySQL / BigQuery               & \cparz & \csodd & \clacun & \csodd & \csodd  & \cparz & \cparz & \csodd \\ \hline
+FTP import / export            & \cparz & \csodd & \clacun & \cparz & \clacun & \cparz & \cparz & \csodd \\ \hline
+API REST + SOAP                & \cparz & \csodd & \csodd  & \csodd & \clacun & \cparz & \cparz & \cparz \\ \hline
+\multicolumn{9}{|l|}{\cellcolor{compSectionBg}\textcolor{white}{\textbf{ELABORAZIONE \& PERFORMANCE}}} \\
+\hline
+Volumi fino a 100k righe       & \cparz & \clacun & \clacun & \csodd & \clacun & \cparz & \cparz & \cparz \\ \hline
+Trasformazioni dati (ETL)      & \clacun & \clacun & \clacun & \csodd & \clacun & \cparz & \cparz & \cparz \\ \hline
+\multicolumn{9}{|l|}{\cellcolor{compSectionBg}\textcolor{white}{\textbf{ORCHESTRAZIONE \& OPERATIVIT\`A}}} \\
+\hline
+Schedulazione avanzata         & \csodd & \cparz & \cparz  & \clacun & \clacun & \csodd & \csodd & \cparz \\ \hline
+Monitoraggio \& log            & \csodd & \cparz & \cparz  & \csodd  & \csodd  & \csodd & \csodd & \cparz \\ \hline
+Interfaccia visuale            & \clacun & \clacun & \clacun & \clacun & \clacun & \cparz & \cparz & \cparz \\ \hline
+\multicolumn{9}{|l|}{\cellcolor{compSectionBg}\textcolor{white}{\textbf{INFRASTRUTTURA \& GOVERNANCE}}} \\
+\hline
+Deploy su GCP                  & \csodd & \csodd & \csodd & \csodd & \csodd & \cparz & \cparz & \cparz \\ \hline
+Scalabilit\`a                  & \csodd & \csodd & \cparz & \csodd & \csodd & \cparz & \cparz & \cparz \\ \hline
+Multi-tenant                   & \cparz & \csodd & \cparz & \cparz & \cparz & \cparz & \cparz & \cparz \\ \hline
+IAM / gestione ruoli           & \csodd & \cparz & \cparz & \cparz & \cparz & \cparz & \cparz & \cparz \\ \hline
+\multicolumn{9}{|l|}{\cellcolor{compSectionBg}\textcolor{white}{\textbf{COSTO}}} \\
+\hline
+Costo licenza &
+  \cellcolor{compPPUbg}\textcolor{compPPUfg}{Pay per use} &
+  \cellcolor{compPPUbg}\textcolor{compPPUfg}{Pay per use} &
+  \cellcolor{compPPUbg}\textcolor{compPPUfg}{Pay per use} &
+  \cellcolor{compPPUbg}\textcolor{compPPUfg}{Pay per use} &
+  \cellcolor{compPPUbg}\textcolor{compPPUfg}{Pay per use} &
+  \cellcolor{compIbridobg}\textcolor{compIbridofg}{Ibrido} &
+  \cellcolor{compIbridobg}\textcolor{compIbridofg}{Ibrido} &
+  \cellcolor{compOSbg}\textcolor{compOSfg}{Open source} \\ \hline
+\multicolumn{9}{|l|}{\cellcolor{compSectionBg}\textcolor{white}{\textbf{RUOLO}}} \\
+\hline
+Ruolo principale &
+  Orchestrazione GCP &
+  Esecuzione batch &
+  Orchestraz. leggera &
+  Processing stream &
+  Qualit\`a dati &
+  Orchestrazione &
+  Orchestrazione &
+  ELT / ingestione \\
+\hline
+\end{longtable}
+\arrayrulecolor{black}
+}

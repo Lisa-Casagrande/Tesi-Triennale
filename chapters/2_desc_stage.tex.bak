@@ -1,0 +1,77 @@
+\chapter{Contesto tecnologico e architetturale}
+\label{sec:ContestoTecnologico}
+
+Nel presente capitolo viene descritto nel dettaglio il contesto tecnologico in cui si inserisce l’attività di stage, con particolare attenzione all’architettura del sistema Fourwayshop e ai meccanismi attualmente adottati per l’integrazione dei dati.
+
+L’attenzione è posta sullo stato attuale (AS-IS), mettendo in evidenza le componenti architetturali, le modalità operative dei flussi di integrazione e le principali limitazioni del sistema.
+
+L’obiettivo è fornire una base tecnica solida per comprendere le scelte progettuali successive, mettendo in luce le criticità che hanno motivato la ricerca di soluzioni moderne alternative.
+
+\section{Macro-architettura del sistema}
+Dal punto di vista architetturale, l'infrastruttura di Fourwayshop è interamente ospitata su Google Cloud Platform e si articola in tre componenti principali, come illustrato nella figura \ref{fig:macroarchitettura}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[alt={Macroarchitettura}, width=1\columnwidth]{img/MacroArchitetturaFourwayshop.png}
+    \caption{Macroarchitettura di Fourwayshop}
+    \label{fig:macroarchitettura}
+\end{figure}
+
+Dal punto di vista architetturale, le tre componenti principali sono sviluppate su tecnologie differenti ma integrate tra loro attraverso uno stack di persistenza condiviso:
+\begin{itemize}
+    \item Il primo componente è costituito da una Virtual Machine che ospita le parti legacy del sistema, tra cui API e frontend sviluppati in Java e distribuiti su Apache Tomcat.
+    \item Il secondo componente utilizza Google App Engine per esporre le API e le applicazioni mobile, anch'esse sviluppate in Java, beneficiando delle capacità di scalabilità automatica offerte dalla piattaforma Platform as a Service (\gls{paas}) di Google Cloud.
+    \item Il terzo componente è rappresentato da microservizi containerizzati eseguiti su Google Cloud Run, sviluppati in Node.js, che permettono un’evoluzione modulare e indipendente delle funzionalità applicative.
+\end{itemize}
+Tutte e tre le componenti accedono in modo trasversale all'intero stack di persistenza, composto da tre datastore con caratteristiche complementari:
+
+\begin{itemize}
+    \item \textbf{MySQL}, configurato in modalità primary-replica: un'istanza principale gestisce le operazioni in scrittura e lettura ordinarie, mentre un'istanza secondaria (replica) garantisce la continuità del servizio in caso di guasto del nodo primario, assicurando disponibilità e ridondanza dei dati;
+    \item \textbf{Firebase in modalità Datastore}, che viene utilizzato come database \gls{nosql} di tipo documentale, per la gestione di strutture dati flessibili e l'elevata frequenza di accesso;
+    \item \textbf{BigQuery}, il \gls{datawarehouse} \gls{serverless} di Google Cloud, impiegato per le analisi dati su larga scala e per l'elaborazione di query complesse.
+\end{itemize}
+
+Questa architettura è il risultato di un’evoluzione progressiva del sistema, in cui componenti sviluppate in momenti diversi coesistono e interagiscono condividendo lo stesso livello di persistenza dei dati.
+
+\section{Flussi di integrazione attuali}
+
+Il processo di integrazione attuale si divide in due categorie principali, gestite in modo distinto, come illustrato nella figura \ref{fig:flussiintegrazione}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[alt={Schema dei flussi di integrazione attuali: flusso automatico via \gls{ftp} e flusso manuale via Google Workspace Spreadsheet}, width=1\columnwidth]{img/FlussiIntegrazione.png}
+    \caption{Flussi di integrazione attuali di Fourwayshop}
+    \label{fig:flussiintegrazione}
+\end{figure}
+
+\subsection{Flussi automatici e schedulati}
+
+I flussi automatici vengono attivati quando un cliente deposita un file CSV nella propria area FTP dedicata. Un sistema di monitoraggio rileva la presenza del file e avvia l'elaborazione attraverso l'App integrazione backend. Quest'ultima applica una \gls{mappatura},  che traduce i campi del file cliente nel formato atteso dai sistemi aziendali, e invia i dati a Fourwayshop tramite chiamate API.\\
+Se non viene richiesto dal cliente un avvio manuale, il processo è schedulato per essere eseguito automaticamente a intervalli regolari a fine giornata, garantendo un aggiornamento giornaliero dei dati e limitando l'intervento umano.
+
+\subsection{Flussi manuali e operativi}
+
+I flussi manuali sono tipicamente avviati da operatori interni di Sinesy. Il processo prevede che i dati vengano prima inseriti o revisionati in un foglio Google Workspace Spreadsheet, dove avviene una fase di validazione. Il foglio viene poi esportato in formato CSV e caricato sull'interfaccia web, che funge da interfaccia per l'avvio del processo di integrazione vero e proprio.
+
+\section{API di integrazione}
+
+Fourwayshop espone pubblicamente due categorie di API documentate:
+\begin{itemize}
+    \item API puntuali (\gls{rest}/\gls{json}): \gls{endpoint} standard per operazioni singole su entità, come ad esempio la creazione di un ordine o l'aggiornamento di un articolo;
+    \item API massive (BULK): endpoint ottimizzati per operazioni su grandi volumi, progettati per l'inserimento o l'aggiornamento massivo di record.
+\end{itemize}
+
+\section{Criticità del sistema attuale}
+
+L'analisi del sistema esistente ha messo in luce diverse criticità che motivano la ricerca di una soluzione più strutturata:
+
+\begin{itemize}
+    \item \textbf{Eterogeneità e inconsistenza dei formati di input}: alcuni clienti preferiscono fornire dati in formato \gls{xml} anziché CSV, e la struttura dei documenti varia sensibilmente. A ciò si aggiunge la presenza di file posizionali, in cui l'interpretazione dei campi dipende da specifiche documentali esterne. Ne consegue la necessità di sviluppare una soluzione di lettura su misura per ogni formato, con un maggiore rischio di errori e difficoltà di intervento nel tempo.
+    \item \textbf{Scalabilità limitata}: il sistema è stato progettato per un numero contenuto di clienti e flussi. All'aumentare dei tenant, la gestione diventa complessa e rischia di generare colli di bottiglia;
+    \item \textbf{Gestione \gls{multitenant} non strutturata}: non esiste un meccanismo nativo di isolamento tra i flussi di clienti diversi. Un'anomalia in un flusso potrebbe potenzialmente compromettere gli altri flussi;
+    \item \textbf{Monitoraggio insufficiente}: le informazioni sullo stato delle esecuzioni sono limitate. Non è sempre possibile determinare rapidamente se un'esecuzione è andata a buon fine, né identificare con precisione la causa di un errore;
+    \item \textbf{Elaborazione di grandi volumi}: i file CSV forniti dai clienti possono superare le 100.000 righe. Il sistema attuale non è ottimizzato per gestire tali volumi in modo efficiente;
+    \item \textbf{Gestione manuale dei file}: i file forniti dai clienti vengono spesso suddivisi in più file distinti, ciascuno destinato a una specifica operazione di inserimento nel database. Il caricamento di questi file avviene manualmente da parte degli operatori, con un impatto significativo in termini di tempo e rischio di errore umano;
+    \item \textbf{Manutenibilità}: non esiste un modo comune di costruire i flussi: se i file hanno un ordine delle colonne differente, ogni integrazione viene sviluppata in modo specifico per il singolo cliente. La somma di queste soluzioni personalizzate rende il sistema via via più difficile da modificare ed estendere;
+    \item \textbf{Ciclo di risoluzione degli errori non strutturato}: quando si verifica un'anomalia durante l'elaborazione di un file, gli operatori devono contattare direttamente il cliente per richiedere le informazioni necessarie alla correzione. Questo approccio allunga i tempi di risoluzione e introduce dipendenze comunicative esterne al sistema, rendendo il processo discontinuo e difficile da tracciare.
+\end{itemize}
