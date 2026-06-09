@@ -1,6 +1,0 @@
-\begin{MintedVerbatim}[commandchars=\\\{\}]
-\PYG{n+nx}{refetchInterval}\PYG{o}{:}\PYG{+w}{ }\PYG{p}{(}\PYG{n+nx}{query}\PYG{p}{)}\PYG{+w}{ }\PYG{p}{=\PYGZgt{}}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
-\PYG{+w}{    }\PYG{k+kd}{const}\PYG{+w}{ }\PYG{n+nx}{status}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n+nx}{getEffectiveRunStatus}\PYG{p}{(}\PYG{n+nx}{query}\PYG{p}{.}\PYG{n+nx}{state}\PYG{p}{.}\PYG{n+nx}{data}\PYG{o}{?}\PYG{p}{.}\PYG{n+nx}{responseObject}\PYG{p}{);}
-\PYG{+w}{    }\PYG{k}{return}\PYG{+w}{ }\PYG{n+nx}{status}\PYG{+w}{ }\PYG{o}{\PYGZam{}\PYGZam{}}\PYG{+w}{ }\PYG{n+nx}{TERMINAL\PYGZus{}STATUSES}\PYG{p}{.}\PYG{n+nx}{has}\PYG{p}{(}\PYG{n+nx}{status}\PYG{p}{)}\PYG{+w}{ }\PYG{o}{?}\PYG{+w}{ }\PYG{n+nx}{false}\PYG{+w}{ }\PYG{o}{:}\PYG{+w}{ }\PYG{k+kt}{3000}\PYG{p}{;}
-\PYG{p}{\PYGZcb{}}
-\end{MintedVerbatim}
