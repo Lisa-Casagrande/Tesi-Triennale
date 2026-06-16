@@ -40,3 +40,10 @@
 \usepackage{colortbl}
 \usepackage{array}
 \usepackage{tikz}
+
+% Andata a capo dei termini in \texttt{} contenenti underscore (es. nomi di
+% tabelle/colonne come keepit_svil_bulk). La penalità alta scoraggia fortemente
+% la spezzatura: i termini restano interi (come gli identificatori camelCase del
+% cap. 7) e vanno a capo all'underscore solo quando altrimenti sforerebbero il
+% margine destro.
+\renewcommand{\_}{\textunderscore\penalty9999\relax}

@@ -10,15 +10,17 @@ Il presente capitolo illustra le scelte architetturali e progettuali adottate pe
 \label{sec:architettura}
 % ---------------------------------------------------------------
 
-Il sistema è strutturato secondo un'architettura a tre livelli che separa nettamente la responsabilità di orchestrazione, la logica applicativa e la presentazione. I tre componenti principali sono:
+Il sistema è strutturato secondo un'architettura a tre livelli che separa la responsabilità di orchestrazione, la logica applicativa e la presentazione. I tre componenti principali sono:
 
 \begin{itemize}
-    \item un \textbf{backend REST} sviluppato in \textit{TypeScript} con \textit{Node.js} ed \textit{Express}, che funge da coordinatore dell'intero processo: riceve il file dal frontend, segmenta i dati, innesca le elaborazioni e tiene traccia dello stato di ogni esecuzione;
-    \item un'\textbf{interfaccia web} realizzata in \textit{React}, attraverso cui l'\textit{utente} carica il file, avvia l'elaborazione, ne monitora lo stato e gestisce gli eventuali errori di validazione;
-    \item un \textbf{motore di orchestrazione} basato su \textit{n8n}, ospitato su una macchina virtuale Google, che esegue le trasformazioni vere e proprie sui dati (normalizzazione, validazione e caricamento).
+    \item un \textbf{backend REST} sviluppato in TypeScript con Node.js ed Express, che coordina l'intero processo: riceve il file dal frontend, segmenta i dati, avvia le elaborazioni e tiene traccia dello stato di ogni esecuzione;
+    \item un'\textbf{interfaccia web} realizzata in React, attraverso cui l'utente carica il file, avvia l'elaborazione, ne monitora lo stato e gestisce gli eventuali errori di validazione;
+    \item un \textbf{motore di orchestrazione} basato su n8n, ospitato su una macchina virtuale Google, che coordina la sequenza delle elaborazioni: normalizza il file e poi richiama il backend, che esegue la validazione dei record e la costruzione delle tabelle border.
 \end{itemize}
 
-La comunicazione tra i componenti avviene interamente tramite HTTP: il backend espone le API al frontend e dialoga con \textit{n8n} tramite chiamate a webhook, mentre \textit{n8n} riscrive sul database gli esiti delle proprie elaborazioni. Non esiste quindi alcuna dipendenza diretta tra frontend e motore di orchestrazione: ogni interazione passa per il backend, che resta l'unico punto di coordinamento.
+L'orchestrazione in n8n non è affidata a un unico workflow monolitico, ma è suddivisa in due livelli distinti: un workflow di normalizzazione, specifico per il singolo cliente, e un workflow comune di validazione e costruzione delle tabelle border, uguale per tutti. Il motivo di questa separazione si chiarisce più avanti, con la distinzione tra componenti riutilizzabili e personalizzati. Il caricamento finale dei dati in produzione non è invece compito di n8n, ma del backend: è una seconda chiamata API, avviata dall'operatore, a trasferire le tabelle border nello schema operativo.
+
+La comunicazione tra i componenti avviene interamente tramite HTTP: il backend espone le API al frontend e dialoga con n8n tramite chiamate a webhook, mentre n8n riscrive sul database gli esiti delle proprie elaborazioni. Non esiste quindi alcuna dipendenza diretta tra frontend e motore di orchestrazione: ogni interazione passa per il backend, che resta l'unico punto di coordinamento.
 
 % IMMAGINE: diagramma dell'architettura generale con i tre componenti
 %  (frontend, backend, n8n) e le due istanze MySQL, con frecce che mostrano
@@ -26,41 +28,52 @@ La comunicazione tra i componenti avviene interamente tramite HTTP: il backend e
 \begin{figure}[H]
     \centering
     \includegraphics[alt={Panoramica del sistema ETL: componenti e flusso dei dati}, width=1\columnwidth]{img/Progettazione/architettura.png}
-    \caption{Panoramica del sistema ETL: componenti coinvolti e flusso dei dati dal CSV al database di produzione}
+    \caption{Panoramica del sistema di integrazione}
     \label{fig:architettura}
 \end{figure}
 
-La \autoref{fig:architettura} riassume il flusso end-to-end del dato. Il punto di ingresso è un file CSV formattato dal cliente secondo un tracciato concordato; un'apposita chiamata API innesca l'ETL e dà il via a una sequenza di fasi che il dato attraversa nell'ordine: \emph{normalizzazione} del file CSV, \emph{validazione} dei dati, \emph{suddivisione} dei record nelle tabelle border all'interno dello schema di transito \texttt{keepit\_svil\_bulk}. Quando l'elaborazione è andata a buon fine, una seconda chiamata API processa le tabelle border una entità alla volta e trasferisce i dati nello schema di produzione \texttt{keepit\_svil}, eseguendo per ciascuna riga l'operazione di \texttt{INSERT} o di \texttt{UPDATE} a seconda che il record sia nuovo o già presente. L'operatore segue l'intero processo dall'interfaccia web, che mette a disposizione le funzioni di upload del file, avvio del processo, monitoraggio dello stato e gestione degli errori.
+La \autoref{fig:architettura} riassume il flusso completo del dato. Il punto di ingresso è un file CSV formattato dal cliente secondo un tracciato concordato; un'apposita chiamata API avvia l'ETL, dando il via alla sequenza di fasi che il dato attraversa nell'ordine: normalizzazione del file CSV, validazione dei dati con eventuale correzione di errori da interfaccia, suddivisione dei record nelle tabelle border all'interno dello schema di appoggio \texttt{keepit\_svil\_bulk}. Quando l'elaborazione è andata a buon fine, una seconda chiamata API processa le tabelle border e trasferisce i dati nello schema di produzione \texttt{keepit\_svil}, eseguendo l'operazione di \texttt{INSERT} o di \texttt{UPDATE} a seconda che il record sia nuovo o già presente. L'\textit{utente} segue l'intero processo dall'interfaccia web, che mette a disposizione le funzioni di upload del file, avvio del processo, monitoraggio dello stato e gestione degli errori.
 
-Il diagramma evidenzia inoltre una distinzione progettuale trasversale, pensata in funzione dell'obiettivo di rendere l'ETL adottabile da più clienti: i componenti sono suddivisi tra \textbf{riutilizzabili} e \textbf{personalizzati}. L'infrastruttura di orchestrazione, il backend, l'interfaccia web e il meccanismo di caricamento finale verso la produzione costituiscono lo scheletro \emph{riutilizzabile}, indipendente dal singolo cliente. Sono invece \emph{personalizzate} le logiche che dipendono dal formato dei dati e dalle regole di business del cliente (il tracciato del file CSV in ingresso e i passi di normalizzazione, validazione e mappatura verso le tabelle border). Questa separazione concentra l'attività di adattamento a un nuovo cliente sulla sola porzione personalizzata, lasciando immutata l'ossatura del sistema.
+Il diagramma evidenzia inoltre una scelta progettuale di fondo, pensata in funzione dell'obiettivo di rendere l'ETL adottabile da più clienti: i componenti sono suddivisi tra riutilizzabili e personalizzati. L'infrastruttura di orchestrazione, il backend, l'interfaccia web, il workflow comune di validazione e costruzione delle tabelle border e il meccanismo di caricamento finale verso la produzione costituiscono lo scheletro riutilizzabile, indipendente dal singolo cliente. È invece personalizzata la sola porzione che dipende dal formato sorgente del cliente: il tracciato del file CSV, XLSX o file posizionale in ingresso e il workflow di normalizzazione, che traduce quel formato nel formato canonico atteso dallo staging. Tutto ciò che viene dopo la normalizzazione (validazione, mappatura verso le border e caricamento) opera sul formato canonico e resta quindi comune a ogni cliente. La separazione segue il principio open/closed: per integrare un nuovo cliente è sufficiente scrivere un nuovo workflow di normalizzazione, senza intervenire sulla logica comune già collaudata, concentrando l'attività di adattamento sulla sola porzione personalizzata e lasciando immutata la struttura di base del sistema.
 
-L'unica sorgente di persistenza è un database \textit{MySQL}, suddiviso in due schemi logici distinti che corrispondono a due fasi del ciclo di vita del dato:
+L'unica sorgente di persistenza è un database MySQL, suddiviso in due schemi logici distinti che corrispondono a due fasi del ciclo di vita del dato:
 
 \begin{itemize}
-    \item \texttt{keepit\_svil\_bulk}: lo schema di transito, usato durante l'elaborazione. Contiene le tabelle di staging (\texttt{brd\_items\_stg}), il registro delle esecuzioni (\texttt{brd\_integration\_runs}), gli eventi di processo (\texttt{brd\_integration\_run\_events}), gli errori di validazione (\texttt{brd\_validation\_errors}) e le tabelle border intermedie;
+    \item \texttt{keepit\_svil\_bulk}: lo schema di appoggio, usato durante l'elaborazione. Contiene le tabelle di staging, il registro delle esecuzioni, gli eventi di processo, gli errori di validazione e le tabelle border intermedie;
     \item \texttt{keepit\_svil}: lo schema di produzione, che ospita le tabelle operative del gestionale Keepit.
 \end{itemize}
 
-La separazione tra i due schemi è una scelta progettuale fondamentale: i dati vengono ricevuti, normalizzati, validati e (se necessario) corretti nello schema di transito prima di essere promossi in produzione. Solo un'esecuzione priva di errori bloccanti può innescare il caricamento nelle tabelle operative, garantendo l'integrità referenziale in ogni fase del processo.
+La separazione tra i due schemi è una scelta progettuale: i dati vengono ricevuti, normalizzati, validati e, se necessario, corretti nello schema di appoggio prima di essere trasferiti nello schema di produzione. Solo un'esecuzione priva di errori bloccanti può avviare il caricamento nelle tabelle operative, garantendo l'integrità referenziale in ogni fase del processo.
+
+Concentrare la logica nel codice del backend, anziché nei nodi del workflow, la rende versionabile con Git e coperta dai test automatici. Come si è arrivati a questa scelta è descritto più avanti (\autoref{sec:rimozione-n8n}).
 
 % ---------------------------------------------------------------
 \section{Schema del database}
 \label{sec:schema-db}
 % ---------------------------------------------------------------
 
-La \autoref{fig:schema-border} mostra la struttura delle tabelle dello schema di transito \texttt{keepit\_svil\_bulk}, che si organizzano in due famiglie distinte: le tabelle di \emph{controllo e staging}, che governano il ciclo di vita di una run e ospitano i dati grezzi in lavorazione, e le tabelle \emph{border}, che replicano la struttura delle corrispondenti tabelle operative del gestionale Keepit. Le tabelle border risiedono nello schema di transito e non in produzione: questo consente di eseguire tutte le trasformazioni e i controlli necessari senza mai toccare il dato di produzione fino al momento del caricamento definitivo.
+Lo schema di appoggio \texttt{keepit\_svil\_bulk} si organizza in due famiglie distinte di tabelle: le tabelle di controllo e staging (\autoref{fig:schema-staging}), che controllano il ciclo di vita di una run e ospitano i dati in lavorazione, e le tabelle border (\autoref{fig:schema-border}), che replicano la struttura delle corrispondenti tabelle operative del gestionale Keepit. Le tabelle border risiedono nello schema di appoggio e non in produzione: questo consente di eseguire tutte le trasformazioni e i controlli necessari senza mai toccare il dato di produzione fino al momento del caricamento definitivo.
 
 Una caratteristica comune a tutte le tabelle è la presenza dei campi \texttt{run\_id} e \texttt{company\_id}: il primo lega ogni riga alla run che l'ha generata, isolando i dati di esecuzioni diverse all'interno delle stesse tabelle; il secondo identifica il tenant, garantendo la separazione logica tra i dati di clienti diversi.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[alt={Schema delle tabelle di staging e border}, width=1\columnwidth]{img/Progettazione/schema_border_tables.png}
-    \caption{Schema delle tabelle di staging e border}
-    \label{fig:schema-border}
+    \includegraphics[alt={Schema delle tabelle di controllo e staging}, width=1\columnwidth]{img/Progettazione/schema_brd_staging.png}
+    \caption{Schema delle tabelle di controllo e staging}
+    \label{fig:schema-staging}
 \end{figure}
 
-\subsection{Tabelle di controllo e staging.}
-La tabella \texttt{brd\_integration\_runs} è il registro centrale di tutte le esecuzioni: ogni run è identificata da un UUID e porta con sé i contatori delle righe elaborate (\texttt{total\_rows}, \texttt{valid\_rows}, \texttt{invalid\_rows}), i contatori dei chunk (\texttt{chunks\_total}, \texttt{chunks\_processed}, \texttt{chunk\_size}, \texttt{current\_chunk\_index}), il nome del file sorgente, lo stato corrente e gli istanti di inizio e fine elaborazione. La tabella \texttt{brd\_items\_stg} è la tabella di atterraggio delle righe del CSV: ha una struttura volutamente ampia e denormalizzata che rispecchia uno a uno il tracciato del file in ingresso, e ad ogni riga associa un \texttt{source\_row\_number}, che ne preserva la posizione originale, e un \texttt{validation\_status}, che ne traccia l'esito individuale. La tabella \texttt{brd\_items\_stg\_audit} conserva lo storico delle correzioni applicate dall'operatore, registrando per ogni modifica il campo interessato, il valore precedente, quello nuovo, l'autore e l'istante. La tabella \texttt{brd\_integration\_run\_events} registra gli eventi significativi della pipeline, costruendo una timeline auditabile di ogni esecuzione. La tabella \texttt{brd\_validation\_errors}, infine, raccoglie gli errori per riga, con il riferimento all'entità interessata, il codice di errore, la severità, l'ambito di blocco, il nome del campo e il valore non valido.
+\subsection{Tabelle di controllo e staging}
+La tabella \texttt{brd\_integration\_runs} è il registro centrale di tutte le esecuzioni: ogni run è identificata da un UUID e porta con sé i contatori delle righe elaborate (\texttt{total\_rows}, \texttt{valid\_rows}, \texttt{invalid\_rows}), i contatori dei chunk (\texttt{chunks\_total}, \texttt{chunks\_processed}, \texttt{chunk\_size}, \texttt{current\_chunk\_index}), il nome del file sorgente, lo stato corrente e gli istanti di inizio e fine elaborazione. La tabella \texttt{brd\_items\_stg} è la tabella di ingresso delle righe del CSV: ha una struttura volutamente ampia e denormalizzata che rispecchia uno a uno il tracciato del file in ingresso (con i dieci livelli di gerarchia, i dieci attributi e le cinque dimensioni), e ad ogni riga associa un \texttt{source\_row\_number}, che ne preserva la posizione originale nel file iniziale, e un \texttt{validation\_status} (\texttt{PENDING}, \texttt{VALID} o \texttt{INVALID}), che ne traccia l'esito individuale. La tabella \texttt{brd\_items\_stg\_audit} conserva lo storico delle correzioni applicate, registrando per ogni modifica il campo interessato, il valore precedente, quello nuovo, l'autore e l'istante. La tabella \texttt{brd\_integration\_run\_events} registra in ordine cronologico gli eventi della pipeline, così da poter ricostruire l'andamento di ogni esecuzione; un campo \texttt{workflow\_scope} (\texttt{CLIENT\_NORMALIZATION}, \texttt{COMMON\_PROCESS} o \texttt{BACKEND}) indica in quale livello dell'architettura l'evento si è verificato. La tabella \texttt{brd\_validation\_errors}, infine, raccoglie gli errori di dato a livello di singolo campo: per ciascuno conserva \texttt{source\_row\_number} e \texttt{field\_name}, il codice di errore, il valore non valido, la severità (\texttt{ERROR} o \texttt{WARNING}) e l'ambito di blocco (\texttt{ROW}, \texttt{ITEM} o \texttt{RUN}), che indica quale porzione del dato l'errore rende non caricabile.
+
+La tabella di staging è volutamente priva di vincoli di integrità (chiavi esterne, campi obbligatori, domini di valori): deve poter accogliere qualunque riga del file così com'è, anche quando è errata. Se lo schema rifiutasse i dati non validi già all'inserimento, non sarebbe possibile rilevarli, segnalarli all'\textit{utente} e farli correggere; la verifica dei dati spetta quindi alla procedura di validazione, non al database. I vincoli di integrità ricompaiono invece sulle tabelle border, che ospitano solo dati ormai validati.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[alt={Schema delle tabelle border}, width=1\columnwidth]{img/Progettazione/schema_brd.png}
+    \caption{Schema delle tabelle border}
+    \label{fig:schema-border}
+\end{figure}
 
 \subsection{Tabelle border}
 Le tabelle border traducono la struttura piatta e denormalizzata della tabella di staging nel modello relazionale del gestionale Keepit: ogni riga del CSV, che descrive un articolo completo, viene scomposta nelle entità che la compongono. Le tabelle seguono la convenzione di denominazione \texttt{brd\_art\textit{NN}\_\textit{nome}}, dove il prefisso \texttt{brd} indica l'appartenenza allo schema border e il codice \texttt{art\textit{NN}} richiama la corrispondente tabella operativa di Keepit. Le principali sono:
@@ -68,20 +81,31 @@ Le tabelle border traducono la struttura piatta e denormalizzata della tabella d
 \begin{itemize}
     \item \texttt{brd\_art01\_items}: l'anagrafica degli articoli, con codice, descrizioni, stagione, marca, codice IVA, livelli gerarchici e di attributo, gruppi e livelli dimensionali e prezzi;
     \item \texttt{brd\_art02\_item\_barcodes}: i codici a barre associati a ciascun articolo, con il relativo tipo e i livelli dimensionali;
-    \item \texttt{brd\_art05\_attribute\_levels} e \texttt{brd\_art08\_hierarchy\_levels}: i livelli di attributo e i livelli gerarchici, ciascuno con codice, descrizione ed eventuale riferimento al livello padre;
-    \item \texttt{brd\_art06\_seasons} e \texttt{brd\_art06\_dimension\_levels}: le stagioni e i livelli dimensionali;
-    \item \texttt{brd\_art09\_dimension\_groups} e \texttt{brd\_art12\_brands}: i gruppi dimensionali e l'anagrafica delle marche;
+    \item \texttt{brd\_art04\_hierarchy\_levels} e \texttt{brd\_art05\_attribute\_levels}: i livelli gerarchici e i livelli di attributo, ciascuno con codice, descrizione ed eventuale riferimento al livello padre;
+    \item \texttt{brd\_art06\_dimension\_levels} e \texttt{brd\_art09\_dimension\_groups}: i livelli e i gruppi dimensionali;
+    \item \texttt{brd\_art28\_seasons} e \texttt{brd\_art12\_brands}: le stagioni e l'anagrafica delle marche;
     \item \texttt{brd\_art35\_item\_suppliers}: la relazione tra articoli e fornitori, con l'indicazione del fornitore principale.
 \end{itemize}
 
-Questa decomposizione è la chiave del caricamento finale: la promozione in produzione avviene entità per entità, popolando le tabelle operative di \texttt{keepit\_svil} a partire dalle corrispondenti tabelle border e rispettando l'ordine imposto dalle dipendenze referenziali.
+Questa decomposizione è la chiave del caricamento finale: la promozione in produzione avviene entità per entità, popolando le tabelle operative di \texttt{keepit\_svil} a partire dalle corrispondenti tabelle border e rispettando l'ordine imposto dalle dipendenze referenziali. Le tabelle border che modellano una gerarchia (livelli gerarchici e di attributo) sono auto-referenziali: ogni riga porta un riferimento al proprio livello padre (\texttt{parent\_hierarchy\_code}), così da poter ricostruire alberi fino a dieci livelli di profondità.
+
+\subsection{Scelte di progettazione del modello dati}
+Alcune decisioni adottate sull'intero schema meritano di essere evidenziate, perché ne irrobustiscono la coerenza e ne abilitano l'uso concorrente:
+
+\begin{itemize}
+    \item \textbf{Chiavi UUID in formato binario.} Le chiavi primarie non sono interi auto-incrementali ma UUID generati dal backend e memorizzati come \texttt{BINARY(16)} tramite \texttt{UUID\_TO\_BIN}. Un \texttt{run\_id} non sequenziale è meno prevedibile e viene assegnato lato applicativo prima ancora di scrivere sul database.
+    \item \textbf{Vincoli di unicità che includono la run.} I vincoli di unicità delle tabelle border incorporano il \texttt{run\_id} (ad esempio sulla coppia articolo-azienda all'interno della stessa run): in questo modo ogni esecuzione è isolata dalle altre e può essere rilanciata senza entrare in conflitto con i dati delle run precedenti.
+    \item \textbf{Vincoli \texttt{CHECK} a difesa del dato.} Diversi campi a dominio chiuso sono protetti direttamente a livello di schema (ad esempio la stagione ammessa tra i valori previsti, il flag del fornitore principale limitato a \texttt{T}/\texttt{F}, i numeri di livello gerarchico vincolati all'intervallo da 1 a 10), così che un valore fuori dominio venga rifiutato dal database a prescindere dal percorso applicativo che lo ha generato.
+\end{itemize}
 
 % ---------------------------------------------------------------
 \section{Ciclo di vita di una run}
 \label{sec:ciclo-run}
 % ---------------------------------------------------------------
 
-L'unità centrale dell'intero processo è la \textit{run}, l'esecuzione identificata da un UUID generato dal backend al momento dell'upload del file CSV. Ogni run è governata da una macchina a stati che il backend e \textit{n8n} aggiornano a ogni passo dell'elaborazione: ogni transizione riflette un'operazione completata o fallita, e gli stati di fallimento (\texttt{FAILED\_*}) identificano la fase precisa in cui il processo si è interrotto. È questo modello a stati a permettere al frontend di mostrare in ogni momento l'avanzamento della run e di abilitare le sole azioni appropriate (correzione degli errori, ri-validazione, e così via).
+L'unità centrale dell'intero processo è la run, l'esecuzione identificata da un UUID generato dal backend al momento dell'upload del file CSV. Ogni run è governata da una macchina a stati che il backend e n8n aggiornano a ogni passo dell'elaborazione: ogni transizione riflette un'operazione completata o fallita, e gli stati di fallimento (\texttt{FAILED\_*}) identificano la fase precisa in cui il processo si è interrotto. È questo modello a stati a permettere al frontend di mostrare in ogni momento l'avanzamento della run e di abilitare le sole azioni appropriate (correzione degli errori, ri-validazione, e così via).
+
+Una distinzione progettuale significativa riguarda la gestione delle validazioni parziali: oltre al successo pieno (\texttt{SUCCESS}) il sistema prevede uno stato di successo \emph{parziale} (\texttt{PARTIAL\_SUCCESS}). Quando solo una parte delle righe risulta valida, il sistema non rifiuta l'intero file: prosegue con il sottoinsieme valido (che viene riversato nelle tabelle border e può poi essere promosso in produzione) e segnala le righe scartate. È una scelta orientata all'usabilità, che antepone l'utilità pratica alla rigidità del «tutto o niente»: per l'operatore è preferibile importare la porzione corretta di un file e poi rimediare alle sole righe problematiche, piuttosto che vedersi respingere l'intera importazione per pochi record difettosi.
 
 %todo diagramma stati
 
@@ -100,17 +124,19 @@ La \autoref{tab:stati-run} elenca tutti gli stati possibili e il loro significat
 \hline
 \endhead
 \texttt{RECEIVED} & File ricevuto dal backend; l'elaborazione è stata avviata. \\ \hline
-\texttt{NORMALIZING} & \textit{n8n} sta eseguendo la normalizzazione dei chunk. \\ \hline
+\texttt{NORMALIZING} & n8n sta normalizzando i chunk del file. \\ \hline
 \texttt{NORMALIZED} & Normalizzazione completata; il backend avvia la validazione. \\ \hline
-\texttt{VALIDATING} & \textit{n8n} sta eseguendo i controlli semantici. \\ \hline
-\texttt{VALIDATED} & Validazione completata; gli eventuali errori sono disponibili per la revisione. \\ \hline
-\texttt{LOADING\_BORDER} & Il backend ha avviato il trasferimento verso lo schema di staging finale. \\ \hline
-\texttt{SUCCESS} & Caricamento completato con successo; tutte le righe sono in produzione. \\ \hline
-\texttt{PARTIAL\_SUCCESS} & Caricamento completato, ma alcune righe non sono state importate. \\ \hline
+\texttt{VALIDATING} & Il backend sta eseguendo i controlli di validazione sui dati, richiamato dal workflow comune. \\ \hline
+\texttt{VALIDATED} & Validazione completata; gli eventuali errori di dato sono disponibili per la revisione. \\ \hline
+\texttt{FAILED\_VALIDATION} & La validazione è fallita o non ha prodotto alcuna riga valida da caricare. \\ \hline
+\texttt{LOADING\_BORDER} & Il backend sta costruendo le tabelle border a partire dalle righe valide. \\ \hline
+\texttt{BORDER\_LOADED} & Tutte le righe valide: tabelle border costruite, la run è pronta per il caricamento finale. \\ \hline
+\texttt{PARTIAL\_SUCCESS} & Alcune righe non hanno superato la validazione: le tabelle border contengono solo il sottoinsieme valido, comunque promuovibile in produzione. \\ \hline
+\texttt{FAILED\_BORDER\_LOAD} & Errore bloccante durante la costruzione delle tabelle border. \\ \hline
+\texttt{LOADING\_FINAL} & Il backend sta promuovendo le tabelle border nello schema di produzione. \\ \hline
+\texttt{SUCCESS} & Caricamento finale completato; il sottoinsieme valido è in produzione. \\ \hline
+\texttt{FAILED\_PRECHECK} & Controlli preliminari al caricamento finale falliti: nulla è stato scritto in produzione. \\ \hline
 \texttt{FAILED} & Il processo è terminato con un errore bloccante generico. \\ \hline
-\texttt{FAILED\_NORMALIZATION} & Errore bloccante durante la fase di normalizzazione. \\ \hline
-\texttt{FAILED\_VALIDATION} & Errore bloccante durante la fase di validazione. \\ \hline
-\texttt{FAILED\_BORDER\_LOAD} & Errore bloccante durante il caricamento in produzione. \\ \hline
 \caption{Stati della run e loro significato}
 \label{tab:stati-run}
 \end{longtable}
@@ -120,42 +146,62 @@ La \autoref{tab:stati-run} elenca tutti gli stati possibili e il loro significat
 \label{sec:flusso}
 % ---------------------------------------------------------------
 
-Il processo di importazione si articola in quattro fasi distinte, che il dato attraversa in sequenza dall'upload iniziale al caricamento definitivo in produzione. Le quattro fasi descritte di seguito sono ciò che fa transitare la run attraverso gli stati elencati nella \autoref{tab:stati-run}: a ciascuna fase corrisponde una o più transizioni della macchina a stati.
+Il processo di importazione si articola in cinque fasi distinte, che il dato attraversa in sequenza dall'upload iniziale al caricamento definitivo in produzione. Le fasi descritte di seguito sono ciò che fa transitare la run attraverso gli stati elencati nella \autoref{tab:stati-run}: a ciascuna fase corrisponde una o più transizioni della macchina a stati.
 
 % [TODO — IMMAGINE: diagramma di sequenza con i quattro attori (Frontend, Backend,
-%  n8n, MySQL) e i messaggi che corrispondono alle quattro fasi descritte di seguito.
+%  n8n, MySQL) e i messaggi che corrispondono alle cinque fasi descritte di seguito.
 %  Salvare in img/Progettazione/flusso_elaborazione.png]
 
-\subsection{Fase 1: Upload e chunking.}
-Il backend riceve il file CSV tramite una richiesta \texttt{multipart/form-data}, genera un UUID per la run e divide il contenuto in chunk da 15.000 righe. La suddivisione è necessaria per due ragioni: evitare i timeout su file di grandi dimensioni e permettere l'elaborazione parallela dei chunk da parte di \textit{n8n}. Il parsing è implementato manualmente per trattare correttamente i valori CSV racchiusi tra virgolette che contengono virgole o caratteri di a-capo, un caso comune nei file reali che una semplice suddivisione per \texttt{\textbackslash n} gestirebbe in modo errato. Ogni chunk viene inviato come payload JSON al webhook \textit{n8n} di normalizzazione, corredato di metadati (\texttt{chunk\_index}, \texttt{total\_chunks}, \texttt{data\_row\_offset}) che permettono al workflow di ricostruire l'ordine corretto e di assegnare a ogni riga il numero di riga sorgente originale. Al termine dell'invio dei chunk la run si trova nello stato \texttt{RECEIVED}.
+\subsection{Fase 1: Upload e chunking}
+Il backend riceve il file CSV tramite una richiesta \texttt{multipart/form-data}, genera un UUID per la run e divide il contenuto in chunk di dimensione configurabile (il parametro \texttt{CSV\_CHUNK\_SIZE}). La suddivisione è necessaria per due ragioni: evitare i timeout su file di grandi dimensioni e permettere l'elaborazione parallela dei chunk da parte di n8n. Il parsing è implementato manualmente per trattare correttamente i valori CSV racchiusi tra virgolette che contengono virgole o caratteri di a-capo, un caso comune nei file reali che una semplice suddivisione per \texttt{\textbackslash n} gestirebbe in modo errato. Ogni chunk viene inviato come payload JSON al webhook n8n di normalizzazione, corredato di metadati (\texttt{chunk\_index}, \texttt{total\_chunks}, \texttt{data\_row\_offset}) che permettono al workflow di ricostruire l'ordine corretto e di assegnare a ogni riga il numero di riga sorgente originale. Al termine dell'invio dei chunk la run si trova nello stato \texttt{RECEIVED}.
 
-\subsection{Fase 2: Normalizzazione e validazione (n8n).}
-I workflow \textit{n8n} eseguono due operazioni distinte in sequenza. La normalizzazione trasforma i valori grezzi del CSV: rimozione degli spazi ridondanti, conversione dei tipi, uniformazione dei formati. La validazione semantica verifica le regole di business: esistenza delle chiavi esterne referenziate (\texttt{supplier\_code}, \texttt{vat\_code}), formato dei campi obbligatori, unicità dei barcode all'interno del file. Gli errori vengono scritti nella tabella \texttt{brd\_validation\_errors}, con il riferimento alla riga, al campo e al codice di errore specifico. Lungo questa fase la run attraversa gli stati \texttt{NORMALIZING}, \texttt{NORMALIZED}, \texttt{VALIDATING} e \texttt{VALIDATED}; un errore bloccante la porta in \texttt{FAILED\_NORMALIZATION} o \texttt{FAILED\_VALIDATION}.
+\subsection{Fase 2: Normalizzazione (n8n, workflow del cliente)}
+Il workflow di normalizzazione (l'unico componente specifico del cliente) riceve i chunk e ne traduce i valori grezzi nel formato canonico atteso dallo staging: rimozione degli spazi ridondanti, conversione dei tipi, uniformazione dei formati. Ogni chunk normalizzato viene scritto in \texttt{brd\_items\_stg}, conservando, grazie ai metadati di posizione ricevuti dal backend, il \texttt{source\_row\_number} originale di ciascuna riga. La run attraversa lo stato \texttt{NORMALIZING} e, completato l'ultimo chunk, passa in \texttt{NORMALIZED}; il workflow avvia quindi automaticamente la validazione. Un errore bloccante (file privo degli header obbligatori, normalizzazione non riuscita) porta la run in \texttt{FAILED}.
 
-\subsection{Fase 3: Correzione interattiva.}
-Se la validazione produce errori, il sistema offre all'operatore la possibilità di correggere i dati direttamente nell'interfaccia senza dover ricaricare il file. Sono disponibili due modalità: la modifica di una singola cella e la correzione massiva, che applica lo stesso valore a tutte le righe affette da un determinato codice di errore. Ogni modifica viene tracciata nella tabella \texttt{brd\_items\_stg\_audit}. Al termine delle correzioni è possibile riavviare la validazione senza rieseguire l'intero processo. La run resta in \texttt{VALIDATED} per tutta la revisione; il riavvio della validazione la riporta in \texttt{VALIDATING}.
+\subsection{Fase 3: Validazione e costruzione delle border (workflow comune)}
+Il workflow comune (identico per tutti i clienti, perché opera sul solo formato canonico) coordina in sequenza due chiamate al backend. La prima avvia la validazione: il backend verifica le regole di business sui dati dello staging (campi obbligatori, valori a dominio chiuso, riferimenti esterni esistenti come \texttt{supplier\_code} e \texttt{vat\_code}, unicità dei barcode all'interno del file, coerenza tra livelli padre e figlio delle gerarchie) e scrive ogni violazione in \texttt{brd\_validation\_errors}, con il riferimento alla riga, al campo e al codice di errore; al termine la run è in \texttt{VALIDATED}. Se almeno una riga è valida, una seconda chiamata costruisce le tabelle border a partire dalle sole righe in stato \texttt{VALID}, passando per \texttt{LOADING\_BORDER}: la run termina in \texttt{BORDER\_LOADED} se tutte le righe erano valide, o in \texttt{PARTIAL\_SUCCESS} se alcune sono state escluse. Se nessuna riga è valida la run termina in \texttt{FAILED\_VALIDATION}; un errore durante la costruzione delle border la porta in \texttt{FAILED\_BORDER\_LOAD}.
 
-\subsection{Fase 4: Loading in produzione.}
-Quando la run è priva di errori bloccanti, il backend invoca il webhook \textit{n8n} che esegue la stored procedure \texttt{sp\_load\_from\_border\_to\_keepit}. Questa trasferisce i dati dalle tabelle di staging a quelle operative rispettando l'ordine delle dipendenze referenziali e garantendo l'atomicità dell'operazione tramite un'unica transazione. In questa fase la run passa per \texttt{LOADING\_BORDER} e termina in \texttt{SUCCESS} o \texttt{PARTIAL\_SUCCESS}, oppure in \texttt{FAILED\_BORDER\_LOAD} in caso di eccezione.
+\subsection{Fase 4: Correzione interattiva}
+Se la validazione produce errori di dato, il sistema offre all'operatore la possibilità di correggerli direttamente nell'interfaccia, senza dover ricaricare il file. Sono disponibili due modalità: la modifica di una singola cella e la correzione massiva, che applica lo stesso valore a tutte le righe affette da un determinato codice di errore. Ogni modifica viene tracciata nella tabella \texttt{brd\_items\_stg\_audit}. Al termine delle correzioni l'operatore avvia la ri-validazione: il workflow comune (Fase 3) viene rieseguito sulle sole righe aggiornate, ricostruendo gli esiti e le tabelle border senza ripartire dalla normalizzazione né dal file originale. Questo chiude un ciclo correzione → ri-validazione che può ripetersi finché l'operatore non è soddisfatto del risultato.
+
+\subsection{Fase 5: Caricamento in produzione (backend)}
+Quando l'operatore decide di promuovere i dati (sia da \texttt{BORDER\_LOADED} sia da \texttt{PARTIAL\_SUCCESS}), una chiamata API dedicata avvia il caricamento finale, eseguito interamente dal backend in TypeScript e non da n8n. Prima di scrivere alcunché, un controllo preliminare (precheck) non bloccante raccoglie tutti i problemi residui di configurazione o di dato, così che l'operatore ne veda il quadro completo in una sola volta: se il precheck rileva un impedimento, la run termina in \texttt{FAILED\_PRECHECK} senza toccare la produzione. Superato il precheck, il backend promuove le tabelle border nelle tabelle operative di \texttt{keepit\_svil} un'entità alla volta, rispettando l'ordine imposto dalle dipendenze referenziali ed eseguendo per ciascuna riga un \texttt{INSERT} o un \texttt{UPDATE} a seconda che il record sia nuovo o già presente. La run passa per \texttt{LOADING\_FINAL} e termina in \texttt{SUCCESS}; un'eccezione durante il caricamento la porta in \texttt{FAILED}.
+
+% ---------------------------------------------------------------
+\section{Gestione degli errori}
+\label{sec:gestione-errori}
+% ---------------------------------------------------------------
+
+La distinzione tra due nature di errore è il filo conduttore dell'intero design del sistema. Un'importazione può fallire per ragioni profondamente diverse, e confonderle in un'unica categoria renderebbe il sistema poco comprensibile: chi deve intervenire e con quali strumenti dipende da \emph{che tipo} di errore si è verificato. Per questo gli errori sono divisi in due famiglie, registrate in tabelle distinte e presentate all'utente in modo diverso.
+
+\begin{description}
+    \item[\textbf{Errori di processo}:] Sono errori tecnici, propri del funzionamento della pipeline: un file corrotto, un nodo n8n che fallisce, il motore di orchestrazione irraggiungibile. Vengono registrati nella tabella degli eventi (\texttt{brd\_integration\_run\_events}) e, tramite il campo \texttt{workflow\_scope}, è immediato sapere in quale livello dell'architettura si sono manifestati. Non sono correggibili dall'operatore: riguardano chi mantiene il sistema.
+    \item[\textbf{Errori di dato}:] Sono errori di contenuto, comprensibili a chi conosce l'anagrafica: un campo obbligatorio mancante, un valore fuori dal dominio ammesso, un riferimento inesistente, un duplicato, un'incoerenza tra livello padre e livello figlio di una gerarchia. Vengono registrati nella tabella di validazione (\texttt{brd\_validation\_errors}) a livello di singolo campo e sono il materiale su cui l'operatore lavora nella fase di correzione.
+\end{description}
+
+Gli errori di dato sono ulteriormente classificati lungo due assi che ne governano il trattamento: la \emph{severità} (\texttt{ERROR} blocca il caricamento della riga, \texttt{WARNING} è solo segnalato) e l'\emph{ambito di blocco} (\texttt{ROW}, \texttt{ITEM} o \texttt{RUN}, a seconda di quanto in profondità l'errore impedisce il caricamento). A questi si affianca una nomenclatura per famiglie nei codici di errore (i suffissi \texttt{\_REQUIRED} per i campi obbligatori, \texttt{\_NOT\_FOUND} per i riferimenti inesistenti, \texttt{\_INVALID}, \texttt{\_TOO\_LONG} o \texttt{\_NEGATIVE} per i valori fuori formato, \texttt{\_DUPLICATED} e \texttt{\_CONFLICT} per i duplicati e le incoerenze), che rende il codice di errore auto-esplicativo e, soprattutto, ordinabile per priorità.
+
+\subsection{La correzione guidata come scelta di progettazione}
+È proprio questa tassonomia ad abilitare la decisione di progettazione più caratterizzante dal punto di vista dell'usabilità. Invece di presentare all'operatore un elenco piatto di tutti gli errori riga per riga (disorientante su file di decine di migliaia di record), il sistema raggruppa gli errori \emph{per campo} e li propone come una sequenza di passi (un wizard) ordinati per priorità: prima i campi obbligatori mancanti, poi i valori fuori dominio, quindi i riferimenti non trovati e infine i conflitti. Questo ordine non è arbitrario: rispecchia le dipendenze logiche tra i dati (un campo va valorizzato prima di poterne validare il contenuto) e riduce il carico cognitivo, perché l'operatore affronta «tutti gli errori dello stesso tipo sullo stesso campo» in un unico passo. Per i casi in cui molte righe condividono lo stesso errore, la correzione può essere applicata in modo massivo a tutte in una volta sola. Chiuso il ciclo correzione → ri-validazione, i dati corretti rientrano nel flusso senza che il file debba essere ricaricato: è questa continuità a trasformare la gestione degli errori da ostacolo a parte naturale del processo.
 
 % ---------------------------------------------------------------
 \section{Progettazione delle API REST}
 \label{sec:api-rest}
 % ---------------------------------------------------------------
 
-La comunicazione tra l'interfaccia web e il backend avviene attraverso un'interfaccia RESTful. Questa sezione non descrive il singolo endpoint (il catalogo completo, con i percorsi e i codici di stato effettivi, è rimandato al \autoref{chap:sviluppo}), ma i principi di progettazione che hanno guidato la definizione dell'API. La scelta di uno stile orientato alle risorse e privo di stato (\textit{stateless}) è coerente con la natura del sistema: il frontend è una Single Page Application che consuma dati via HTTP, mentre il backend è l'unico mediatore verso il database e verso i webhook \textit{n8n}. Ogni concetto del dominio (la run, le sue righe di staging, i suoi errori, i suoi eventi) è modellato come una risorsa identificata da un URL, su cui si opera con i verbi HTTP standard.
+La comunicazione tra l'interfaccia web e il backend avviene attraverso un'interfaccia RESTful. Questa sezione non descrive il singolo endpoint (il catalogo completo, con i percorsi e i codici di stato effettivi, è rimandato al \autoref{chap:sviluppo}), ma i principi di progettazione che hanno guidato la definizione dell'API. La scelta di uno stile orientato alle risorse e privo di stato (stateless) è coerente con la natura del sistema: il frontend è una Single Page Application che consuma dati via HTTP, mentre il backend è l'unico mediatore verso il database e verso i webhook n8n. Ogni concetto del dominio (la run, le sue righe di staging, i suoi errori, i suoi eventi) è modellato come una risorsa identificata da un URL, su cui si opera con i verbi HTTP standard.
 
 \subsection{L'importazione come risorsa: il pattern del job asincrono}
 
-La scelta progettuale più caratterizzante riguarda la gestione della natura \textit{asincrona} del processo. Un'importazione non è un'operazione istantanea: il file viene segmentato, inoltrato a \textit{n8n}, normalizzato e validato in tempi non trascurabili. Esporre questa elaborazione come un'unica chiamata sincrona, che resti in attesa fino al completamento, sarebbe fragile (esposta ai timeout sui file di grandi dimensioni) e incoerente con un'interfaccia che deve restare reattiva.
+La scelta progettuale più caratterizzante riguarda la gestione della natura asincrona del processo. Un'importazione non è un'operazione istantanea: il file viene segmentato, inoltrato a n8n, normalizzato e validato in tempi non trascurabili. Esporre questa elaborazione come un'unica chiamata sincrona, che resti in attesa fino al completamento, sarebbe fragile (esposta ai timeout sui file di grandi dimensioni) e incoerente con un'interfaccia che deve restare reattiva.
 
-L'API adotta quindi il pattern del \textbf{job asincrono}: la richiesta di importazione non restituisce il risultato dell'elaborazione, ma \textit{crea una risorsa} (la run) e ne restituisce immediatamente l'identificativo, con una risposta che segnala l'avvenuta presa in carico anziché il completamento. L'elaborazione prosegue in background, delegata a \textit{n8n}; il client ne segue l'avanzamento interrogando in \textit{polling} lo stato della run e i suoi eventi, finché non viene raggiunto uno stato terminale. In questo modo la macchina a stati descritta nella \autoref{sec:ciclo-run} diventa il punto di sincronizzazione tra backend e frontend: non è il backend a notificare il client, ma è il client a leggere lo stato corrente della risorsa.
+L'API adotta quindi il pattern del \textbf{job asincrono}: la richiesta di importazione non restituisce il risultato dell'elaborazione, ma crea una risorsa (la run) e ne restituisce immediatamente l'identificativo, con una risposta che segnala l'avvenuta presa in carico anziché il completamento. L'elaborazione prosegue in background, delegata a n8n; il client ne segue l'avanzamento interrogando in polling lo stato della run e i suoi eventi, finché non viene raggiunto uno stato terminale. In questo modo la macchina a stati descritta nella \autoref{sec:ciclo-run} diventa il punto di sincronizzazione tra backend e frontend: non è il backend a notificare il client, ma è il client a leggere lo stato corrente della risorsa.
 
 \subsection{Il contratto di risposta e la documentazione}
 
-Tutte le risposte dell'API, di successo o di errore, condividono lo stesso inviluppo JSON, denominato \texttt{ServiceResponse}: il contratto uniforme che il backend espone al client, composto da un flag \texttt{success}, un messaggio leggibile, il payload tipizzato (\texttt{responseObject}) e il codice di stato. Questa uniformità è una scelta deliberata: il frontend gestisce qualunque risposta con la stessa logica, senza trattamenti speciali endpoint per endpoint. L'intento di progetto è che nessuna eccezione \textit{raw} venga mai propagata all'esterno: ogni errore è destinato a essere tradotto in un inviluppo con \texttt{success} falso, payload nullo e messaggio descrittivo.
+Tutte le risposte dell'API, di successo o di errore, condividono lo stesso inviluppo JSON, denominato \texttt{ServiceResponse}: il contratto uniforme che il backend espone al client, composto da un flag \texttt{success}, un messaggio leggibile, il payload tipizzato (\texttt{responseObject}) e il codice di stato. Questa uniformità è una scelta deliberata: il frontend gestisce qualunque risposta con la stessa logica, senza trattamenti speciali endpoint per endpoint. L'intento di progetto è che nessuna eccezione raw venga mai propagata all'esterno: ogni errore è destinato a essere tradotto in un inviluppo con \texttt{success} falso, payload nullo e messaggio descrittivo.
 
-A sostegno del contratto, tutti gli schemi di input e output sono definiti con \textit{Zod}, che svolge un duplice ruolo: validazione a runtime degli input HTTP e fonte unica di verità per la documentazione, generata automaticamente in formato OpenAPI dalla libreria \texttt{zod-to-openapi}. Derivando entrambe dalla stessa definizione, validazione e documentazione condividono per costruzione la medesima sorgente, riducendo il rischio di disallineamento con l'implementazione reale.
+A sostegno del contratto, tutti gli schemi di input e output sono definiti con Zod, che svolge un duplice ruolo: validazione a runtime degli input HTTP e fonte unica di verità per la documentazione, generata automaticamente in formato OpenAPI dalla libreria \texttt{zod-to-openapi}. Derivando entrambe dalla stessa definizione, validazione e documentazione condividono per costruzione la medesima sorgente, riducendo il rischio di disallineamento con l'implementazione reale.
 
 % ---------------------------------------------------------------
 \section{Architettura interna del backend}
@@ -172,14 +218,14 @@ Internamente il backend adotta il pattern stratificato \textbf{Controller → Se
 \end{figure}
 
 \begin{itemize}
-    \item il \textbf{controller} gestisce il parsing della richiesta HTTP e la validazione degli input tramite \textit{Zod}; in caso di errore di validazione l'intento è rispondere immediatamente con un \texttt{400 Bad Request}, senza propagare la richiesta al livello sottostante;
-    \item il \textbf{service} incapsula la logica applicativa, coordina le chiamate ai repository e ai webhook \textit{n8n}, e restituisce sempre una struttura uniforme \texttt{ServiceResponse<T>};
+    \item il \textbf{controller} gestisce il parsing della richiesta HTTP e la validazione degli input tramite Zod; in caso di errore di validazione l'intento è rispondere immediatamente con un \texttt{400 Bad Request}, senza propagare la richiesta al livello sottostante;
+    \item il \textbf{service} incapsula la logica applicativa, coordina le chiamate ai repository e ai webhook n8n e orchestra direttamente l'esecuzione delle fasi che vivono in-process (validazione, costruzione delle border e caricamento finale); restituisce sempre una struttura uniforme \texttt{ServiceResponse<T>};
     \item i \textbf{repository} si occupano esclusivamente dell'accesso al database tramite query SQL parametrizzate.
 \end{itemize}
 
 Questa separazione mantiene la logica applicativa indipendente sia dal protocollo HTTP (confinato nel controller) sia dai dettagli di persistenza, confinati nei repository, e rende ogni livello sostituibile e testabile in isolamento.
 
-Un ulteriore vincolo di progetto riguarda la sicurezza delle operazioni di scrittura sulle righe di staging: l'insieme dei campi modificabili tramite API è definito in modo esplicito e immutabile in una lista centralizzata (\texttt{EDITABLE\_STAGING\_FIELDS}). Ogni richiesta di modifica viene verificata rispetto a questa lista prima che venga costruita qualsiasi query SQL, prevenendo attacchi di tipo \textit{SQL injection} per sostituzione di nome colonna (un vettore che le query parametrizzate standard non coprono).
+Un ulteriore vincolo di progetto riguarda la sicurezza delle operazioni di scrittura sulle righe di staging: l'insieme dei campi modificabili tramite API è definito in modo esplicito e immutabile in una lista centralizzata (\texttt{EDITABLE\_STAGING\_FIELDS}). Ogni richiesta di modifica viene verificata rispetto a questa lista prima che venga costruita qualsiasi query SQL, prevenendo attacchi di tipo SQL injection per sostituzione di nome colonna (un vettore che le query parametrizzate standard non coprono).
 
 Il diagramma in \autoref{fig:class-diagram} mostra la struttura statica corrispondente, suddivisa in tre gruppi coerenti con la separazione dei ruoli appena descritta.
 
@@ -192,6 +238,6 @@ Il diagramma in \autoref{fig:class-diagram} mostra la struttura statica corrispo
     \label{fig:class-diagram}
 \end{figure}
 
-Il \textbf{gruppo di controllo e servizio} comprende \texttt{EtlController} ed \texttt{EtlService}: il controller dipende dal service (relazione di uso), mentre il service mantiene in composizione le istanze dei quattro repository. Il \textbf{gruppo dei repository} (\texttt{EtlRunRepository}, \texttt{EtlStagingRepository}, \texttt{EtlCorrectionRepository} ed \texttt{EtlValidationRepository}) è responsabile esclusivamente dell'accesso al database e dipende dalla libreria esterna \textit{Sequelize} per l'esecuzione delle query parametrizzate. Il \textbf{gruppo delle interfacce modello} definisce i tipi di dati scambiati tra i livelli: \texttt{EtlRun}, \texttt{EtlRunEvent}, \texttt{EtlRunError} ed \texttt{EtlStagingRow} rappresentano le entità principali. \texttt{EtlStagingRow} ha una relazione di composizione con \texttt{EtlStagingError}, poiché ogni riga di staging porta con sé la lista degli errori che la riguardano.
+Il \textbf{gruppo di controllo e servizio} comprende \texttt{EtlController} ed \texttt{EtlService}: il controller dipende dal service (relazione di uso), mentre il service mantiene in composizione le istanze dei repository specializzati. Il \textbf{gruppo dei repository} (\texttt{EtlRunRepository}, \texttt{EtlStagingRepository}, \texttt{EtlCorrectionRepository}, \texttt{EtlValidationRepository} ed \texttt{EtlLoadRepository}) è responsabile esclusivamente dell'accesso al database e dipende dalla libreria esterna Sequelize per l'esecuzione delle query parametrizzate; ciascuno è dedicato a un aspetto del processo (il registro delle run, le righe di staging, le correzioni, la validazione e il caricamento finale in produzione). Il \textbf{gruppo delle interfacce modello} definisce i tipi di dati scambiati tra i livelli: \texttt{EtlRun}, \texttt{EtlRunEvent}, \texttt{EtlRunError} ed \texttt{EtlStagingRow} rappresentano le entità principali. \texttt{EtlStagingRow} ha una relazione di composizione con \texttt{EtlStagingError}, poiché ogni riga di staging porta con sé la lista degli errori che la riguardano.
 
 \newpage
