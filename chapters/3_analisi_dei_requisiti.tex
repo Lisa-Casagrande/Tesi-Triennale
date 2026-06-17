@@ -48,9 +48,9 @@ Scenario alternativo & Rappresenta un comportamento valido ma non principale, ch
 \hline
 Inclusioni & Ulteriori Casi d'Uso che l'Attore deve compiere per portare a termine lo scenario. \\
 \hline
-Estensioni & Relazione che aggiunge comportamento opzionale o alternativo a un caso d’uso completo, attivata solo al verificarsi di una condizione specifica. \\
+Estensioni & Relazione che aggiunge comportamento opzionale o alternativo a un caso d'uso completo, attivata solo al verificarsi di una condizione specifica. \\
 \hline
-Specializzazioni & Le specializzazioni rappresentano varianti del caso d’uso generale e sono tra loro mutuamente esclusive, senza imporre un percorso di esecuzione obbligatorio. \\
+Specializzazioni & Le specializzazioni rappresentano varianti del caso d'uso generale e sono tra loro mutuamente esclusive, senza imporre un percorso di esecuzione obbligatorio. \\
 \hline
 Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
 \hline
@@ -171,6 +171,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
     \item L'\textit{utente} visualizza le istruzioni di caricamento $\rightarrow$ Vedi \ucref{view-instructions}
     \item L'\textit{utente} visualizza il link al template del documento $\rightarrow$ Vedi \ucref{view-template-link}
     \item L'\textit{utente} seleziona un file da caricare $\rightarrow$ Vedi \ucref{select}
+    \item L'\textit{utente} una mappatura dei i campi del file caricato sui campi canonici attesi se la struttura è diversa $\rightarrow$ Vedi \ucref{map-fields}
   \end{enumerate}
 }
 \usecasepost{L'\textit{utente} ha caricato un file}
@@ -179,6 +180,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
     \item \ucref{view-instructions} - Visualizza istruzioni caricamento
     \item \ucref{view-template-link} - Visualizza link template documento
     \item \ucref{select} - Selezione file
+    \item \ucref{map-fields} - Mappatura campi file
   \end{itemize}
 }
 \usecaseextend{%
@@ -378,10 +380,10 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
 
 \usecaseactor{\textit{utente}}
 \usecasepre{%
-  \begin{enumerate}[noitemsep]
+  \begin{itemize}[noitemsep]
     \item L'\textit{utente} è autenticato nel sistema
     \item L'\textit{utente} ha avviato un flusso di integrazione tramite l'interfaccia web $\rightarrow$ Vedi \ucref{start-workflow}
-  \end{enumerate}
+  \end{itemize}
 }
 
 \usecasescenario{%
@@ -534,14 +536,13 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
     \item L'\textit{utente} visualizza la lista degli errori rilevati durante l'elaborazione del file
     \item L'\textit{utente} visualizza un singolo errore $\rightarrow$ Vedi \ucref{view-error-single}
     \item L'\textit{utente} visualizza il tasto di correzione errori $\rightarrow$ Vedi \ucref{view-errorbtn-correction}
-
   \end{enumerate}
 }
 \usecasepost{L'\textit{utente} ha visualizzato i dettagli degli errori del file}
 \usecaseinclude{%
   \begin{itemize}[noitemsep]
     \item \ucref{view-error-single} - Visualizza singolo errore file
-    \item \ucref{view-errorbtn-correction} - Visualizza tasto di correzione errori  
+    \item \ucref{view-errorbtn-correction} - Visualizza tasto di correzione errori
   \end{itemize}
 }
 \usecasetrigger{L'\textit{utente} vuole consultare gli errori di validazione rilevati durante l'elaborazione di un file}
@@ -648,10 +649,10 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
 \begin{subusecase}[view-errorbtn-correction]{Visualizza tasto di correzione errori}
 \usecaseactor{\textit{utente}}
 \usecasepre{
-  \begin{enumerate}[noitemsep]
+  \begin{itemize}[noitemsep]
     \item È presente almeno un errore di validazione per il file in esame
     \item L'\textit{utente} visualizza gli errori del file $\rightarrow$ Vedi \ucref{view-errors}
-  \end{enumerate}
+  \end{itemize}
 }
 \usecasescenario{%
   \begin{enumerate}[noitemsep]
@@ -777,12 +778,12 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
 \usecasetrigger{L'\textit{utente} vuole disconnettersi dal sistema e tornare alla pagina di login}
 \end{usecase}
 
-\begin{usecase}[generate-csv]{Generazione file CSV}
+\begin{usecase}[map-fields]{Mappatura campi file}
 
 \begin{figure}[H]
     \centering
     \includegraphics[alt={UC_10}, width=1\columnwidth]{img/usecase/uc10.png}
-    \caption{UC10: Generazione file CSV}
+    \caption{UC10: Mappatura campi file}
     \label{fig:uc10}
 \end{figure}
 
@@ -790,207 +791,215 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
 \usecasepre{%
   \begin{itemize}[noitemsep]
     \item L'\textit{utente} è autenticato nel sistema
-    \item L'\textit{utente} si trova nella pagina di generazione file CSV
+    \item L'\textit{utente} ha caricato un file e il sistema ha proposto una corrispondenza tra le colonne del file e i campi canonici attesi
   \end{itemize}
 }
 \usecasescenario{%
   \begin{enumerate}[noitemsep]
-    \item L'\textit{utente} visualizza le istruzioni di generazione $\rightarrow$ Vedi \ucref{view-instructions-csv}
-    \item L'\textit{utente} carica il file di input $\rightarrow$ Vedi \ucref{load-input}
-    \item L'\textit{utente} avvia la generazione del file CSV $\rightarrow$ Vedi \ucref{start-generation}
-    \item L'\textit{utente} scarica il file CSV generato $\rightarrow$ Vedi \ucref{download-csv}
+    \item L'\textit{utente} visualizza la lista dei campi mappati $\rightarrow$ Vedi \ucref{view-mapping-list}
+    \item L'\textit{utente} modifica la mappatura proposta, se necessario $\rightarrow$ Vedi \ucref{edit-mapping}
+    \item L'\textit{utente} conferma la mappatura, oppure annulla l'operazione $\rightarrow$ Vedi \ucref{confirm-mapping} e \ucref{cancel-mapping}
   \end{enumerate}
 }
-\usecasepost{L'\textit{utente} ha generato e scaricato un file CSV a partire dal file di input}
+\usecasepost{La mappatura dei campi è stata confermata e il file viene riscritto con gli header canonici, pronto per l'elaborazione}
 \usecaseinclude{%
   \begin{itemize}[noitemsep]
-    \item \ucref{view-instructions-csv} - Visualizza istruzioni
-    \item \ucref{load-input} - Carica input
-    \item \ucref{start-generation} - Avvia generazione
-    \item \ucref{download-csv} - Scarica file
+    \item \ucref{view-mapping-list} - Visualizza lista campi
+    \item \ucref{edit-mapping} - Modifica mappatura campi
+    \item \ucref{confirm-mapping} - Conferma mappatura campi
+    \item \ucref{cancel-mapping} - Annulla mappatura campi
   \end{itemize}
 }
-\usecasetrigger{L'\textit{utente} vuole generare un file CSV a partire da un documento o un'immagine di input}
+\usecasetrigger{Il sistema ha proposto una mappatura per un file le cui colonne non sono già nel formato canonico}
 \end{usecase}
 
-\begin{subusecase}[view-instructions-csv]{Visualizza istruzioni}
+\begin{subusecase}[view-mapping-list]{Visualizza lista campi}
 \usecaseactor{\textit{utente}}
 \usecasepre{%
   \begin{itemize}[noitemsep]
-    \item L'\textit{utente} si trova nella pagina di generazione file CSV $\rightarrow$ Vedi \ucref{generate-csv}
+    \item L'\textit{utente} è autenticato nel sistema
+    \item L'\textit{utente} si trova nella schermata di anteprima della mappatura $\rightarrow$ Vedi \ucref{map-fields}
   \end{itemize}
 }
 \usecasescenario{%
   \begin{enumerate}[noitemsep]
-    \item L'\textit{utente} visualizza le istruzioni relative al formato e alla modalità di utilizzo della funzionalità di generazione del file CSV
+    \item L'\textit{utente} visualizza l'elenco dei campi del file con la corrispondenza proposta dal sistema
   \end{enumerate}
 }
-\usecasepost{L'\textit{utente} ha visualizzato le istruzioni di generazione}
-\usecasetrigger{L'\textit{utente} vuole conoscere la procedura di generazione di un file CSV}
+\usecasepost{L'\textit{utente} ha visualizzato la lista dei campi mappati}
+\usecaseinclude{%
+  \begin{itemize}[noitemsep]
+    \item \ucref{view-mapped-field} - Visualizza singolo campo mappato
+    \item \ucref{view-mapped-field-match} - Visualizza corrispondenza singolo campo mappato
+    \item \ucref{view-mapped-field-samples} - Visualizza valori di esempio campo mappato
+    \item \ucref{view-mapped-field-flag} - Visualizza flag campo mappato
+  \end{itemize}
+}
+\usecasetrigger{L'\textit{utente} vuole verificare la corrispondenza proposta dal sistema prima di confermarla}
 \end{subusecase}
 
-\begin{subusecase}[load-input]{Caricamento input}
+\begin{subsubusecase}[view-mapped-field]{Visualizza singolo campo mappato}
+\usecaseactor{\textit{utente}}
+\usecasepre{
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} è autenticato nel sistema
+    \item L'\textit{utente} si trova nella lista dei campi mappati $\rightarrow$ Vedi \ucref{view-mapping-list}
+  \end{itemize}
+}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} visualizza il nome della colonna del file sorgente
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha visualizzato i dettagli del campo mappato}
+\end{subsubusecase}
+
+\begin{subsubusecase}[view-mapped-field-match]{Visualizza corrispondenza singolo campo mappato}
+\usecaseactor{\textit{utente}}
+\usecasepre{
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} è autenticato nel sistema
+    \item L'\textit{utente} si trova nella lista dei campi mappati $\rightarrow$ Vedi \ucref{view-mapping-list}
+  \end{itemize}
+}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} visualizza il campo canonico a cui la colonna del file è stata associata
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha visualizzato la corrispondenza proposta per il campo}
+\end{subsubusecase}
+
+\begin{subsubusecase}[view-mapped-field-samples]{Visualizza valori di esempio campo mappato}
+\usecaseactor{\textit{utente}}
+\usecasepre{
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} è autenticato nel sistema
+    \item L'\textit{utente} si trova nella lista dei campi mappati $\rightarrow$ Vedi \ucref{view-mapping-list}
+  \end{itemize}
+}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} visualizza alcuni valori di esempio estratti dal file per la colonna corrispondente
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha visualizzato i valori di esempio del campo mappato}
+\end{subsubusecase}
+
+\begin{subsubusecase}[view-mapped-field-flag]{Visualizza flag campo mappato}
+\usecaseactor{\textit{utente}}
+\usecasepre{
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} è autenticato nel sistema
+    \item L'\textit{utente} si trova nella lista dei campi mappati $\rightarrow$ Vedi \ucref{view-mapping-list}
+  \end{itemize}
+}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} visualizza un'indicazione che segnala se la colonna è stata mappata dal sistema, esclusa dalla mappatura, oppure resa duplicata da una correzione manuale
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} ha visualizzato lo stato del campo mappato}
+\end{subsubusecase}
+
+\begin{subusecase}[edit-mapping]{Modifica mappatura campo}
 \usecaseactor{\textit{utente}}
 \usecasepre{%
   \begin{itemize}[noitemsep]
     \item L'\textit{utente} è autenticato nel sistema
-    \item L'\textit{utente} si trova nella pagina di generazione file CSV $\rightarrow$ Vedi \ucref{generate-csv}
+    \item L'\textit{utente} si trova nella lista dei campi mappati $\rightarrow$ Vedi \ucref{view-mapping-list}
   \end{itemize}
 }
 \usecasescenario{%
   \begin{enumerate}[noitemsep]
-    \item L'\textit{utente} apre il file picker per selezionare il file o l'immagine di input
-    \item L'\textit{utente} seleziona un file o un'immagine
-    \item L'\textit{utente} conferma il caricamento
+    \item L'\textit{utente} seleziona, tramite un menu a tendina, il campo canonico da associare a una colonna del file
   \end{enumerate}
 }
-\usecasepost{L'\textit{utente} ha caricato il file o l'immagine di input}
-\usecaseextend{%
-  \begin{itemize}[noitemsep]
-    \item \ucref{input-error} - Errore caricamento input
-  \end{itemize}
-}
-\usecasespec{%
-  \begin{itemize}[noitemsep]
-    \item \ucref{load-pdf} - Caricamento file PDF
-    \item \ucref{load-png} - Caricamento immagine PNG
-    \item \ucref{load-jpg} - Caricamento immagine JPG
-  \end{itemize}
-}
-\usecasetrigger{L'\textit{utente} vuole caricare un input per la generazione del CSV}
-\end{subusecase}
-
-\ucref{load-input} presenta tre specializzazioni, come mostrato in figura:
-\begin{figure}[H]
-    \centering
-    \includegraphics[alt={UC_10.2}, width=1\columnwidth]{img/usecase/uc10.2.png}
-    \caption{Specializzazioni UC10.2: UC10.2.1, UC10.2.2, UC10.2.3}
-    \label{fig:uc10.2}
-\end{figure}
-
-\begin{subsubusecase}[load-pdf]{Caricamento file PDF}
-\usecaseactor{\textit{utente}}
-\usecasepre{
-  \begin{itemize}[noitemsep]
-    \item L'\textit{utente} è autenticato nel sistema
-    \item L'\textit{utente} ha aperto la finestra di selezione file $\rightarrow$ Vedi \ucref{load-input}
-  \end{itemize}
-}
-\usecasescenario{%
-  \begin{enumerate}[noitemsep]
-    \item L'\textit{utente} seleziona un file PDF
-    \item L'\textit{utente} conferma la selezione
-  \end{enumerate}
-}
-\usecasepost{L'\textit{utente} ha caricato un file PDF}
-\end{subsubusecase}
-
-\begin{subsubusecase}[load-png]{Caricamento immagine PNG}
-\usecaseactor{\textit{utente}}
-\usecasepre{
-  \begin{itemize}[noitemsep]
-    \item L'\textit{utente} è autenticato nel sistema
-    \item L'\textit{utente} ha aperto la finestra di selezione file $\rightarrow$ Vedi \ucref{load-input}
-  \end{itemize}
-}
-\usecasescenario{%
-  \begin{enumerate}[noitemsep]
-    \item L'\textit{utente} seleziona un'immagine con formato PNG
-    \item L'\textit{utente} conferma la selezione
-  \end{enumerate}
-}
-\usecasepost{L'\textit{utente} ha caricato un'immagine con formato PNG}
-\end{subsubusecase}
-
-\begin{subsubusecase}[load-jpg]{Caricamento immagine JPG}
-\usecaseactor{\textit{utente}}
-\usecasepre{
-  \begin{itemize}[noitemsep]
-    \item L'\textit{utente} è autenticato nel sistema
-    \item L'\textit{utente} ha aperto la finestra di selezione file $\rightarrow$ Vedi \ucref{load-input}
-  \end{itemize}
-}
-\usecasescenario{%
-  \begin{enumerate}[noitemsep]
-    \item L'\textit{utente} seleziona un'immagine con formato JPG
-    \item L'\textit{utente} conferma la selezione
-  \end{enumerate}
-}
-\usecasepost{L'\textit{utente} ha caricato un'immagine con formato JPG}
-\end{subsubusecase}
-
-\begin{subusecase}[start-generation]{Avvia generazione}
-\usecaseactor{\textit{utente}}
-\usecasepre{%
-  \begin{itemize}[noitemsep]
-    \item L'\textit{utente} è autenticato nel sistema
-    \item L'\textit{utente} ha caricato il file o l'immagine di input $\rightarrow$ Vedi \ucref{load-input}
-  \end{itemize}
-}
-\usecasescenario{%
-  \begin{enumerate}[noitemsep]
-    \item L'\textit{utente} preme il pulsante di avvio della generazione del file CSV
-  \end{enumerate}
-}
-\usecasepost{Il file CSV è stato generato dal sistema a partire dal file di input}
+\usecasepost{La mappatura proposta è stata corretta manualmente dall'\textit{utente}}
 \usecasealternatives{
   \begin{itemize}[noitemsep]
-    \item La generazione del file CSV non va a buon fine
+    \item La modifica assegna lo stesso campo canonico a più colonne del file
   \end{itemize}
 }
 \usecaseextend{%
   \begin{itemize}[noitemsep]
-    \item \ucref{generation-error} - Visualizza errore generazione CSV
+    \item \ucref{duplicate-column-error} - Visualizza errore colonna duplicata
   \end{itemize}
 }
-\usecasetrigger{L'\textit{utente} vuole avviare la generazione del file CSV}
+\usecasetrigger{L'\textit{utente} vuole correggere la mappatura dei campi, mappati in modo errato dal sistema}
 \end{subusecase}
 
-\begin{subusecase}[download-csv]{Scarica file}
+\begin{subusecase}[confirm-mapping]{Conferma mappatura campi}
 \usecaseactor{\textit{utente}}
 \usecasepre{%
   \begin{itemize}[noitemsep]
     \item L'\textit{utente} è autenticato nel sistema
-    \item Il file CSV è stato generato correttamente $\rightarrow$ Vedi \ucref{start-generation}
+    \item L'\textit{utente} ha visualizzato, ed eventualmente corretto, la mappatura proposta $\rightarrow$ Vedi \ucref{view-mapping-list}
   \end{itemize}
 }
 \usecasescenario{%
   \begin{enumerate}[noitemsep]
-    \item L'\textit{utente} preme il pulsante di download del file CSV generato
-    \item L'\textit{utente} visualizza il download del file CSV
+    \item L'\textit{utente} preme il pulsante di conferma della mappatura
   \end{enumerate}
 }
-\usecasepost{L'\textit{utente} ha scaricato il file CSV generato}
-\usecasetrigger{L'\textit{utente} vuole scaricare il file CSV generato dalla funzionalità}
+\usecasepost{La mappatura è stata confermata e il file viene riscritto con gli header canonici}
+\usecasealternatives{
+  \begin{itemize}[noitemsep]
+    \item Uno o più campi canonici obbligatori non risultano assegnati a nessuna colonna del file
+  \end{itemize}
+}
+\usecaseextend{%
+  \begin{itemize}[noitemsep]
+    \item \ucref{missing-column-error} - Visualizza errore colonna mancante
+  \end{itemize}
+}
+\usecasetrigger{L'\textit{utente} ha verificato che la mappatura proposta è corretta e vuole procedere con l'importazione}
 \end{subusecase}
 
-\begin{usecase}[input-error]{Visualizza errore caricamento input}
+\begin{subusecase}[cancel-mapping]{Annulla mappatura campi}
 \usecaseactor{\textit{utente}}
-\usecasepre{L'\textit{utente} ha inserito un input non valido o si è verificato un errore durante il caricamento}
+\usecasepre{%
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} è autenticato nel sistema
+    \item L'\textit{utente} si trova nella lista dei campi mappati $\rightarrow$ Vedi \ucref{view-mapping-list}
+  \end{itemize}
+}
 \usecasescenario{%
   \begin{enumerate}[noitemsep]
-    \item L'\textit{utente} visualizza un messaggio di errore che indica che il formato dell'input non è valido o si è verificato un errore durante il caricamento
+    \item L'\textit{utente} preme il pulsante di annullamento della mappatura
   \end{enumerate}
 }
-\usecasepost{L'\textit{utente} non ha caricato l'input e non può procedere con l'elaborazione}
-\usecasetrigger{L'\textit{utente} vuole visualizzare un messaggio di errore nel caso in cui abbia inserito un input non valido}
+\usecasepost{L'operazione di mappatura è stata annullata, il file caricato non viene elaborato, e l'\textit{utente} torna alla pagina di caricamento file $\rightarrow$ Vedi \ucref{upload}}
+\usecasetrigger{L'\textit{utente} non vuole procedere con l'importazione del file con la mappatura proposta dal sistema e vuole annullare l'operazione}
+\end{subusecase}
+
+\begin{usecase}[duplicate-column-error]{Visualizza errore colonna duplicata}
+\usecaseactor{\textit{utente}}
+\usecasepre{Dopo la modifica della mappatura un campo dell'header risulta essere duplicato}
+\usecasescenario{%
+  \begin{enumerate}[noitemsep]
+    \item L'\textit{utente} visualizza un messaggio che segnala quale campo canonico è stato assegnato a più colonne del file
+  \end{enumerate}
+}
+\usecasepost{L'\textit{utente} non può confermare la mappatura finché la duplicazione non viene risolta}
+\usecasetrigger{L'\textit{utente} vuole essere avvisato se la correzione manuale introduce un'ambiguità nella mappatura}
 \end{usecase}
 
-\begin{usecase}[generation-error]{Visualizza errore generazione CSV}
+\begin{usecase}[missing-column-error]{Visualizza errore colonna mancante}
 \usecaseactor{\textit{utente}}
 \usecasepre{%
   \begin{itemize}[noitemsep]
-    \item L'\textit{utente} è autenticato nel sistema
-    \item Si è verificato un errore durante la generazione del file CSV $\rightarrow$ Vedi \ucref{start-generation}
+    \item L'\textit{utente} ha caricato un file e avviato l'importazione $\rightarrow$ Vedi \ucref{upload}
+    \item Una o più colonne tra quelle obbligatorie sono mancanti
   \end{itemize}
 }
 \usecasescenario{%
   \begin{enumerate}[noitemsep]
-    \item L'\textit{utente} visualizza un messaggio di errore che indica che la generazione del file CSV non è andata a buon fine
+    \item L'\textit{utente} visualizza un messaggio che elenca i campi canonici obbligatori non ancora assegnati a nessuna colonna del file
   \end{enumerate}
 }
-\usecasepost{L'\textit{utente} non ha ottenuto il file CSV e può riprovare la generazione}
-\usecasetrigger{L'\textit{utente} vuole visualizzare un messaggio di errore nel caso in cui la generazione del file CSV non venga completata correttamente}
+\usecasepost{L'\textit{utente} non può procedere con il caricamento del file finché non sono presenti tutte le colonne obbligatorie}
+\usecasetrigger{L'\textit{utente} vuole essere avvisato se non sono presenti tutti i campi obbligatori nel file che sta cercando di importare}
 \end{usecase}
 
 \begin{usecase}[filters]{Impostazione filtri}
@@ -1056,7 +1065,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
 \usecaseactor{\textit{utente}}
 \usecasepre{%
   \begin{itemize}[noitemsep]
-    \item L'\textit{utente} si trova nella pagina di visualizzazione dei risultati $\rightarrow$ Vedi \ucref{filters}
+    \item L'\textit{utente} si trova nella pagina di visualizzazione dei risultati $\rightarrow$ Vedi \ucref{view-results}
   \end{itemize}
 }
 \usecasescenario{%
@@ -1073,7 +1082,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
 \usecaseactor{\textit{utente}}
 \usecasepre{%
   \begin{itemize}[noitemsep]
-    \item L'\textit{utente} si trova nella pagina di visualizzazione dei risultati $\rightarrow$ Vedi \ucref{filters}
+    \item L'\textit{utente} si trova nella pagina di visualizzazione dei risultati $\rightarrow$ Vedi \ucref{view-results}
   \end{itemize}
 }
 \usecasescenario{%
@@ -1090,7 +1099,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
 \usecaseactor{\textit{utente}}
 \usecasepre{%
   \begin{itemize}[noitemsep]
-    \item L'\textit{utente} si trova nella pagina di visualizzazione dei risultati $\rightarrow$ Vedi \ucref{filters}
+    \item L'\textit{utente} si trova nella pagina di visualizzazione dei risultati $\rightarrow$ Vedi \ucref{view-results}
   \end{itemize}
 }
 \usecasescenario{%
@@ -1107,7 +1116,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
 \usecaseactor{\textit{utente}}
 \usecasepre{%
   \begin{itemize}[noitemsep]
-    \item L'\textit{utente} si trova nella pagina di visualizzazione dei risultati $\rightarrow$ Vedi \ucref{filters}
+    \item L'\textit{utente} si trova nella pagina di visualizzazione dei risultati $\rightarrow$ Vedi \ucref{view-results}
     \item È attivo almeno un filtro sulla lista delle esecuzioni
   \end{itemize}
 }
@@ -1219,7 +1228,7 @@ Ad esempio, \textbf{RF-OB-01} indica il primo Requisito Funzionale Obbligatorio;
 \hline
 \rfob{view-err-field}{L'\textit{utente} deve poter visualizzare il nome del campo in cui è stato rilevato l'errore}{\ucref{view-error-field}}
 \hline
-\rfob{view-err-code}{L’\textit{utente} deve poter visualizzare il codice identificativo dell’errore rilevato}{\ucref{view-error-code}}
+\rfob{view-err-code}{L'\textit{utente} deve poter visualizzare il codice identificativo dell'errore rilevato}{\ucref{view-error-code}}
 \hline
 \rfob{view-err-value}{L'\textit{utente} deve poter visualizzare il valore errato letto nel campo indicato}{\ucref{view-error-value}}
 \hline
@@ -1244,62 +1253,62 @@ Ad esempio, \textbf{RF-OB-01} indica il primo Requisito Funzionale Obbligatorio;
 \rfob{logout-redirect}{L'\textit{utente} deve poter disconnettersi dal sistema e tornare alla pagina di login}{\ucref{logout}}
 \hline
 % ---- Sorgenti e destinazioni dati (Piano di lavoro) --------------
-\rfob{import-ftp}{La soluzione deve supportare l’import da area FTP.}{Tutor aziendale}
+\rfob{import-ftp}{La soluzione deve supportare l'import da area FTP.}{Tutor aziendale}
 \hline
 \rfob{write-mysql}{La soluzione deve supportare la scrittura su database MySQL.}{Tutor aziendale}
 \hline
-\rfob{write-ftp}{La soluzione deve supportare l’export verso area FTP.}{Tutor aziendale}
+\rfob{write-ftp}{La soluzione deve supportare l'export verso area FTP.}{Tutor aziendale}
 \hline
 \rfob{normalize}{La soluzione deve consentire la normalizzazione dei dati importati.}{Tutor aziendale}
 \hline
 \rfob{validate}{La soluzione deve consentire la validazione dei dati importati.}{Tutor aziendale}
 \hline
-\rfob{brd-table}{La soluzione deve consentire l’integrazione dei dati nei sistemi aziendali
+\rfob{brd-table}{La soluzione deve consentire l'integrazione dei dati nei sistemi aziendali
 con inserimento in tabelle nel database tramite API.}{Tutor aziendale}
 \hline
 \rfob{multi-wf}{La soluzione deve supportare la gestione di più flussi di integrazione.}{Tutor aziendale}
 \hline
-% ---- UC10: Generazione file CSV ----------------------------------
-\rfde{generate-csv}{L'\textit{utente} deve poter generare un file CSV a partire da un documento di input}{\ucref{generate-csv}}
+% ---- UC10: Mappatura campi file ----------------------------------
+\rfde{map-fields}{L'\textit{utente} deve poter visualizzare e confermare la mappatura tra le colonne del file caricato e i campi canonici attesi dal sistema}{\ucref{map-fields}}
 \hline
-\rfde{generate-csv-fn}{L'\textit{utente} deve poter generare un file CSV a partire da un'immagine}{\ucref{generate-csv}}
+\rfde{view-mapping-list-fn}{L'\textit{utente} deve poter visualizzare la lista dei campi del file con la corrispondenza proposta dal sistema}{\ucref{view-mapping-list}}
 \hline
-\rfde{view-instructions-csv-fn}{L'\textit{utente} deve poter visualizzare le istruzioni di utilizzo della funzionalità di generazione del file CSV}{\ucref{view-instructions-csv}}
+\rfde{view-mapped-field-fn}{L'\textit{utente} deve poter visualizzare i singoli campi del file caricato}{\ucref{view-mapped-field}}
 \hline
-\rfde{load-input-fn}{L'\textit{utente} deve poter caricare un file di input per la generazione del CSV}{\ucref{load-input}}
+\rfde{view-mapped-field-match-fn}{L'\textit{utente} deve poter visualizzare il campo canonico a cui ogni colonna del file è stata associata}{\ucref{view-mapped-field-match}}
 \hline
-\rfde{load-pdf-support}{L'\textit{utente} deve poter caricare un file in formato PDF come input per la generazione del CSV}{\ucref{load-pdf}}
+\rfde{view-mapped-field-samples-fn}{L'\textit{utente} deve poter visualizzare, per ogni campo mappato, alcuni valori di esempio estratti dal file}{\ucref{view-mapped-field-samples}}
 \hline
-\rfde{load-png-support}{L'\textit{utente} deve poter caricare un file in formato PNG come input per la generazione del CSV}{\ucref{load-png}}
+\rfde{view-mapped-field-flag-fn}{L'\textit{utente} deve poter visualizzare un'indicazione sullo stato di ogni campo mappato (proposto dal sistema, escluso, o duplicato)}{\ucref{view-mapped-field-flag}}
 \hline
-\rfde{load-jpg-support}{L'\textit{utente} deve poter caricare un file in formato JPG come input per la generazione del CSV}{\ucref{load-jpg}}
+\rfde{edit-mapping-fn}{L'\textit{utente} deve poter correggere manualmente il campo canonico associato a una colonna del file}{\ucref{edit-mapping}}
 \hline
-\rfde{start-generation-fn}{L'\textit{utente} deve poter avviare la generazione del file CSV tramite apposito pulsante}{\ucref{start-generation}}
+\rfde{confirm-mapping-fn}{L'\textit{utente} deve poter confermare la mappatura proposta per procedere con l'importazione del file}{\ucref{confirm-mapping}}
 \hline
-\rfde{download-csv-fn}{L'\textit{utente} deve poter scaricare il file CSV generato}{\ucref{download-csv}}
+\rfde{cancel-mapping-fn}{L'\textit{utente} deve poter annullare l'operazione di mappatura e tornare alla pagina di caricamento file}{\ucref{cancel-mapping}}
 \hline
-\rfde{error-input-invalid}{L'\textit{utente} deve poter visualizzare un messaggio di errore nel caso in cui abbia inserito un input non valido}{\ucref{input-error}}
+\rfde{error-duplicate-column}{L'\textit{utente} deve poter visualizzare un messaggio di errore nel caso in cui abbia assegnato lo stesso campo canonico a più colonne del file}{\ucref{duplicate-column-error}}
 \hline
-\rfde{error-generation}{L'\textit{utente} deve poter visualizzare un messaggio di errore nel caso in cui il file CSV non venga generato correttamente}{\ucref{generation-error}}
+\rfde{error-missing-column}{L'\textit{utente} deve poter visualizzare un messaggio di errore nel caso in cui uno o più campi canonici obbligatori non risultino presenti nel file caricato}{\ucref{missing-column-error}}
 \hline
 % ---- UC13: Impostazione filtri -----------------------------------
-\rfde{filter-exec}{L’\textit{utente} deve poter impostare filtri per restringere la lista delle esecuzioni visualizzate}{\ucref{filters}}
+\rfde{filter-exec}{L'\textit{utente} deve poter impostare filtri per restringere la lista delle esecuzioni visualizzate}{\ucref{filters}}
 \hline
-\rfde{filter-exec-status}{L’\textit{utente} deve poter filtrare la lista delle esecuzioni per stato}{\ucref{filter-status}}
+\rfde{filter-exec-status}{L'\textit{utente} deve poter filtrare la lista delle esecuzioni per stato}{\ucref{filter-status}}
 \hline
-\rfde{filter-exec-filename}{L’\textit{utente} deve poter filtrare la lista delle esecuzioni per nome file}{\ucref{filter-filename}}
+\rfde{filter-exec-filename}{L'\textit{utente} deve poter filtrare la lista delle esecuzioni per nome file}{\ucref{filter-filename}}
 \hline
-\rfde{filter-exec-start-date}{L’\textit{utente} deve poter filtrare la lista delle esecuzioni per data di inizio}{\ucref{filter-start-date}}
+\rfde{filter-exec-start-date}{L'\textit{utente} deve poter filtrare la lista delle esecuzioni per data di inizio}{\ucref{filter-start-date}}
 \hline
-\rfde{filter-exec-end-date}{L’\textit{utente} deve poter filtrare la lista delle esecuzioni per data di fine}{\ucref{filter-end-date}}
+\rfde{filter-exec-end-date}{L'\textit{utente} deve poter filtrare la lista delle esecuzioni per data di fine}{\ucref{filter-end-date}}
 \hline
-\rfde{filter-exec-reset}{L’\textit{utente} deve poter ripristinare la lista delle esecuzioni rimuovendo tutti i filtri attivi}{\ucref{filter-reset}}
+\rfde{filter-exec-reset}{L'\textit{utente} deve poter ripristinare la lista delle esecuzioni rimuovendo tutti i filtri attivi}{\ucref{filter-reset}}
 \hline
 %-------------------------------------------------------
 \rfde{reuse-wf}{La soluzione deve permettere di riutilizzare flussi standard per clienti
 diversi.}{Tutor aziendale}
 \hline
-\rfde{reporting}{La soluzione dovrebbe prevedere reportistica sull’andamento delle integrazioni.}{Piano di lavoro}
+\rfde{reporting}{La soluzione dovrebbe prevedere reportistica sull'andamento delle integrazioni.}{Piano di lavoro}
 \hline
 \caption{Requisiti Funzionali}
 \label{tab:rf}
@@ -1352,17 +1361,17 @@ diversi.}{Tutor aziendale}
 
 \rvob{rv-gcp}{La soluzione deve poter essere distribuita su Google Cloud Platform aziendale}{Tutor aziendale}
 \hline
-\rvob{rv-infra}{La soluzione deve poter essere eseguita nell’infrastruttura aziendale prevista da Sinesy}{Tutor aziendale}
+\rvob{rv-infra}{La soluzione deve poter essere eseguita nell'infrastruttura aziendale prevista da Sinesy}{Tutor aziendale}
 \hline
 \rvob{rv-backend}{Il backend della soluzione deve essere sviluppato in Node.js con TypeScript}{Tutor aziendale}
 \hline
 \rvob{rv-frontend}{Il frontend della soluzione deve essere sviluppato con React e TypeScript}{Tutor aziendale}
 \hline
-\rvob{rv-auth}{La gestione dell’autenticazione deve essere affidata a Firebase Authentication}{Tutor aziendale}
+\rvob{rv-auth}{La gestione dell'autenticazione deve essere affidata a Firebase Authentication}{Tutor aziendale}
 \hline
 \rvob{rv-tenant-isolation}{I dati di ciascun tenant devono essere logicamente isolati: nessun \textit{utente} deve poter accedere ai dati appartenenti a un tenant diverso dal proprio}{Tutor aziendale}
 \hline
-\rvde{rv-browser}{L’interfaccia web deve essere fruibile sui principali browser moderni (Chrome, Firefox, Edge) nelle loro versioni aggiornate}{Tutor aziendale}
+\rvde{rv-browser}{L'interfaccia web deve essere fruibile sui principali browser moderni (Chrome, Firefox, Edge) nelle loro versioni aggiornate}{Tutor aziendale}
 \hline
 
 \caption{Requisiti di Vincolo}

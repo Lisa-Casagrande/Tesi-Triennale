@@ -1,11 +1,11 @@
 \chapter{Contesto tecnologico e architetturale}
 \label{sec:ContestoTecnologico}
 
-Nel presente capitolo viene descritto nel dettaglio il contesto tecnologico in cui si inserisce l’attività di stage, con particolare attenzione all’architettura del sistema Fourwayshop e ai meccanismi attualmente adottati per l’integrazione dei dati.
+Nel presente capitolo viene descritto nel dettaglio il contesto tecnologico in cui si inserisce l'attività di stage, con particolare attenzione all'architettura del sistema Fourwayshop e ai meccanismi attualmente adottati per l'integrazione dei dati.
 
-L’attenzione è posta sullo stato attuale (AS-IS), mettendo in evidenza le componenti architetturali, le modalità operative dei flussi di integrazione e le principali limitazioni del sistema.
+L'attenzione è posta sullo stato attuale (AS-IS), mettendo in evidenza le componenti architetturali, le modalità operative dei flussi di integrazione e le principali limitazioni del sistema.
 
-L’obiettivo è fornire una base tecnica solida per comprendere le scelte progettuali successive, mettendo in luce le criticità che hanno motivato la ricerca di soluzioni moderne alternative.
+L'obiettivo è fornire una base tecnica solida per comprendere le scelte progettuali successive, mettendo in luce le criticità che hanno motivato la ricerca di soluzioni moderne alternative.
 
 \section{Macro-architettura del sistema}
 Dal punto di vista architetturale, l'infrastruttura di Fourwayshop è interamente ospitata su Google Cloud Platform e si articola in tre componenti principali, come illustrato nella \autoref{fig:macroarchitettura}.
@@ -21,7 +21,7 @@ Dal punto di vista architetturale, le tre componenti principali sono sviluppate 
 \begin{itemize}
     \item Il primo componente è costituito da una Virtual Machine che ospita le parti legacy del sistema, tra cui API e frontend sviluppati in Java e distribuiti su Apache Tomcat.
     \item Il secondo componente utilizza Google App Engine per esporre le API e le applicazioni mobile, anch'esse sviluppate in Java, beneficiando delle capacità di scalabilità automatica offerte dalla piattaforma Platform as a Service (\gls{paas}) di Google Cloud.
-    \item Il terzo componente è rappresentato da microservizi containerizzati eseguiti su Google Cloud Run, sviluppati in Node.js, che permettono un’evoluzione modulare e indipendente delle funzionalità applicative.
+    \item Il terzo componente è rappresentato da microservizi containerizzati eseguiti su Google Cloud Run, sviluppati in Node.js, che permettono un'evoluzione modulare e indipendente delle funzionalità applicative.
 \end{itemize}
 Tutte e tre le componenti accedono in modo trasversale all'intero stack di persistenza, composto da tre datastore con caratteristiche complementari:
 
@@ -31,7 +31,7 @@ Tutte e tre le componenti accedono in modo trasversale all'intero stack di persi
     \item \textbf{BigQuery}, il \gls{datawarehouse} \gls{serverless} di Google Cloud, impiegato per le analisi dati su larga scala e per l'elaborazione di query complesse.
 \end{itemize}
 
-Questa architettura è il risultato di un’evoluzione progressiva del sistema, in cui componenti sviluppate in momenti diversi coesistono e interagiscono condividendo lo stesso livello di persistenza dei dati.
+Questa architettura è il risultato di un'evoluzione progressiva del sistema, in cui componenti sviluppate in momenti diversi coesistono e interagiscono condividendo lo stesso livello di persistenza dei dati.
 
 \section{Flussi di integrazione attuali}
 
@@ -46,12 +46,13 @@ Il processo di integrazione attuale si divide in due categorie principali, gesti
 
 \subsection{Flussi automatici e schedulati}
 
-I flussi automatici vengono attivati quando un cliente deposita un file CSV nella propria area \gls{ftp} dedicata. Un sistema di monitoraggio rileva la presenza del file e avvia l'elaborazione attraverso l'App integrazione backend. Quest'ultima applica una \gls{mappatura},  che traduce i campi del file cliente nel formato atteso dai sistemi aziendali, e invia i dati a Fourwayshop tramite chiamate API.\\
+I flussi automatici vengono attivati quando un cliente deposita un file CSV nella propria area \gls{ftp} dedicata. Un sistema di monitoraggio rileva la presenza del file e avvia l'elaborazione attraverso l'App integrazione backend. Quest'ultima applica una \gls{mappatura}, che traduce i campi del file cliente nel formato atteso dai sistemi aziendali, e invia i dati a Fourwayshop tramite chiamate API.
+
 Se non viene richiesto dal cliente un avvio manuale, il processo è schedulato per essere eseguito automaticamente a intervalli regolari a fine giornata, garantendo un aggiornamento giornaliero dei dati e limitando l'intervento umano.
 
 \subsection{Flussi manuali e operativi}
 
-I flussi manuali sono tipicamente avviati da operatori interni di Sinesy. Il processo prevede che i dati vengano prima inseriti o revisionati in un foglio Google Workspace Spreadsheet, dove avviene una fase di validazione. Il foglio viene poi esportato in formato CSV e caricato sull'interfaccia web, che funge da interfaccia per l'avvio del processo di integrazione vero e proprio.
+I flussi manuali sono tipicamente avviati da operatori interni di Sinesy. Il processo prevede che i dati vengano prima inseriti o revisionati in un foglio Google Workspace Spreadsheet, dove avviene una fase di validazione. Il foglio viene poi esportato in formato CSV e caricato sull'interfaccia web, da cui si avvia il processo di integrazione vero e proprio.
 
 \section{API di integrazione}
 

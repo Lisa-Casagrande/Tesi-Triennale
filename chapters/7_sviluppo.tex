@@ -151,72 +151,84 @@ La funzione \texttt{assertEditableField} traduce in codice il vincolo progettual
 \label{sec:ai-mapping}
 % ---------------------------------------------------------------
 
-I file CSV prodotti dai gestionali dei clienti raramente rispettano un formato uniforme: i nomi delle colonne variano da fornitore a fornitore, cambiano tra versioni dello stesso sistema e spesso presentano abbreviazioni o sigle specifiche del dominio aziendale. Obbligare l'operatore a rinominare manualmente le colonne prima di ogni importazione introduce un passaggio fragile e non ripetibile. Per eliminare questo problema, la pipeline è stata estesa con un modulo di mapping automatico delle colonne, che traduce gli header del file ricevuto nei cinquantaquattro header canonici attesi dal motore di validazione, prima che la normalizzazione abbia inizio.
+I file CSV prodotti dai gestionali dei clienti raramente rispettano un formato uniforme: i nomi delle colonne variano da fornitore a fornitore, cambiano tra versioni del medesimo sistema e spesso presentano abbreviazioni o sigle specifiche del dominio aziendale. Obbligare l'operatore a rinominare manualmente le colonne prima di ogni importazione introduce un passaggio fragile e non ripetibile. Per eliminare questa frizione, la pipeline è stata estesa con un modulo di mapping automatico delle colonne, che traduce gli header del file ricevuto nei cinquantaquattro header canonici attesi dal motore di validazione, prima ancora che la normalizzazione abbia inizio. A differenza delle altre componenti descritte in questo capitolo, il modulo non si limita a tradurre fedelmente una specifica esistente: introduce un livello di interpretazione semantica del dato, e per questo è stato progettato con un'attenzione particolare alla possibilità di sbagliare e di correggersi, sia in modo automatico (tramite lo storico e i fallback), sia con l'intervento dell'operatore.
 
 \subsection{Il problema dell'eterogeneità degli header}
 \label{subsec:ai-mapping-problema}
 
-Il motore di validazione e la tabella di staging si aspettano un insieme fisso di colonne (da \texttt{SEASON\_CODE} a \texttt{ITEM\_PRICE\_VEN}), di cui otto sono obbligatorie per avviare l'importazione: \texttt{SEASON\_CODE}, \texttt{YEAR}, \texttt{BRAND\_CODE}, \texttt{SUPPLIER\_CODE}, \texttt{ITEM\_SUPPLIER}, \texttt{ITEM\_CODE}, \texttt{ITEM\_DESCRIPTION\_IT} e \texttt{SHOP\_DESCRIPTION\_IT}. Un file proveniente da un sistema esterno potrebbe invece avere colonne come \texttt{COD\_STAGIONE}, \texttt{ARTICOLO\_FORNITORE}, \texttt{DESCR\_NEGOZIO}, oppure non avere separazione tra \texttt{SUPPLIER\_CODE} e \texttt{ITEM\_SUPPLIER}. Il modulo di mapping ha il compito di costruire, per ogni file in ingresso, una corrispondenza colonna sorgente $\rightarrow$ colonna canonica e di riscrivere il CSV con gli header attesi, in modo che il resto della pipeline rimanga invariato e ignaro della provenienza del dato.
+Il motore di validazione e la tabella di staging si aspettano un insieme fisso di cinquantaquattro colonne (da \texttt{SEASON\_CODE} a \texttt{ITEM\_PRICE\_VEN}), di cui otto sono obbligatorie per avviare l'importazione: \texttt{SEASON\_CODE}, \texttt{YEAR}, \texttt{BRAND\_CODE}, \texttt{SUPPLIER\_CODE}, \texttt{ITEM\_SUPPLIER}, \texttt{ITEM\_CODE}, \texttt{ITEM\_DESCRIPTION\_IT} e \texttt{SHOP\_DESCRIPTION\_IT}. Un file proveniente da un sistema esterno potrebbe invece avere colonne come \texttt{COD\_STAGIONE}, \texttt{ARTICOLO\_FORNITORE}, \texttt{DESCR\_NEGOZIO}, oppure usare sigle ambigue o invertite rispetto al significato atteso. Per irrobustire lo sviluppo sono stati costruiti file di test deliberatamente ``fuorvianti'' (\texttt{ai\_mapping\_test\_header\_ambigui\_rumore\_ok.csv}, \texttt{ai\_mapping\_test\_header\_fuorvianti\_invertite\_ok.csv}), con header che invertono il significato consueto di due colonne o introducono nomi rumorosi, per verificare che il sistema non si lasci ingannare da una somiglianza lessicale superficiale. Il modulo di mapping ha il compito di costruire, per ogni file in ingresso, una corrispondenza \texttt{colonna sorgente $\rightarrow$ colonna canonica} e di riscrivere il CSV con gli header attesi, in modo che il resto della pipeline rimanga invariato e ignaro della provenienza del dato.
 
-\subsection{Strategia di risoluzione a tre livelli}
+\subsection{Strategia di risoluzione a più livelli}
 \label{subsec:ai-mapping-strategia}
 
-Il componente centrale è \texttt{EtlColumnMappingService}, che implementa una strategia di risoluzione a tre livelli in cascata, mostrata nel \autoref{listing:mapping-strategy}. I livelli vengono tentati nell'ordine indicato; il primo che produce un mapping valido interrompe la catena.
+Il componente centrale è \texttt{EtlColumnMappingService}, che implementa una strategia di risoluzione a quattro livelli in cascata, mostrata in \autoref{listing:mapping-strategy}. I primi tre vengono tentati in sequenza in fase di analisi del file; il quarto (manuale) è avviato esplicitamente dall'operatore quando i precedenti non danno un risultato pienamente affidabile.
 
 \begin{listing}[H]
 \begin{minted}{typescript}
+// 0. Manuale: l'operatore ha confermato/corretto un mapping proposto
+if (input.manualMapping) {
+    const v = this.validateMappingObject(input.manualMapping, sourceHeaders, sampleRows);
+    if (!v.ok) throw new Error(v.reason);
+    return { mappingSource: "MANUAL", mapping: v.mapping, /* ... */ };
+}
 // 1. Identity: gli header sono già canonici
-if (isIdentityMapping(sourceHeaders, canonicalHeaders)) {
-    return { source: "IDENTITY", mapping: buildIdentityMap(sourceHeaders) };
+if (this.isAlreadyCanonical(sourceHeaders)) {
+    return { mappingSource: "IDENTITY", mapping: buildIdentityMap(sourceHeaders) };
 }
 // 2. History: esiste un mapping salvato e ancora compatibile
 const cached = await this.repository.findActiveMapping(headerHash, companyId);
-if (cached && this.isSemanticallySafe(cached.mapping, sampleRows)) {
-    return { source: "HISTORY", mapping: cached.mapping };
+if (cached && this.validateMappingObject(cached.mapping, sourceHeaders, sampleRows).ok) {
+    return { mappingSource: "HISTORY", mapping: cached.mapping };
 }
 // 3. AI: chiamata a Gemini, poi persistenza del risultato
 const aiResult = await this.provider.resolveMapping(sourceHeaders, sampleRows);
-await this.repository.replaceActiveMapping({ headerHash, ...aiResult });
-return { source: "AI", mapping: aiResult.mapping };
+return { mappingSource: "AI", mapping: aiResult.mapping };
 \end{minted}
-\caption{Strategia di risoluzione del mapping a tre livelli}
+\caption{Strategia di risoluzione del mapping a più livelli}
 \label{listing:mapping-strategy}
 \end{listing}
 
-Il \textbf{primo livello} (IDENTITY) confronta, dopo normalizzazione (maiuscolo, rimozione di caratteri non alfanumerici), gli header del file con i nomi canonici: se coincidono, il mapping è l'identità e non è necessario alcun accesso al database né all'IA.
+Un dettaglio progettuale degno di nota è che la stessa funzione di validazione, \texttt{validateMappingObject}, è riutilizzata per tutte e tre le fonti non identitarie (storico, AI, manuale): verifica che ogni colonna sorgente citata esista davvero nel file corrente, che non vi siano target canonici duplicati, e che tutti gli otto campi obbligatori (\texttt{ETL\_REQUIRED\_MAPPING\_HEADERS}) risultino assegnati. Centralizzare questo controllo evita che un mapping costruito da una fonte diversa dall'AI possa eludere le stesse garanzie semantiche.
 
-Il \textbf{secondo livello} (HISTORY) calcola un hash SHA-256 degli header normalizzati e lo usa come chiave per cercare nella tabella \texttt{brd\_etl\_column\_mappings} un mapping già validato in precedenza. Prima di riutilizzarlo, il servizio ne verifica la compatibilità semantica con le prime cinque righe di dato del file corrente: se una colonna come \texttt{ITEM\_SUPPLIER} risulta mappata a una colonna che contiene solo valori booleani (\texttt{T}/\texttt{F}, \texttt{SI}/\texttt{NO}, \texttt{0}/\texttt{1}), il mapping storico viene scartato e si procede al livello successivo.
+Il \textbf{livello IDENTITY} confronta, dopo normalizzazione (maiuscolo, rimozione di caratteri non alfanumerici, gestione del BOM UTF-8), gli header del file con i nomi canonici: se coincidono posizionalmente, il mapping è l'identità e non è necessario alcun accesso al database né all'IA.
 
-Il \textbf{terzo livello} (AI) delega la risoluzione a Gemini, il modello linguistico di Google, e salva il risultato nel database per gli usi futuri.
+Il \textbf{livello HISTORY} calcola un hash SHA-256 degli header normalizzati e lo usa come chiave per cercare nella tabella \texttt{brd\_etl\_column\_mappings} un mapping già validato in precedenza. La normalizzazione tecnica volutamente non distingue due CSV con header lessicalmente diversi ma normalizzati allo stesso modo: se la validazione semantica sul contenuto fallisce, il mapping storico viene comunque scartato e l'AI ne genera uno specifico, evitando falsi riusi.
+
+Il \textbf{livello AI} delega la risoluzione a Gemini quando nessuno dei livelli precedenti produce un mapping valido.
 
 \subsection{Integrazione con Gemini}
 \label{subsec:ai-mapping-gemini}
 
-La classe \texttt{GeminiColumnMappingProvider} implementa l'interfaccia \texttt{ColumnMappingProvider} e racchiude tutta la logica di comunicazione con l'API di Google. La chiamata avviene all'endpoint REST \texttt{generativelanguage.googleapis.com/v1beta/models/\{model\}:\allowbreak generateContent}, con \texttt{temperature~=~0} per ottenere risposte deterministiche e \texttt{responseMimeType~=~"application/json"} per ricevere direttamente un oggetto JSON senza dover analizzare testo libero. Un timeout configurabile (default: 15 secondi) definisce l'attesa massima.
+La classe \texttt{GeminiColumnMappingProvider} implementa l'interfaccia \texttt{ColumnMappingProvider} e incapsula tutta la logica di comunicazione con l'API di Google, tramite la sola \texttt{fetch} nativa di Node.js, senza dipendere da alcun SDK aggiuntivo. La chiamata avviene all'endpoint REST \texttt{generativelanguage.googleapis.com/v1beta/models/\{model\}:\allowbreak generateContent}, con \texttt{temperature~=~0} per ottenere risposte deterministiche e \texttt{responseMimeType~=~"application/json"} per ricevere direttamente un oggetto JSON senza dover analizzare del testo libero. Un timeout configurabile (default: 15 secondi) delimita l'attesa massima.
 
-Il prompt inviato al modello è strutturato in quattro parti:
-\begin{enumerate}
-    \item \textbf{Contesto di sistema}: descrizione del compito (sistema ETL per abbigliamento moda) e delle ambiguità semantiche più comuni, come la differenza tra \texttt{SUPPLIER\_CODE} (codice identificativo del fornitore) e \texttt{ITEM\_SUPPLIER} (codice che il fornitore assegna all'articolo nel proprio sistema), o il fatto che \texttt{SEASON} è un indice numerico da 1 a 4 e non una stringa testuale;
-    \item \textbf{Input}: l'elenco degli header del file sorgente, sia nella forma originale sia normalizzata, con le prime cinque righe di dato come esempi;
-    \item \textbf{Header canonici disponibili}: l'elenco dei cinquantaquattro nomi canonici, con indicazione di quali siano obbligatori;
-    \item \textbf{Formato atteso}: un template JSON con i campi \texttt{mapping} (oggetto sorgente $\rightarrow$ canonico), \texttt{unmappedSourceColumns}, \texttt{missingRequiredCanonicalHeaders}, \texttt{warnings} e il flag booleano \texttt{processable}.
-\end{enumerate}
+Il prompt inviato al modello è strutturato in quattro parti: un contesto di sistema che descrive il compito e disambigua i casi più insidiosi (la differenza tra \texttt{SUPPLIER\_CODE}, identificativo del fornitore, e \texttt{ITEM\_SUPPLIER}, codice che il fornitore assegna all'articolo nel proprio sistema; il fatto che \texttt{SEASON} è un indice numerico da 1 a 4 e non una stringa testuale); gli header del file sorgente, in forma originale e normalizzata, accompagnati da un campione di righe di dato non vuote; l'elenco degli header canonici disponibili con l'indicazione di quelli obbligatori; e il formato JSON atteso in risposta, con i campi \texttt{mapping}, \texttt{unmappedSourceColumns}, \texttt{missingRequiredCanonicalHeaders}, \texttt{warnings} e il flag booleano \texttt{processable}.
 
-Il servizio valida la risposta del modello verificando che: il campo \texttt{processable} sia \texttt{true}, nessuna colonna obbligatoria risulti assente, le colonne sorgente citate nel mapping esistano nel file, non vi siano target duplicati, e le stesse verifiche semantiche applicate al mapping storico siano superate. Se anche uno solo di questi controlli fallisce, il caricamento viene interrotto con un errore che indica la causa specifica del problema.
+Durante lo sviluppo sono stati affrontati alcuni problemi non banali nell'estrazione del campione: righe iniziali vuote o sparse venivano incluse nel sample passato all'AI, indebolendo la qualità delle inferenze; il problema è stato risolto filtrando le righe con tutti i valori vuoti prima di costruire il campione, mantenendo invariata la gestione del CSV quotato con interruzioni di riga interne ai campi, già garantita da \texttt{splitCsvRecords}.
 
-\subsection{Persistenza e invalidazione del mapping}
+\subsection{Persistenza e invalidazione dello storico}
 \label{subsec:ai-mapping-cache}
 
-Ogni mapping generato dall'IA viene salvato in \texttt{brd\_etl\_column\_mappings}, con le seguenti informazioni: l'hash degli header (\texttt{header\_hash}), l'array degli header sorgenti originali, il mapping in formato JSON, il provider e il modello utilizzati, un \texttt{sample\_signature} (hash delle prime cinque righe di dato, usato per le verifiche semantiche), e lo stato (\texttt{ACTIVE}, \texttt{OBSOLETE}, \texttt{FAILED}).
+Ogni mapping accettato (generato dall'IA oppure confermato dall'operatore) viene salvato in \texttt{brd\_etl\_column\_mappings}, con l'hash degli header, l'array degli header sorgenti originali, il mapping in formato JSON, il provider e il modello (\texttt{"gemini"}/\texttt{gemini-2.5-flash} oppure \texttt{"MANUAL"}/\texttt{"USER\_CONFIRMED"} per i mapping corretti a mano), un \texttt{sample\_signature} per la validazione semantica futura, e lo stato (\texttt{ACTIVE}, \texttt{OBSOLETE}). Una decisione progettuale esplicita è stata quella di non salvare nella stessa tabella i tentativi falliti: un errore di mapping resta visibile soltanto nella timeline degli eventi della run (\texttt{COLUMN\_MAPPING\_AI\_FAILED}), così che la tabella dello storico contenga solo mapping realmente utilizzabili.
 
-Quando viene salvato un nuovo mapping per lo stesso hash, il record precedente viene portato in \texttt{OBSOLETE} tramite il metodo \texttt{replaceActiveMapping}, che esegue le due operazioni in un'unica transazione. Questo garantisce che per ogni combinazione di hash e tenant sia sempre attivo al più un mapping, e che i mapping sostituiti rimangano disponibili per audit senza essere più consultati nella risoluzione ordinaria. Il campo \texttt{last\_used\_at} viene aggiornato a ogni riutilizzo del mapping storico, permettendo di identificare i mapping richiamati più spesso.
+Quando viene salvato un nuovo mapping per lo stesso hash, il record precedente viene portato in \texttt{OBSOLETE} tramite \texttt{replaceActiveMapping}, in un'unica transazione, garantendo che per ogni combinazione di tenant e hash sia sempre attivo al più un mapping.
+
+\subsection{Anteprima e conferma umana del mapping}
+\label{subsec:ai-mapping-conferma}
+
+La parte più recente e architetturalmente più interessante del modulo riguarda il momento in cui il mapping proposto dall'AI viene mostrato all'operatore prima che l'importazione abbia effettivamente inizio, invertendo il principio per cui finora ogni passaggio della pipeline procedeva in modo automatico fino al primo errore bloccante.
+
+Un nuovo endpoint, \texttt{POST /api/v1/etl/mapping-preview}, esegue la stessa risoluzione del mapping usata dall'upload reale, ma con il flag \texttt{persistResolvedMapping: false}: la risposta restituisce all'operatore l'origine del mapping (\texttt{IDENTITY}, \texttt{HISTORY} o \texttt{AI}), la corrispondenza proposta, l'elenco completo degli header canonici disponibili e di quelli obbligatori, e, per ciascuna colonna del file, fino a tre valori di esempio estratti dalle prime righe non vuote (\texttt{sourceHeaderSamples}). Si tratta di una chiamata puramente di analisi: nessuna riga viene scritta in \texttt{brd\_etl\_column\_mappings} né nello storico delle run, perché in questa fase l'importazione non è stata ancora avviata. Questa separazione tra analisi e persistenza ha richiesto una correzione in corso d'opera: nelle prime versioni la sola chiamata di preview generava già una riga storica, inquinando la cache con mapping che l'operatore non aveva ancora confermato.
+
+Sul frontend, il componente \texttt{EtlMappingConfirmDialog} interviene solo quando il mapping proposto proviene dall'IA (i casi \texttt{IDENTITY} e \texttt{HISTORY}, già verificati o già usati con successo, procedono senza richiedere conferma). Il dialogo presenta una tabella con una riga per ciascuna colonna del file sorgente: una select permette di assegnare o correggere il target canonico, un badge segnala se la colonna era stata mappata dall'AI, esclusa dall'AI (evidenziata in ambra) oppure resa duplicata da una modifica manuale (evidenziata in rosso), e ogni riga è espandibile per mostrare i tre valori di esempio della colonna, utili all'operatore per decidere senza dover aprire il file originale. Il pulsante di conferma resta disabilitato finché esistono target duplicati o campi obbligatori non assegnati, replicando lato client gli stessi vincoli imposti dal backend.
+
+Alla conferma, il mapping (eventualmente corretto a mano) viene serializzato e inviato come campo \texttt{mappingOverride} nella richiesta multipart di \texttt{POST /runs}. Il backend non si fida ciecamente della correzione ricevuta dal client: la rivalida con la medesima \texttt{validateMappingObject} usata per gli altri livelli, e solo se supera il controllo la persiste con provider \texttt{MANUAL}, in modo che la correzione dell'operatore diventi essa stessa parte dello storico riutilizzabile per i caricamenti successivi con lo stesso schema di file. Il livello manuale chiude così il cerchio della strategia a cascata descritta in \autoref{subsec:ai-mapping-strategia}: un errore dell'AI non si ripete a ogni importazione, perché la prima correzione umana lo trasforma in un mapping storico affidabile.
 
 \subsection{Riscrittura del CSV e integrazione nel flusso di upload}
 \label{subsec:ai-mapping-riscrittura}
 
-Una volta ottenuto il mapping, la funzione \texttt{rewriteCsvToCanonicalShape} lo applica all'intero file: legge gli header originali, costruisce la riga di intestazione canonica nell'ordine atteso, e riscrive ogni riga di dato rimappando le colonne nella posizione corretta e lasciando vuote quelle non presenti nel file sorgente. Il risultato viene salvato come \texttt{mapped.csv} accanto al file originale (\texttt{original.csv}), che viene sempre conservato per la tracciabilità del dato grezzo.
+Una volta risolto il mapping (da uno qualunque dei quattro livelli), la funzione \texttt{rewriteCsvToCanonicalShape} lo applica all'intero file: legge gli header originali, costruisce la riga di intestazione canonica nell'ordine atteso, e riscrive ogni riga di dato rimappando le colonne nella posizione corretta e lasciando vuote quelle non presenti nel file sorgente. Il risultato viene salvato come \texttt{mapped.csv} accanto al file originale (\texttt{original.csv}), che viene sempre conservato per consentire la tracciabilità del dato grezzo.
 
-L'integrazione nel flusso di upload avviene in \texttt{EtlService.uploadCsv} prima dell'invio dei chunk al workflow di normalizzazione. Il completamento del mapping (con la relativa sorgente: IDENTITY, HISTORY o AI) viene registrato nella timeline degli eventi della run (\texttt{brd\_integration\_run\_events}), così che l'operatore possa verificare, nel pannello di dettaglio, se il mapping è stato prodotto dall'IA o recuperato dalla cronologia. In caso di errore nella fase di mapping (timeout di Gemini, risposta non valida, campi obbligatori non trovati), la run viene portata in \texttt{FAILED} prima di contattare n8n, con un messaggio diagnostico che indica la causa specifica del problema.
+L'integrazione nel flusso di upload avviene in \texttt{EtlService.uploadCsv} prima ancora dell'invio dei chunk al workflow di normalizzazione. L'esito del mapping viene registrato nella timeline degli eventi della run (\texttt{brd\_integration\_run\_events}) con uno tra \texttt{COLUMN\_MAPPING\_HISTORY\_HIT}, \texttt{COLUMN\_MAPPING\_AI\_SUCCESS} e, per il nuovo livello manuale, \texttt{COLUMN\_MAPPING\_MANUAL\_CONFIRMED}, così che l'operatore possa verificare nel pannello di dettaglio non solo se il mapping è stato dedotto dall'IA o recuperato dalla cronologia, ma anche se è stato corretto a mano. In caso di errore nella fase di mapping (timeout di Gemini, risposta non valida, campi obbligatori non trovati, correzione manuale incompleta), la run viene portata in stato di fallimento immediatamente, prima di contattare n8n, con un messaggio diagnostico che indica la causa specifica del problema.
 
 % ---------------------------------------------------------------
 \section{Il motore di validazione}

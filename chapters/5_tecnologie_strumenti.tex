@@ -26,7 +26,7 @@ Il codice TypeScript viene convertito in JavaScript, il linguaggio effettivament
 \section{Backend}
 % ---------------------------------------------------------------
 
-Il backend è un servizio Node.js che espone un'API REST, costruito attorno a Express. Su Express si appoggia una catena di \gls{middleware} dedicati alla sicurezza, all'autenticazione, al rate limiting e al logging; la persistenza è affidata a MySQL tramite l'\gls{orm} Sequelize, mentre la comunicazione con la pipeline ETL avviene tramite chiamate HTTP ai \gls{webhook} di n8n.\\
+Il backend è un servizio Node.js che espone un'API REST, costruito attorno a Express. Su Express si appoggia una catena di \gls{middleware} dedicati alla sicurezza, all'autenticazione, al rate limiting e al logging; la persistenza è affidata a MySQL tramite l'\gls{orm} Sequelize, mentre la comunicazione con la pipeline ETL avviene tramite chiamate HTTP ai \gls{webhook} di n8n.
 
 \subsection{Express e i middleware di sicurezza}
 
@@ -107,7 +107,7 @@ I form sono realizzati con React Hook Form, una libreria che riduce i ricaricame
 L'interfaccia combina PrimeReact, che fornisce componenti pronti per casi complessi come tabelle e finestre di dialogo, e Tailwind CSS per la composizione del layout. I dati statistici sono rappresentati tramite i grafici di Recharts, mentre i18next permette di offrire l'interfaccia in più lingue.
 
 \bigskip
-La \autoref{tab:tech-frontend} elenca tutte tutte le dipendenze e gli strumenti del frontend con le rispettive versioni, comprese quelli descritti sopra, così da fornire un quadro di riferimento completo.
+La \autoref{tab:tech-frontend} elenca tutte le dipendenze e gli strumenti del frontend con le rispettive versioni, compresi quelli descritti sopra, così da fornire un quadro di riferimento completo.
 
 \renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.28\textwidth}|>{\centering\arraybackslash}p{0.13\textwidth}|>{\raggedright\arraybackslash}p{0.5\textwidth}|}
