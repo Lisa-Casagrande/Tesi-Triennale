@@ -141,7 +141,7 @@ Luxon & 3.7.2 & Manipolazione di date e orari \\ \hline
 \end{longtable}
 
 % ---------------------------------------------------------------
-\section{Orchestrazione e integrazione ETL: n8n}
+\section{Orchestrazione e integrazione ETL}
 % ---------------------------------------------------------------
 
 L'integrazione dei dati è affidata a n8n, la piattaforma di automazione di workflow selezionata al termine dell'analisi comparativa descritta nel \autoref{chap:analisi-comparativa}. n8n svolge il ruolo di motore ETL, orchestrando le diverse fasi del processo di importazione dei dati. In particolare, si occupa della normalizzazione e della validazione dei file CSV ricevuti, per poi inserirli nel database applicativo. L'esecuzione dei workflow viene avviata dal backend tramite chiamate HTTP verso appositi webhook. La piattaforma è distribuita in un container Docker e utilizza un'istanza PostgreSQL per la persistenza dei workflow e dei metadati associati alle esecuzioni. La \autoref{tab:tech-etl} riassume i principali componenti della pipeline.
