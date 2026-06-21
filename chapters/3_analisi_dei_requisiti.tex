@@ -171,7 +171,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
     \item L'\textit{utente} visualizza le istruzioni di caricamento $\rightarrow$ Vedi \ucref{view-instructions}
     \item L'\textit{utente} visualizza il link al template del documento $\rightarrow$ Vedi \ucref{view-template-link}
     \item L'\textit{utente} seleziona un file da caricare $\rightarrow$ Vedi \ucref{select}
-    \item L'\textit{utente} una mappatura dei i campi del file caricato sui campi canonici attesi se la struttura è diversa $\rightarrow$ Vedi \ucref{map-fields}
+    \item L'\textit{utente} visualizza una mappatura dei campi del file caricato sui campi canonici attesi se la struttura è diversa $\rightarrow$ Vedi \ucref{map-fields}
   \end{enumerate}
 }
 \usecasepost{L'\textit{utente} ha caricato un file}
@@ -798,7 +798,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
   \begin{enumerate}[noitemsep]
     \item L'\textit{utente} visualizza la lista dei campi mappati $\rightarrow$ Vedi \ucref{view-mapping-list}
     \item L'\textit{utente} modifica la mappatura proposta, se necessario $\rightarrow$ Vedi \ucref{edit-mapping}
-    \item L'\textit{utente} conferma la mappatura, oppure annulla l'operazione $\rightarrow$ Vedi \ucref{confirm-mapping} e \ucref{cancel-mapping}
+    \item L'\textit{utente} conferma la mappatura $\rightarrow$ Vedi \ucref{confirm-mapping}
   \end{enumerate}
 }
 \usecasepost{La mappatura dei campi è stata confermata e il file viene riscritto con gli header canonici, pronto per l'elaborazione}
@@ -807,6 +807,15 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
     \item \ucref{view-mapping-list} - Visualizza lista campi
     \item \ucref{edit-mapping} - Modifica mappatura campi
     \item \ucref{confirm-mapping} - Conferma mappatura campi
+  \end{itemize}
+}
+\usecasealternatives{
+  \begin{itemize}[noitemsep]
+    \item L'\textit{utente} non vuole procedere con l'importazione del file con la mappatura proposta dal sistema
+  \end{itemize}
+}
+\usecaseextend{%
+  \begin{itemize}[noitemsep]
     \item \ucref{cancel-mapping} - Annulla mappatura campi
   \end{itemize}
 }
@@ -989,7 +998,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
 \usecaseactor{\textit{utente}}
 \usecasepre{%
   \begin{itemize}[noitemsep]
-    \item L'\textit{utente} ha caricato un file e avviato l'importazione $\rightarrow$ Vedi \ucref{upload}
+    \item L'\textit{utente} ha confermato la mappatura proposta $\rightarrow$ Vedi \ucref{confirm-mapping}
     \item Una o più colonne tra quelle obbligatorie sono mancanti
   \end{itemize}
 }
@@ -1188,9 +1197,9 @@ Ad esempio, \textbf{RF-OB-01} indica il primo Requisito Funzionale Obbligatorio;
 \hline
 \rfob{upload-csv-support}{L'\textit{utente} deve poter caricare file in formato CSV}{\ucref{upload-csv}}
 \hline
-\rfob{upload-xlsx-support}{L'\textit{utente} deve poter caricare file in formato XLSX}{\ucref{upload-xlsx}}
+\rfde{upload-xlsx-support}{L'\textit{utente} deve poter caricare file in formato XLSX}{\ucref{upload-xlsx}}
 \hline
-\rfob{upload-pos-support}{L'\textit{utente} deve poter caricare file in formato posizionale}{\ucref{upload-pos}}
+\rfde{upload-pos-support}{L'\textit{utente} deve poter caricare file in formato posizionale}{\ucref{upload-pos}}
 \hline
 % ---- UC04: Errore caricamento file --------------------------------
 \rfob{upload-error-fmt}{L'\textit{utente} deve visualizzare un messaggio di errore in caso di formato file non valido}{\ucref{upload-error}}
@@ -1392,14 +1401,14 @@ La seguente tabella riepiloga il numero totale di requisiti raccolti, suddivisi 
 \rowcolor[gray]{0.9}
 \textbf{Categoria} & \textbf{Obbligatori} & \textbf{Desiderabili} & \textbf{Opzionali} & \textbf{Totale} \\
 \hline
-Requisiti Funzionali  & 45 & 19 & 0 & 64 \\
+Requisiti Funzionali  & 43 & 21 & 0 & 64 \\
 \hline
 Requisiti di Qualità  &  4 &  0 & 0 &  4 \\
 \hline
 Requisiti di Vincolo  &  6 &  1 & 0 &  7 \\
 \hline
 \rowcolor[gray]{0.9}
-\textbf{Totale}       & \textbf{55} & \textbf{20} & \textbf{0} & \textbf{75} \\
+\textbf{Totale}       & \textbf{53} & \textbf{22} & \textbf{0} & \textbf{75} \\
 \hline
 \end{tabular}
 \caption{Riepilogo dei requisiti}

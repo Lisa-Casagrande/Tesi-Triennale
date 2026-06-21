@@ -26,7 +26,7 @@ Di seguito si riportano le tabelle che sintetizzano i risultati dello studio.\vs
 \hline
 \rowcolor{compHeaderBg}
 \textcolor{white}{\textbf{Requisito}} &
-\textcolor{white}{\textbf{N8N}} &
+\textcolor{white}{\textbf{n8n}} &
 \textcolor{white}{\textbf{Airflow}} &
 \textcolor{white}{\textbf{Apache NiFi}} &
 \textcolor{white}{\textbf{Mage.ai}} &
@@ -40,7 +40,7 @@ Di seguito si riportano le tabelle che sintetizzano i risultati dello studio.\vs
 \hline
 \rowcolor{compHeaderBg}
 \textcolor{white}{\textbf{Requisito}} &
-\textcolor{white}{\textbf{N8N}} &
+\textcolor{white}{\textbf{n8n}} &
 \textcolor{white}{\textbf{Airflow}} &
 \textcolor{white}{\textbf{Apache NiFi}} &
 \textcolor{white}{\textbf{Mage.ai}} &
@@ -188,7 +188,7 @@ Nel caso in cui dal PoC ne risultasse la necessità, sarà previsto l'affiancame
 
 Le soluzioni candidate sono:
 \begin{itemize}
-    \item N8N;
+    \item n8n;
     \item Apache Airflow;
     \item Google Cloud Composer;
     \item Apache NiFi;
@@ -198,26 +198,26 @@ Le soluzioni candidate sono:
 
 Segue un'analisi dettagliata di ciascuna soluzione, evidenziando i punti di forza e le criticità emerse durante la fase di valutazione e sviluppo del Proof of Concept.
 %----------
-\subsection{N8N}
+\subsection{n8n}
 \begin{figure}[H]
     \centering
-    \includegraphics[alt={Proof of Concept N8N}, width=1\columnwidth]{img/PoC/PoC_n8n.png}
-    \caption{Proof of Concept N8N}
+    \includegraphics[alt={Proof of Concept n8n}, width=1\columnwidth]{img/PoC/PoC_n8n.png}
+    \caption{Proof of Concept n8n}
     \label{fig:poc-n8n}
 \end{figure}
-N8N\footnote{Sito web ufficiale N8N. \gls{url}: \url{https://n8n.io/}} è una piattaforma open-source in licenza fair-code per l'automazione di workflow, basata su un'interfaccia visuale drag-and-drop che consente di collegare nodi che rappresentano operazioni distinte.
-Nella configurazione proposta, N8N viene eseguito in locale tramite Docker, con suddivisione di file grandi in \gls{chunk}. Risulta necessaria una web application dedicata che fornisce l'interfaccia di monitoraggio per clienti e amministratori.
+n8n\footnote{Sito web ufficiale n8n. \gls{url}: \url{https://n8n.io/}} è una piattaforma open-source in licenza fair-code per l'automazione di workflow, basata su un'interfaccia visuale drag-and-drop che consente di collegare nodi che rappresentano operazioni distinte.
+Nella configurazione proposta, n8n viene eseguito in locale tramite Docker, con suddivisione di file grandi in \gls{chunk}. Risulta necessaria una web application dedicata che fornisce l'interfaccia di monitoraggio per clienti e amministratori.
 Nel Proof of Concept, illustrato nella \autoref{fig:poc-n8n}, il flusso di riferimento è stato realizzato collegando in sequenza i nodi corrispondenti alle diverse fasi: la lettura dei due file CSV in ingresso, l'autenticazione al servizio FourwayShop e le successive chiamate REST per la verifica, l'inserimento e l'aggiornamento degli articoli.
 
 \subsubsection*{Punti di forza}
-Il principale punto di forza di N8N è la rapidità con cui consente di prototipare un flusso di integrazione: l'interfaccia visuale di tipo drag-and-drop e l'ampia libreria di connettori predefiniti per API REST, database MySQL, FTP/\gls{sftp} e file CSV/XLSX permettono di creare una pipeline in modo più immediato e senza la necessità di scrivere codice per ogni singola operazione. Questo approccio permette l'utilizzo dello strumento anche a persone senza competenze specifiche nello sviluppo.
+Il principale punto di forza di n8n è la rapidità con cui consente di prototipare un flusso di integrazione: l'interfaccia visuale di tipo drag-and-drop e l'ampia libreria di connettori predefiniti per API REST, database MySQL, FTP/\gls{sftp} e file CSV/XLSX permettono di creare una pipeline in modo più immediato e senza la necessità di scrivere codice per ogni singola operazione. Questo approccio permette l'utilizzo dello strumento anche a persone senza competenze specifiche nello sviluppo.
 La modalità self-hosted permette un controllo completo sull'infrastruttura e sui dati trattati, con costi di licenza che si annullano del tutto. Inoltre grazie ai nodi HTTP Request e ai nodi di custom code è possibile costruire flussi personalizzati e complessi e integrare servizi esterni, inclusi quelli di intelligenza artificiale, che possono essere richiamati direttamente all'interno del flusso per automatizzare le fasi di elaborazione.
 
 \subsubsection*{Limitazioni}
-La principale limitazione di N8N deriva dal fatto che lo strumento non è progettato come sistema distribuito: l'elaborazione dei dati avviene interamente in memoria e su un singolo nodo, il che rende critica la gestione di file di grandi dimensioni, superiori alle 100.000 righe. Una possibile soluzione a questo problema è l'adozione di strategie di suddivisione in chunk o l'appoggio a servizi di elaborazione esterni. Un secondo vincolo è la mancanza di supporto multi-tenant nel piano gratuito, funzionalità che deve quindi essere ricostruita a livello applicativo qualora si vogliano servire più clienti in modo isolato.
+La principale limitazione di n8n deriva dal fatto che lo strumento non è progettato come sistema distribuito: l'elaborazione dei dati avviene interamente in memoria e su un singolo nodo, il che rende critica la gestione di file di grandi dimensioni, superiori alle 100.000 righe. Una possibile soluzione a questo problema è l'adozione di strategie di suddivisione in chunk o l'appoggio a servizi di elaborazione esterni. Un secondo vincolo è la mancanza di supporto multi-tenant nel piano gratuito, funzionalità che deve quindi essere ricostruita a livello applicativo qualora si vogliano servire più clienti in modo isolato.
 
 \subsubsection*{Valutazione complessiva}
-Nel complesso N8N si rivela una soluzione particolarmente adatta a scenari di media-alta complessità, nei quali la flessibilità nella costruzione dei flussi, l'ampiezza del ventaglio di integrazioni disponibili e il contenimento dei costi rappresentano i criteri prioritari. I limiti evidenziati, pur reali, non risultano bloccanti nel contesto analizzato, in quanto possono essere affrontati attraverso opportune scelte architetturali. Costituisce inoltre un buon punto di partenza per un sistema destinato a evolvere nel tempo: se gestita correttamente, la crescita del volume dei dati non comporta criticità particolari, mentre un aumento significativo del numero di tenant potrebbe rendere necessaria una revisione dell'architettura complessiva, eventualità comunque gestibile.
+Nel complesso n8n si rivela una soluzione particolarmente adatta a scenari di media-alta complessità, nei quali la flessibilità nella costruzione dei flussi, l'ampiezza del ventaglio di integrazioni disponibili e il contenimento dei costi rappresentano i criteri prioritari. I limiti evidenziati, pur reali, non risultano bloccanti nel contesto analizzato, in quanto possono essere affrontati attraverso opportune scelte architetturali. Costituisce inoltre un buon punto di partenza per un sistema destinato a evolvere nel tempo: se gestita correttamente, la crescita del volume dei dati non comporta criticità particolari, mentre un aumento significativo del numero di tenant potrebbe rendere necessaria una revisione dell'architettura complessiva, eventualità comunque gestibile.
 
 \bigskip
 
@@ -348,7 +348,7 @@ La tabella seguente raccoglie i risultati considerando anche l'eventuale integra
 \hline
 \rowcolor{compHeaderBg}
 \textcolor{white}{\textbf{Requisito}} &
-\textcolor{white}{\textbf{N8N}} &
+\textcolor{white}{\textbf{n8n}} &
 \textcolor{white}{\textbf{Apache Airflow}} &
 \textcolor{white}{\textbf{Cloud Composer}} &
 \textcolor{white}{\textbf{Apache NiFi}} &
@@ -360,7 +360,7 @@ La tabella seguente raccoglie i risultati considerando anche l'eventuale integra
 \hline
 \rowcolor{compHeaderBg}
 \textcolor{white}{\textbf{Requisito}} &
-\textcolor{white}{\textbf{N8N}} &
+\textcolor{white}{\textbf{n8n}} &
 \textcolor{white}{\textbf{Apache Airflow}} &
 \textcolor{white}{\textbf{Cloud Composer}} &
 \textcolor{white}{\textbf{Apache NiFi}} &
@@ -422,7 +422,7 @@ Open source &
   Proprietario GCP &
   Proprietario Qlik \\ \hline
 Pubblicazione \newline aggiornamenti &
-  CI/CD JSON; N8N non ha Git nativo &
+  CI/CD JSON; n8n non ha Git nativo &
   CI/CD: DAG su Git &
   CI/CD: DAG su Git; integrazione nativa Cloud Build e Artifact Registry &
   Export/ import pipeline &
@@ -441,7 +441,7 @@ Pubblicazione \newline aggiornamenti &
 
 Un elemento chiave nella valutazione è stata la struttura dei costi, con particolare attenzione alla distinzione tra modelli a costo fisso e modelli pay-per-use. I modelli a costo fisso (Qlik, Data Fusion e Cloud Composer) garantiscono risorse sempre disponibili ma comportano spese anche in assenza di utilizzo. I modelli pay-per-use risultano più efficienti per carichi discontinui, tipici dei flussi di integrazione attivati su eventi o schedulati, condizione che rispecchia il caso di Sinesy.
 
-Dal confronto risulta chiaramente che la soluzione con il miglior rapporto tra costo ed efficacia per il contesto di Sinesy è \textbf{N8N}, con costo nullo. All'estremo opposto si posizionano Qlik (€1.000+/mese) e Data Fusion (€450-800/mese), le cui funzionalità avanzate non trovano piena giustificazione economica nel caso d'uso analizzato.
+Dal confronto risulta chiaramente che la soluzione con il miglior rapporto tra costo ed efficacia per il contesto di Sinesy è \textbf{n8n}, con costo nullo. All'estremo opposto si posizionano Qlik (€1.000+/mese) e Data Fusion (€450-800/mese), le cui funzionalità avanzate non trovano piena giustificazione economica nel caso d'uso analizzato.
 
 \subsection{Scelta della soluzione}
 
@@ -454,11 +454,11 @@ L'analisi comparativa ha permesso di escludere alcune soluzioni per ragioni spec
 
 Le tre soluzioni rimaste in valutazione sono state confrontate rispetto ai criteri ritenuti prioritari per il contesto aziendale. Pur essendo tutti i requisiti elencati nelle tabelle precedenti rilevanti, la decisione finale è stata guidata in via prioritaria da quattro fattori: il \emph{costo}, con preferenza per modelli pay-per-use o a costo nullo data la natura discontinua dei carichi; la \emph{programmabilità e flessibilità}, ovvero la possibilità di definire i flussi tramite codice, versionarli e integrarli nel ciclo di sviluppo interno; l'\emph{ampiezza delle integrazioni con servizi esterni e con l'intelligenza artificiale}; e infine il supporto a \emph{multi-tenant e governance}, in termini di isolamento tra clienti, gestione dei ruoli e scalabilità sul numero di tenant. Rispetto a questi criteri, le tre soluzioni si confrontano come segue:
 \begin{itemize}
-    \item \textbf{N8N}: semplicità di implementazione, costo contenuto che tende a 0 con l'opzione self-hosted, ha una buona flessibilità nell'integrazione con servizi esterni, ottimo collegamento con l'intelligenza artificiale e offre una vasta gamma di plugin, di contro la gestione multi-tenant è possibile solo con il piano a pagamento, ma è gestibile creando una web application e tenendo il materiale di sviluppo relativo a N8N in un repository privato di GitHub nel quale vengono inseriti e aggiornati i file di configurazione dei flussi, così da poterli condividere con il team;
+    \item \textbf{n8n}: semplicità di implementazione, costo contenuto che tende a 0 con l'opzione self-hosted, ha una buona flessibilità nell'integrazione con servizi esterni, ottimo collegamento con l'intelligenza artificiale e offre una vasta gamma di plugin, di contro la gestione multi-tenant è possibile solo con il piano a pagamento, ma è gestibile creando una web application e tenendo il materiale di sviluppo relativo a n8n in un repository privato di GitHub nel quale vengono inseriti e aggiornati i file di configurazione dei flussi, così da poterli condividere con il team;
     \item \textbf{Apache Airflow}: offre una soluzione molto flessibile in quanto ha un approccio puramente basato su codice, di contro è possibile avere una sezione visiva del flusso ma deve essere codificato dallo sviluppatore stesso, come anche i messaggi di log. Lo strumento presenta un'elevata complessità operativa e una curva di apprendimento ripida. Inoltre, è orientato nativamente a Python, mentre l'azienda preferirebbe Node.js, che è supportato ma in modo meno efficace rispetto a Python;
     \item \textbf{Google Cloud Composer}: durante lo sviluppo del PoC si è notato che questa soluzione offre i medesimi vantaggi di Airflow con gestione infrastrutturale delegata, presenta però un costo elevato senza portare un effettivo vantaggio rispetto agli altri strumenti analizzati. Dipende dall'ecosistema GCP, che attualmente può sembrare un vantaggio ma potrebbe rappresentare un limite in futuro.
 \end{itemize}
 
-A seguito di questa valutazione, la soluzione adottata è \textbf{N8N}.
+A seguito di questa valutazione, la soluzione adottata è \textbf{n8n}.
 I fattori determinanti sono il costo contenuto, tendente a zero nell'opzione self-hosted, la semplicità di implementazione, la flessibilità nell'integrazione con servizi cloud esterni e il supporto nativo all'intelligenza artificiale, con una vasta gamma di plugin. Il limite sul multi-tenant, disponibile nativamente solo nel piano a pagamento, può essere superato con una web application dedicata e la distribuzione dei file di configurazione dei flussi tramite un repository GitHub privato.
 La progettazione architetturale della soluzione è descritta nel \autoref{chap:progettazione}.
