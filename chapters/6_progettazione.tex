@@ -218,17 +218,12 @@ Il frontend gestisce qualunque risposta con la stessa logica, senza dover tratta
 Tutti gli schemi di input e output sono definiti con Zod, che svolge un duplice ruolo: validazione a runtime degli input HTTP e riferimento unico per la documentazione, generata automaticamente in formato OpenAPI. Poiché entrambe partono dagli stessi schemi, la documentazione descrive sempre i controlli che l'API esegue davvero.
 
 
-\newpage
 % ---------------------------------------------------------------
 \section{Architettura interna del backend}
 \label{sec:arch-backend}
 % ---------------------------------------------------------------
 
-Architetturalmente il backend è organizzato in quattro livelli: \textbf{Router}, \textbf{Controller}, \textbf{Service} e \textbf{Repository}. Il Router svolge una funzione di puro instradamento, priva di logica applicativa: per questo non è rappresentato come blocco autonomo nello schema, ma resta implicito nella freccia che collega la richiesta HTTP al Controller.
-
-Trasversalmente ai livelli applicativi, il Model definisce le strutture dati condivise da Controller, Service e Repository (le entità di dominio e i relativi schemi), così che ogni livello lavori sugli stessi tipi.
-
-La \autoref{fig:request-flow} illustra il percorso di una richiesta HTTP attraverso i livelli che ne elaborano effettivamente il contenuto.
+Il backend adotta un'architettura a livelli composta da \textbf{Router}, \textbf{Controller}, \textbf{Service} e \textbf{Repository}. Ciascun livello è responsabile di un insieme ben definito di funzionalità. La \autoref{fig:request-flow} illustra il percorso di una richiesta HTTP attraverso i livelli che ne elaborano effettivamente il contenuto.
 
 \begin{figure}[H]
     \centering
@@ -237,13 +232,17 @@ La \autoref{fig:request-flow} illustra il percorso di una richiesta HTTP attrave
     \label{fig:request-flow}
 \end{figure}
 
-Il contratto prevede che la validazione dell'input avvenga tramite un middleware basato su Zod, che intercetta gli errori di formato e risponde con 400 Bad Request prima che la richiesta raggiunga la logica applicativa. A livello di servizio, le operazioni sono incapsulate nel \texttt{ServiceResponse} introdotto nella \autoref{sec:api-rest}, che associa all'esito un codice HTTP appropriato: 404 per risorse non trovate, 409 per conflitti di stato, 422 per errori di validazione logica, 500 per errori imprevisti.
+Nello schema non compaiono il Router e il Model. Il Router svolge una funzione di puro instradamento delle richieste HTTP, priva di logica applicativa, e resta quindi implicito nella freccia che collega la richiesta HTTP al Controller. Il Model, trasversale ai livelli applicativi, definisce le strutture dati condivise da Controller, Service e Repository (le entità di dominio e i relativi schemi), così che ogni livello lavori sugli stessi tipi.
 
-Nel quadro dell'architettura proposta, l'integrazione con n8n è riservata unicamente a due processi specifici: il caricamento iniziale del file CSV e la ri-validazione di una run. In entrambi i casi il service invoca n8n via webhook, affidandogli l'orchestrazione della normalizzazione e della validazione. Il workflow elabora i chunk in ingresso, ne esegue la normalizzazione e, completata questa fase, interroga il backend affinché provveda alla validazione dei dati e alla costruzione delle border. Le altre operazioni restano interamente sincrone e accedono ai dati persistenti solo tramite query SQL parametrizzate verso il database.
+L'architettura prevede che la validazione dell'input avvenga tramite un middleware basato su Zod, che intercetta gli errori di formato e risponde con 400 Bad Request prima che la richiesta raggiunga la logica applicativa. A livello di servizio, le operazioni sono incapsulate nel \texttt{ServiceResponse} introdotto nella \autoref{sec:api-rest}, che associa all'esito un codice HTTP appropriato: 404 per risorse non trovate, 409 per conflitti di stato, 422 per errori di validazione logica, 500 per errori imprevisti.
 
-Questa separazione mantiene la logica applicativa indipendente sia dal protocollo HTTP, confinato nel controller, sia dai dettagli di persistenza, confinati nei repository. Ogni livello risulta così sostituibile e testabile in isolamento, senza dover ricreare l'intera infrastruttura.
+L'integrazione con n8n è riservata unicamente a due processi specifici: il caricamento iniziale del file CSV e la ri-validazione di una run. In entrambi i casi il Service invoca n8n via webhook, affidandogli l'orchestrazione della normalizzazione secondo il flusso descritto nella \autoref{sec:flusso} (\autoref{fig:flusso-elaborazione}); completata questa fase il workflow richiama il backend, che esegue la validazione dei dati e la costruzione delle border. Le altre operazioni restano interamente sincrone e accedono ai dati persistenti solo tramite query SQL parametrizzate verso il database.
 
-Le scritture sulle righe di staging seguono una scelta di sicurezza: i campi modificabili tramite API sono elencati in modo esplicito in una lista fissa e centralizzata (\texttt{EDITABLE\_STAGING\_FIELDS}), raccolta in un apposito modulo di dominio. Ogni richiesta di modifica viene verificata rispetto a questa lista, prima che venga costruita qualsiasi query SQL, prevenendo attacchi di tipo SQL injection per sostituzione di nome colonna, una tecnica che le query parametrizzate standard non coprono.
+Questa organizzazione mantiene la logica applicativa indipendente sia dal protocollo HTTP, confinato nel Controller, sia dai dettagli di persistenza, confinati nei Repository. Ne risultano componenti sostituibili e testabili in isolamento. Questa impostazione applica due pattern noti: la Layered Architecture e il Repository Pattern.
+
+Un esempio è il percorso di una correzione manuale attraverso i livelli della \autoref{fig:request-flow}. Una volta validato il formato della richiesta, il Controller delega l'operazione al Service, senza conoscere né le regole di dominio né le query che verranno eseguite. È il Service a decidere se la modifica è ammissibile nello stato corrente della run e a rivalutarla tramite il motore di validazione, per poi coordinare il Repository che esegue la scrittura. Il Repository restituisce la riga aggiornata sotto forma di schema di modello; l'esito, racchiuso nel \texttt{ServiceResponse} (\autoref{sec:api-rest}), risale i livelli fino al Controller che lo riconverte in risposta HTTP\@.
+
+Le scritture sulle righe di staging seguono una scelta di sicurezza: i campi modificabili tramite API sono elencati in modo esplicito in una lista fissa (\texttt{EDITABLE\_STAGING\_FIELDS}), raccolta in un apposito modulo di dominio. Ogni richiesta di modifica viene verificata rispetto a questa lista, prima che venga costruita qualsiasi query SQL, prevenendo attacchi basati sulla manipolazione del nome delle colonne, una forma di SQL injection che non può essere mitigata mediante la sola parametrizzazione dei valori.
 
 L'organizzazione a livelli appena descritta si concretizza nelle classi del modulo ETL, illustrate nella \autoref{fig:class-diagram}.
 
@@ -256,14 +255,56 @@ L'organizzazione a livelli appena descritta si concretizza nelle classi del modu
 
 Le classi sono organizzate in quattro gruppi funzionali: \textbf{controllo e servizio}, \textbf{repository}, \textbf{interfacce di modello} e \textbf{motore di validazione}. Per mantenere leggibile il diagramma sono riportati i soli metodi pubblici, mentre i metodi privati di supporto sono omessi e le famiglie di metodi ripetitivi sono collassate in un'unica firma rappresentativa (per esempio i nove caricamenti per tabella di destinazione sono riassunti dalla riga \texttt{loadArtNN}).
 
-Il gruppo di controllo e servizio è formato da \texttt{EtlController} ed \texttt{EtlService}, preceduti da \texttt{EtlRouter}, che instrada ogni richiesta verso il metodo corretto del controller. Quest'ultimo ne valida la sintassi con gli schemi Zod del modello di dominio e costruisce la risposta HTTP\@, delegando al service l'intera logica applicativa (relazione di uso); il service, a sua volta, mantiene in composizione sia il motore di validazione sia i repository specializzati, di cui coordina le operazioni.
+Il gruppo di controllo e servizio è formato da \texttt{EtlController} ed \texttt{EtlService}, preceduti da \texttt{EtlRouter}, che instrada ogni richiesta verso il metodo corretto del Controller. Quest'ultimo ne valida la sintassi con gli schemi Zod del modello di dominio e costruisce la risposta HTTP\@, delegando al Service l'intera logica applicativa (relazione di uso); il Service, a sua volta, mantiene in composizione sia il motore di validazione sia i Repository specializzati, di cui coordina le operazioni.
 
-Il gruppo dei repository comprende cinque classi specializzate (\texttt{EtlRunRepository}, \texttt{EtlStagingRepository}, \texttt{EtlCorrectionRepository}, \texttt{EtlValidationRepository} ed \texttt{EtlLoadRepository}), ciascuna dedicata a un sottoinsieme di operazioni sul database: rispettivamente la gestione del ciclo di vita delle run, dei dati di staging, delle correzioni manuali, degli errori di validazione e del caricamento finale nelle tabelle di destinazione. Ogni repository si occupa esclusivamente dell'accesso al database, dipende dalla libreria esterna Sequelize per l'esecuzione delle query parametrizzate, garantendo la protezione dalle iniezioni SQL, e restituisce sempre una delle interfacce definite nel gruppo successivo.
+Il gruppo dei repository comprende cinque classi specializzate (\texttt{EtlRunRepository}, \texttt{EtlStagingRepository}, \texttt{EtlCorrectionRepository}, \texttt{EtlValidationRepository} ed \texttt{EtlLoadRepository}), ciascuna dedicata a un sottoinsieme di operazioni sul database: rispettivamente la gestione del ciclo di vita delle run, dei dati di staging, delle correzioni manuali, degli errori di validazione e del caricamento finale nelle tabelle di destinazione. Ogni Repository si occupa esclusivamente dell'accesso al database, dipende dalla libreria esterna Sequelize per l'esecuzione delle query parametrizzate, garantendo la protezione dalle iniezioni SQL, e restituisce sempre una delle interfacce definite nel gruppo successivo.
 
-Il gruppo delle interfacce di modello definisce gli schemi Zod (\autoref{sec:api-rest}) scambiati tra i livelli: \texttt{EtlRun}, \texttt{EtlRunEvent}, \texttt{EtlRunError} ed \texttt{EtlStagingRow} rappresentano le entità principali, utilizzate da controller e service per il parsing e la validazione dell'input e restituite dai repository al termine di ogni query. \texttt{EtlRun} è legato da una relazione uno a molti sia a \texttt{EtlRunEvent} sia a \texttt{EtlRunError} (una run può generare più eventi e più errori nel corso della sua esecuzione), mentre \texttt{EtlStagingRow} ha una relazione di composizione con \texttt{EtlStagingError}, poiché ogni riga di staging porta con sé la lista degli errori che la riguardano. 
+Il gruppo delle interfacce di modello definisce gli schemi Zod (\autoref{sec:api-rest}) scambiati tra i livelli: \texttt{EtlRun}, \texttt{EtlRunEvent}, \texttt{EtlRunError} ed \texttt{EtlStagingRow} rappresentano le entità principali, utilizzate da Controller e Service per il parsing e la validazione dell'input e restituite dai Repository al termine di ogni query. \texttt{EtlRun} è legato da una relazione uno a molti sia a \texttt{EtlRunEvent} sia a \texttt{EtlRunError} (una run può generare più eventi e più errori nel corso della sua esecuzione), mentre \texttt{EtlStagingRow} ha una relazione di composizione con \texttt{EtlStagingError}, poiché ogni riga di staging porta con sé la lista degli errori che la riguardano. 
 
 Completano il gruppo \texttt{EtlNormalizedStagingRow}, la forma normalizzata di una riga al termine della trasformazione, ed \texttt{EtlValidationError}, l'errore prodotto dal motore di validazione durante i controlli in-process: a differenza degli altri tipi del gruppo, questi due restano interni al backend e non attraversano mai il confine delle API\@.
 
 Il gruppo del motore di validazione comprende \texttt{EtlValidationEngine}, che orchestra il processo di validazione di un'intera run o di una singola correzione, ed \texttt{EtlValidationRules}, che implementa le regole effettive distinguendo tra controlli riga-per-riga, controlli cross-row (per esempio duplicati o conflitti tra righe dello stesso file) e controlli con lookup su dati di riferimento del database; questa separazione consente di riutilizzare le stesse regole sia nella validazione completa di una run sia nella ri-validazione puntuale di una correzione, senza duplicare codice.
+
+% ---------------------------------------------------------------
+\section{Mapping automatico delle colonne}
+\label{sec:mapping-colonne}
+% ---------------------------------------------------------------
+
+Il flusso ETL riceve in ingresso file CSV il cui header non è noto a priori: ogni cliente nomina le colonne in modo diverso (lingua, abbreviazioni, ordine, separatori) anche quando il contenuto è lo stesso. Nella versione iniziale del processo si era progettato di gestire queste differenze con una mappatura manuale, scritta per ciascun cliente verso il formato canonico: un approccio poco conveniente, perché ogni nuovo cliente o tracciato avrebbe richiesto di riscrivere la mappatura a mano, con un notevole dispendio di tempo.
+
+La soluzione progettata introduce un passo di mapping automatico delle colonne che precede la normalizzazione (\autoref{subsec:normalizzazione}): prima che il CSV venga normalizzato riga per riga, l'header sorgente viene ricondotto al formato canonico atteso dallo staging e il file viene riscritto. Il mapping viene calcolato prima dell'elaborazione e usa la stessa logica, gli stessi criteri di validazione e la stessa tabella \texttt{brd\_etl\_column\_mappings}, ospitata nello schema di appoggio \texttt{keepit\_svil\_bulk}. Trovandosi prima della normalizzazione, il passo non altera le cinque fasi descritte nella \autoref{sec:flusso}, ma si limita a preparare il file dato in input.
+
+L'idea di fondo è non affidare ogni file al modello linguistico, ma interpellare il modello solo come ultima possibilità, dopo aver provato i metodi deterministici meno costosi:
+
+\begin{enumerate}
+    \item \textbf{Mapping manuale confermato}: se l'utente ha già rivisto e confermato una mappatura, questa ha la precedenza;
+    \item \textbf{Identità}: se l'header è già conforme al formato canonico non è necessaria nessuna trasformazione;
+    \item \textbf{Storico (DB)}: se quell'header è già stato incontrato in passato, si riutilizza il mapping salvato;
+    \item \textbf{AI}: solo se nessuno dei casi precedenti si applica, il mapping viene richiesto al modello.
+\end{enumerate}
+
+Il riconoscimento di un header ``già visto'' è realizzato tramite hashing dell'header: si calcola un'impronta a partire dai soli nomi di colonna normalizzati e nel loro ordine, non dai dati né dai tipi. La normalizzazione preventiva (rimozione degli spazi, uniformazione del maiuscolo, riduzione dei separatori) fa sì che header uguali nel contenuto ma diversi solo nella forma producano la stessa impronta, che viene poi utilizzata come chiave per recuperare il mapping salvato.
+
+Le motivazioni progettuali dell'hashing sono due e sono complementari:
+
+\begin{itemize}
+    \item \textbf{Riduzione di costo e latenza}: un header ricorrente non genera una nuova chiamata al modello, che è l'operazione più lenta e onerosa del passo;
+    \item \textbf{Determinismo e ripetibilità}: lo stesso header produce sempre lo stesso mapping, evitando le risposte variabili di un LLM (quando viene interpellato, il modello è comunque configurato per rispondere in modo deterministico).
+\end{itemize}
+
+Prima di essere applicato, il mapping recuperato dalla cache viene ricontrollato sull'header e sui dati correnti, verificando che le colonne sorgente attese siano presenti, che i target siano validi e non si ripetano e che tutti i campi obbligatori siano coperti. Se il controllo fallisce, segno che il tracciato del cliente è cambiato, il mapping viene marcato come obsoleto, l'evento viene registrato per l'audit e il mapping viene richiesto all'AI. In questo modo ogni mapping ha un proprio stato, mentre i tentativi falliti non vengono salvati e restano visibili solo nel registro degli eventi della run.
+
+Infine, prima dell'esecuzione effettiva, è disponibile all'utente un'anteprima del mapping proposto, con campioni dei valori sorgente, così che un operatore possa rivederlo e, se necessario, sostituirlo con una mappatura manuale, che viene salvata nella cache.
+
+La struttura della tabella in cui vengono memorizzati i mapping è riportata nella \autoref{fig:schema-mappings}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[alt={Schema della tabella dei mapping delle colonne}, width=0.4\columnwidth]{img/Progettazione/schema_brd_mappings.png}
+    \caption{Schema della tabella dei mapping delle colonne}
+    \label{fig:schema-mappings}
+\end{figure}
+
+Questo passo non fa parte della progettazione originaria dell'ETL, ma è una funzionalità opzionale aggiunta in fase finale per semplificare la gestione dei tracciati dei clienti. La sua realizzazione è ripresa nella \autoref{sec:ai-mapping}.
 
 \newpage
