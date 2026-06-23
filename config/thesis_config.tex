@@ -348,8 +348,8 @@
 % Stile dei blocchi di codice.
 % Il margine sinistro riserva spazio ai numeri di riga, che restano fuori dalla
 % cornice del codice ma dentro i margini della pagina.
-\definecolor{codebg}{HTML}{FAFAFA}
-\definecolor{codeframe}{HTML}{DADDE1}
+\definecolor{codebg}{HTML}{dfe3e8}
+\definecolor{codeframe}{HTML}{5F6368}
 \definecolor{codelinenos}{HTML}{5F6368}
 \setminted{
     breaklines,
@@ -360,6 +360,8 @@
     framerule=0.3pt,
     framesep=6pt,
     bgcolor=codebg,
+    fillcolor=codebg,
+    style=friendly,
     rulecolor=codeframe,
     fontsize=\footnotesize,
     baselinestretch=1.05
