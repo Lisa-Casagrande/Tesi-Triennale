@@ -161,12 +161,12 @@ Quattro dei cinque repository accedono al database tramite Sequelize, usando sol
 
 La validazione dei dati è realizzata nel backend in TypeScript ed è invocata via HTTP dal workflow comune di n8n. Le regole sono definite in un modulo separato da quello che le esegue, così ogni regola resta un'unità isolata, leggibile e coperta da test, senza dipendere dall'infrastruttura di orchestrazione.
 
-Il metodo \texttt{validateRun} esegue la validazione completa in tre passate, una per ciascuna classe di regole, distinte in base ai dati di cui hanno bisogno:
+Il metodo \texttt{validateRun} suddivide la validazione completa in tre fasi distinte, ciascuna dedicata a una specifica classe di regole, le quali vengono differenziate in base ai dati necessari alla loro esecuzione:
 
 \begin{itemize}
     \item \textbf{per-row}: la regola si decide guardando la singola riga (obbligatorietà, formati, valori a dominio chiuso, coerenza tra livelli gerarchici, di attributo e dimensionali). Il motore carica le righe della run e applica a ciascuna le regole di questa classe;
-    \item \textbf{cross-row}: la regola confronta più righe dello stesso file (unicità e coerenza interne). Il motore costruisce mappe in memoria (ad esempio barcode $\rightarrow$ insieme dei codici articolo) per individuare in un solo passaggio duplicati e conflitti;
-    \item \textbf{lookup}: la regola confronta un valore con un'anagrafica del gestionale. Il motore risolve il site di riferimento, carica una sola volta gli insiemi delle anagrafiche (fornitori, codici IVA, tipi di barcode, gruppi dimensionali) in strutture \texttt{Set}, in parallelo con \texttt{Promise.all}, e applica le regole di lookup.
+    \item \textbf{cross-row}: la regola confronta più righe dello stesso file (unicità e coerenza interne). Il motore costruisce mappe in memoria per individuare in un solo passaggio duplicati o conflitti;
+    \item \textbf{lookup}: la regola verifica che un valore della riga (per esempio il codice di un fornitore) esista davvero tra le anagrafiche del gestionale. Per evitare di interrogare il database una volta per ogni riga, il motore individua il site a cui la run fa riferimento e carica in anticipo, una sola volta, l'elenco completo di ogni anagrafica utile. Le diverse anagrafiche vengono richieste in parallelo e conservate in memoria.
 \end{itemize}
 
 L'uso di \texttt{Set} per i confronti di lookup porta ogni verifica a costo costante e mantiene l'intero processo a complessità lineare nel numero di righe, condizione necessaria per reggere file fino a centomila righe. Il \autoref{listing:validate-rule} mostra il pattern di una regola per-row su un campo a dominio chiuso (il campo \texttt{SEASON} ammette solo i valori da 1 a 4).

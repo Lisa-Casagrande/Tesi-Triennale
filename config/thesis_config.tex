@@ -345,5 +345,23 @@
 }
 \makeatother
 
-% Break lines in code blocks whe using inputminted
-\setminted{breaklines}
+% Stile dei blocchi di codice.
+% Il margine sinistro riserva spazio ai numeri di riga, che restano fuori dalla
+% cornice del codice ma dentro i margini della pagina.
+\definecolor{codebg}{HTML}{FAFAFA}
+\definecolor{codeframe}{HTML}{DADDE1}
+\definecolor{codelinenos}{HTML}{5F6368}
+\setminted{
+    breaklines,
+    linenos,
+    numbersep=8pt,
+    xleftmargin=2.2em,
+    frame=single,
+    framerule=0.3pt,
+    framesep=6pt,
+    bgcolor=codebg,
+    rulecolor=codeframe,
+    fontsize=\footnotesize,
+    baselinestretch=1.05
+}
+\renewcommand{\theFancyVerbLine}{\scriptsize\color{codelinenos}\arabic{FancyVerbLine}}
