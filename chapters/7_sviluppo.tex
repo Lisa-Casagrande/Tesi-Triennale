@@ -3,7 +3,7 @@
 \label{chap:sviluppo}
 % =============================================================
 
-Il presente capitolo descrive i principali aspetti implementativi del sistema, seguendo lo stesso filo logico del \autoref{chap:progettazione}: prima il backend, poi il mapping automatico delle colonne CSV basato su intelligenza artificiale, quindi il motore di validazione e la costruzione delle tabelle border, il caricamento finale in produzione, poi il frontend e l'orchestrazione con n8n, e infine l'esperimento conclusivo di rimozione di n8n. Per ciascuna componente vengono evidenziate le scelte tecniche più significative e i problemi che hanno richiesto una soluzione non banale.
+Il presente capitolo descrive i principali aspetti implementativi del sistema, seguendo l'ordine cronologico con cui le diverse componenti sono state realizzate nel corso del tirocinio. Per prima cosa è stato realizzato il flusso orchestrato con n8n, insieme alle prime API del backend: la normalizzazione dei dati (realizzata nei workflow di n8n), il motore di validazione e la costruzione delle tabelle border (esposti come endpoint del backend e invocati dall'orchestratore). Sono seguiti il frontend, il caricamento finale dei dati nelle tabelle del database, l'esperimento di rimozione di n8n e, infine, il mapping automatico delle colonne CSV basato sull'intelligenza artificiale. Per ciascuna componente vengono evidenziate le scelte tecniche più significative e i problemi che hanno richiesto una soluzione non banale.
 
 % ---------------------------------------------------------------
 \section{Struttura del progetto}
@@ -14,13 +14,26 @@ Come anticipato nel \autoref{chap:tecnologie}, il codice sorgente è organizzato
 
 \begin{itemize}
     \item \texttt{typescript-backend/}: il servizio Node.js che espone le API REST;
-    \item \texttt{typescript-frontend/}: la Single Page Application con cui interagisce l'operatore;
+    \item \texttt{typescript-frontend/}: la Single Page Application con cui interagisce l'utente;
     \item \texttt{n8n/}: la configurazione dei workflow della pipeline ETL.
 \end{itemize}
 
-Entrambi i package TypeScript vengono eseguiti in sviluppo con ricompilazione automatica al salvataggio (\texttt{tsx} per il backend, \texttt{vite} per il frontend) e compilati per la produzione rispettivamente con \texttt{tsup} e \texttt{vite build}.
+Entrambi i package TypeScript vengono eseguiti in sviluppo con ricompilazione automatica al salvataggio, tsx per il backend e vite per il frontend.
 
-Le variabili d'ambiente del backend (URL del database, URL dei webhook n8n, directory di upload e chiavi Firebase) sono tipizzate e validate all'avvio tramite uno schema Zod dedicato con la libreria \texttt{envalid}. Un'istanza mal configurata fallisce immediatamente con un messaggio diagnostico esplicito, invece di generare errori runtime in produzione difficili da individuare.
+Le variabili d'ambiente del backend sono tipizzate e validate all'avvio con Zod e la libreria envalid. Un'istanza mal configurata fallisce subito, segnalando l'errore, invece di generare errori runtime in produzione difficili da individuare.
+
+% ---------------------------------------------------------------
+\section{Workflow n8n}
+\label{sec:n8n-impl}
+% ---------------------------------------------------------------
+
+I workflow n8n ricevono le richieste dal backend tramite webhook HTTP. Coerentemente con la separazione tra parte personalizzata e parte comune descritta nel \autoref{chap:progettazione}, i flussi sono due: il workflow di normalizzazione, specifico del cliente, e il workflow comune di validazione e costruzione delle border.
+
+Il \textbf{workflow di normalizzazione} riceve un chunk CSV con i relativi metadati, ne traduce i valori nel formato canonico e li scrive nella tabella di staging. Lavora un chunk per chiamata: registra l'avvenuta ricezione (\texttt{RECEIVED}), normalizza e, quando rileva di aver elaborato l'ultimo chunk, porta la run in \texttt{NORMALIZED} e invoca il webhook del workflow comune per avviare la validazione.
+
+Il \textbf{workflow comune} coordina in sequenza i due endpoint interni del backend dedicati alla validazione e alla costruzione delle border (descritti nella \autoref{subsec:endpoint-rest}), invocati tramite due nodi HTTP Request. Imposta la run in \texttt{VALIDATING} e chiama l'endpoint di validazione, che registra gli errori di validazione, aggiorna i contatori della run e porta la run in \texttt{VALIDATED}, oppure in \texttt{FAILED\_VALIDATION} se nessuna riga è valida. Se esistono righe valide, passa la run in \texttt{LOADING\_BORDER} e chiama l'endpoint di costruzione delle border, che popola le tabelle border e ne fissa l'esito (\texttt{BORDER\_LOADED}, \texttt{PARTIAL\_SUCCESS} o \texttt{FAILED\_VALIDATION}). È lo stesso workflow rilanciato dall'endpoint di ri-validazione dopo le correzioni. Il caricamento delle tabelle boder in database non passa invece da n8n, ma viene eseguito dal backend (\autoref{sec:caricamento-finale}).
+
+I nodi dei due workflow scrivono eventi di processo in una tabella dedicata, che alimenta la timeline mostrata nel frontend, riportando all'utente il flusso di stati della \autoref{fig:flusso-elaborazione} anche per le run ancora in corso.
 
 % ---------------------------------------------------------------
 \section{Backend}
@@ -30,10 +43,12 @@ Le variabili d'ambiente del backend (URL del database, URL dei webhook n8n, dire
 \subsection{Gli endpoint REST}
 \label{subsec:endpoint-rest}
 
-I principi di progettazione dell'API sono stati discussi nella \autoref{sec:api-rest}; questa sezione ne presenta la realizzazione concreta. Il modulo ETL espone quattordici endpoint, montati sotto il prefisso \texttt{/api/v1/etl} e registrati in \texttt{etlRouter.ts} sia come rotte Express sia come percorsi OpenAPI. La \autoref{tab:etl-endpoints} ne riassume verbo, percorso (relativo al prefisso), operazione ed esito in caso di successo.
+I principi di progettazione dell'API sono descritti nella \autoref{sec:api-rest}, questa sezione ne presenta l'implementazione. 
+
+Il modulo ETL espone quindici endpoint sotto il prefisso \texttt{/api/v1/etl}. Ogni endpoint ha due registrazioni distinte: una come rotta Express, che lo rende effettivamente funzionante, e una come percorso OpenAPI, che serve solo a generarne la documentazione. La \autoref{tab:etl-endpoints} ne riassume verbo, percorso (relativo al prefisso), operazione ed esito in caso di successo.
 
 \renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.10\textwidth}|>{\raggedright\arraybackslash}p{0.33\textwidth}|>{\raggedright\arraybackslash}p{0.37\textwidth}|>{\centering\arraybackslash}p{0.06\textwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.10\textwidth}|>{\raggedright\arraybackslash}p{0.33\textwidth}|>{\raggedright\arraybackslash}p{0.33\textwidth}|>{\centering\arraybackslash}p{0.1\textwidth}|}
 \hline
 \rowcolor[gray]{0.9}
 \textbf{Verbo} & \textbf{Path} & \textbf{Operazione} & \textbf{Esito} \\
@@ -44,49 +59,45 @@ I principi di progettazione dell'API sono stati discussi nella \autoref{sec:api-
 \textbf{Verbo} & \textbf{Path} & \textbf{Operazione} & \textbf{Esito} \\
 \hline
 \endhead
-\texttt{POST} & \texttt{/runs} & Caricamento di un file CSV e avvio di una nuova run & 202 \\ \hline
-\texttt{GET} & \texttt{/runs} & Elenco paginato delle run, con filtri & 200 \\ \hline
-\texttt{GET} & \texttt{/runs/\{runId\}} & Dettaglio di una run & 200 \\ \hline
-\texttt{GET} & \texttt{/runs/\{runId\}/errors} & Errori di validazione della run & 200 \\ \hline
-\texttt{GET} & \texttt{/runs/\{runId\}/events} & Timeline degli eventi della run & 200 \\ \hline
-\texttt{GET} & \texttt{/runs/\{runId\}/error-summary} & Riepilogo degli errori aggregati per codice & 200 \\ \hline
-\texttt{GET} & \texttt{/runs/\{runId\}/staging/invalid} & Righe di staging non valide & 200 \\ \hline
-\texttt{PATCH} & \texttt{/runs/\{runId\}/staging/cell} & Correzione di una singola cella & 200 \\ \hline
-\texttt{PATCH} & \texttt{/runs/\{runId\}/staging/bulk} & Correzione massiva per codice di errore & 200 \\ \hline
-\texttt{POST} & \texttt{/runs/\{runId\}/corrections/validate-step} & Ri-validazione di uno step di correzione & 200 \\ \hline
-\texttt{POST} & \texttt{/runs/\{runId\}/revalidate} & Riavvio della validazione & 202 \\ \hline
-\texttt{POST} & \texttt{/runs/\{runId\}/load} & Caricamento dei dati in produzione & 200 \\ \hline
-\texttt{GET} & \texttt{/runs/\{runId\}/load-audit} & Audit tecnico del caricamento finale, per tabella & 200 \\ \hline
-\texttt{GET} & \texttt{/runs/\{runId\}/field-suggestions} & Valori validi suggeriti per un campo & 200 \\ \hline
-\caption{Endpoint REST del modulo ETL (prefisso \texttt{/api/v1/etl})}
+POST & /api/v1/etl/runs & Caricamento di un file CSV e avvio di una nuova run & 202 \\ \hline
+GET & /api/v1/etl/runs & Elenco paginato delle run, con filtri & 200 \\ \hline
+GET & /api/v1/etl/runs/stats & Riepilogo delle run aggregate per stato & 200 \\ \hline
+GET & /api/v1/etl/runs/\{runId\} & Dettaglio di una run & 200 \\ \hline
+GET & /api/v1/etl/runs/\{runId\} \newline /errors & Errori di validazione della run & 200 \\ \hline
+GET & /api/v1/etl/runs/\{runId\} \newline /events & Eventi di processo della run & 200 \\ \hline
+GET & /api/v1/etl/runs/\{runId\} \newline /error-summary & Riepilogo degli errori aggregati per codice errore & 200 \\ \hline
+GET & /api/v1/etl/runs/\{runId\} \newline /staging/invalid & Righe di staging non valide & 200 \\ \hline
+PATCH & /api/v1/etl/runs/\{runId\} \newline /staging/cell & Correzione di una singola cella & 200 \\ \hline
+PATCH & /api/v1/etl/runs/\{runId\} \newline /staging/bulk & Correzione massiva per codice di errore & 200 \\ \hline
+POST & /api/v1/etl/runs/\{runId\} \newline /corrections/validate-step & Ri-validazione di uno step di correzione & 200 \\ \hline
+POST & /api/v1/etl/runs/\{runId\} \newline /revalidate & Riavvio della validazione & 202 \\ \hline
+POST & /api/v1/etl/runs/\{runId\} \newline /load & Caricamento dei dati in produzione & 200 \\ \hline
+GET & /api/v1/etl/runs/\{runId\} \newline /load-audit & Riepilogo tecnico del caricamento finale, per tabella & 200 \\ \hline
+GET & /api/v1/etl/runs/\{runId\} \newline /field-suggestions & Valori validi suggeriti per un campo & 200 \\ \hline
+\caption{Endpoint REST del modulo ETL}
 \label{tab:etl-endpoints}
 \end{longtable}
 
-Gli endpoint che avviano un'elaborazione, ovvero il caricamento di un nuovo file (\texttt{POST /runs}) e il riavvio della validazione (\texttt{POST /runs/\{runId\}/revalidate}), rispondono con \texttt{202 Accepted} e restituiscono il solo identificativo della run con stato \texttt{RECEIVED}, coerentemente con il pattern del job asincrono descritto nella \autoref{sec:api-rest}. Tutti gli altri rispondono \texttt{200 OK}. Gli errori seguono la casistica prevista dal contratto: \texttt{400 Bad Request} per gli input mancanti o malformati (ad esempio un file assente o con estensione diversa da \texttt{.csv}, oppure il parametro \texttt{fieldName} non fornito); \texttt{404 Not Found} quando la run richiesta non esiste; \texttt{409 Conflict} quando si tenta il caricamento in produzione di una run in uno stato non compatibile (ammesso solo da \texttt{BORDER\_LOADED} o \texttt{PARTIAL\_SUCCESS}); \texttt{422 Unprocessable Entity} quando il precheck del caricamento finale rileva problemi di configurazione o di dato, portando la run in \texttt{FAILED\_PRECHECK}; \texttt{500 Internal Server Error} come catch-all di ogni metodo del service, che sul caricamento finale porta anche la run nello stato \texttt{FAILED}.
+Gli endpoint che avviano un'elaborazione, ovvero il caricamento di un nuovo file (\texttt{POST /runs}) e il riavvio della validazione (\texttt{POST /runs/\{runId\}/revalidate}), rispondono con \texttt{202 Accepted} e restituiscono il solo identificativo della run con stato \texttt{RECEIVED}: la risposta segnala la presa in carico, non il completamento, come descritto nella \autoref{sec:api-rest}. Tutti gli altri rispondono \texttt{200 OK}. 
 
-Ai quattordici endpoint pubblici si affiancano due endpoint interni, \texttt{POST /runs/\allowbreak\{runId\}/\allowbreak validate} e \texttt{POST /runs/\allowbreak\{runId\}/\allowbreak populate-border}, non destinati al frontend ma invocati dal workflow comune di n8n: eseguono rispettivamente la validazione e la costruzione delle tabelle border, le due operazioni che in origine erano stored procedure MySQL (\autoref{sec:rimozione-n8n}). Per limitarne l'uso al solo orchestratore, sono protetti da un header segreto condiviso, verificato prima di avviare l'elaborazione.
-
-Le forme di richiesta e risposta sono definite come schemi Zod nel modulo \texttt{etlModel.ts}. Tra i principali: \texttt{EtlRunFilters} per l'elenco paginato, con coercizione numerica dei parametri e \texttt{pageSize} limitato a 100; \texttt{EtlUpdateStagingCell} ed \texttt{EtlBulkUpdateStaging} per le due modalità di correzione; ed \texttt{EtlLoadResult}, che riporta il numero di righe inserite e aggiornate per ciascuna tabella di destinazione.
-
-\subsection{Scostamenti tra contratto e implementazione}
-\label{subsec:scostamenti-api}
-
-L'analisi a posteriori dell'API ha messo in luce tre scostamenti tra il contratto dichiarato e il comportamento effettivo, che vale la pena segnalare in un'ottica di consolidamento futuro.
+Gli errori seguono la casistica prevista dal contratto:
 
 \begin{itemize}
-    \item \textbf{Documentazione OpenAPI parziale} Il builder \texttt{createApiResponse} registra per ogni endpoint il solo status \texttt{200}; gli stati realmente emessi a runtime (\texttt{202}, \texttt{400}, \texttt{404}, \texttt{409}, \texttt{500}) non compaiono nella documentazione generata, che risulta quindi più ottimistica del comportamento reale.
-    \item \textbf{Validazione degli input non protetta} Le chiamate a \texttt{.parse()} di Zod nel controller non sono racchiuse in un blocco \texttt{try/catch} e, in assenza di un middleware di gestione centralizzata degli errori per questo modulo, un input non valido genera un'eccezione non gestita anziché un \texttt{400 Bad Request} pulito.
-    \item \textbf{Mappatura del conflitto inutilizzata} La traduzione di un \texttt{UniqueConstraintError} di Sequelize in \texttt{409 Conflict}, prevista in \texttt{ServiceResponse.failure}, non viene mai esercitata nel modulo ETL, poiché gli errori applicativi non propagano l'errore originale; l'unico \texttt{409} effettivamente prodotto è quello esplicito del caricamento in produzione su stato incompatibile.
+    \item \texttt{400 Bad Request}: input mancanti o malformati (ad esempio un file assente oppure un parametro obbligatorio non fornito);
+    \item \texttt{404 Not Found}: la run richiesta non esiste;
+    \item \texttt{409 Conflict}: si tenta il caricamento in produzione di una run che non si trova in \texttt{BORDER\_LOADED}, l'unico stato da cui il caricamento è ammesso;
+    \item \texttt{422 Unprocessable Entity}: il precheck del caricamento finale rileva problemi di configurazione o di dato, portando la run in \texttt{FAILED\_PRECHECK};
+    \item \texttt{500 Internal Server Error}: qualsiasi eccezione non gestita nel service; se si verifica durante il caricamento finale, porta anche la run nello stato \texttt{FAILED}.
 \end{itemize}
 
-Nessuno di questi punti compromette il funzionamento nominale del sistema, ma ciascuno rappresenta un intervento mirato per allineare pienamente il contratto pubblicato al comportamento reale.
+Ai quindici endpoint pubblici si affiancano due endpoint interni, \texttt{POST /runs/\allowbreak\{runId\}/\allowbreak validate} e \texttt{POST /runs/\allowbreak\{runId\}/\allowbreak populate-border}, non destinati al frontend ma invocati dal workflow comune di n8n (\autoref{sec:n8n-impl}): eseguono rispettivamente la validazione e la costruzione delle tabelle border. Per impedire che vengano chiamati da chiunque non sia n8n, ogni richiesta deve contenere un header con un valore segreto conosciuto solo dal backend e da n8n: il backend lo controlla prima di eseguire la richiesta e la rifiuta se non corrisponde.
 
 \subsection{Parsing e chunking del CSV}
 \label{subsec:csv-parsing}
 
-Una delle prime scelte implementative riguarda il modo in cui il file CSV viene trasmesso a n8n. Inviare l'intero file come singola richiesta HTTP avrebbe due problemi: i timeout su file di grandi dimensioni e l'impossibilità di parallelizzare l'elaborazione. La soluzione adottata divide il file in chunk di dimensione configurabile tramite il parametro \texttt{CSV\_CHUNK\_SIZE} (impostato come variabile d'ambiente), ognuno inviato come richiesta HTTP separata al webhook n8n.
+Una delle prime scelte implementative riguarda il modo in cui il file CSV viene trasmesso a n8n. Inviare l'intero file come singola richiesta HTTP avrebbe avuto due problemi: i timeout su file di grandi dimensioni e l'impossibilità di parallelizzare l'elaborazione. La soluzione adottata divide il file in chunk di dimensione configurabile tramite una variabile d'ambiente, ognuno inviato come richiesta HTTP separata al webhook n8n. A seguito di test con file di diverse righe e dimensioni il valore ottimale è stato fissato a 15.000 righe per chunk, che consente di elaborare file superiori a 100.000 righe senza superare i timeout di n8n e senza saturare la memoria del backend.
 
-Il parsing è implementato manualmente anziché delegato a una libreria esterna. La ragione è una limitazione comune nei file CSV reali: un valore può contenere virgole o caratteri di a-capo all'interno di virgolette, e una semplice suddivisione per \texttt{\textbackslash n} produrrebbe righe spezzate. La funzione \texttt{splitCsvRecords}, mostrata nel \autoref{listing:split-csv}, scorre il testo carattere per carattere tenendo traccia dello stato ``dentro le virgolette'' e gestendo anche il caso della virgoletta doppia escapata (\texttt{""}).
+Il parsing è implementato manualmente anziché delegato a una libreria esterna. La ragione è una limitazione comune nei file: un valore può contenere virgole o caratteri di a-capo all'interno di virgolette, e una semplice suddivisione per \texttt{\textbackslash n} produrrebbe righe spezzate. La funzione \texttt{splitCsvRecords}, mostrata nel \autoref{listing:split-csv}, scorre il testo carattere per carattere tenendo traccia dello stato dentro le virgolette e gestendo anche il caso della virgoletta doppia escapata (\texttt{""}).
 
 \begin{listing}[H]
 \begin{minted}{typescript}
@@ -118,131 +129,44 @@ function splitCsvRecords(csvText: string): string[] {
     return records;
 }
 \end{minted}
-\caption{Funzione \texttt{splitCsvRecords}: parsing CSV con gestione delle virgolette}
+\caption{Funzione per il parsing CSV con gestione delle virgolette}
 \label{listing:split-csv}
 \end{listing}
 
-La funzione \texttt{buildCsvChunks} utilizza \texttt{splitCsvRecords} per separare le righe, antepone l'header a ogni chunk e restituisce i metadati di posizione (\texttt{dataRowOffset}) che n8n usa per assegnare il \texttt{source\_row\_number} corretto a ogni riga, indipendentemente dal chunk in cui è contenuta.
+Un'altra funzione utilizza \texttt{splitCsvRecords} per separare le righe, antepone l'header a ogni chunk e restituisce dei metadati di posizione che n8n usa per assegnare il numero di riga corretto a ogni riga, indipendentemente dal chunk in cui è contenuta.
 
-\subsection{Il service layer}
+\subsection{Service layer}
 \label{subsec:service}
 
-\texttt{EtlService} è il cuore della logica applicativa. Ogni metodo pubblico segue lo stesso schema: invoca il repository appropriato, avvolge il risultato in un \texttt{ServiceResponse} e restituisce al controller solo questo wrapper, mai eccezioni raw. Questo garantisce che qualsiasi errore di database o di rete sia sempre tradotto in una risposta HTTP coerente, senza logica di gestione degli errori dispersa nei controller.
+\texttt{EtlService} contiene la logica applicativa: ogni metodo pubblico invoca il repository appropriato e restituisce il risultato in un \texttt{ServiceResponse}, secondo lo schema descritto nella \autoref{sec:arch-backend}.
 
-Il metodo \texttt{uploadCsv} fa da punto di integrazione con n8n: prima salva il file originale su disco nella directory \texttt{ETL\_UPLOAD\_DIR}, poi costruisce e invia i chunk al webhook. Salvare il file prima di contattare n8n garantisce che il dato originale sia sempre recuperabile anche se n8n non è raggiungibile in quel momento.
+Un metodo (\texttt{uploadCsv}) fa da punto di integrazione con n8n: prima salva il file originale su disco in una directory dedicata, poi costruisce e invia i chunk al webhook. Salvare il file prima di contattare n8n permette di fare in modo che il dato originale sia sempre recuperabile anche se n8n non è raggiungibile in quel momento.
 
-Il metodo \texttt{revalidateRun} coordina la ri-validazione in due passi: chiama prima \texttt{resetRunForRevalidation}, che cancella gli errori precedenti, riporta le righe a \texttt{PENDING} e imposta lo stato della run a \texttt{VALIDATING}, poi invia la richiesta al webhook n8n. Questa sequenza garantisce che il frontend non veda mai uno stato intermedio incoerente tra vecchi errori e un processo di validazione appena avviato.
+Il metodo \texttt{revalidateRun} esegue il reset in un'unica transazione: cancella gli errori precedenti, riporta le righe a \texttt{PENDING} e imposta lo stato della run a \texttt{VALIDATING}. Solo dopo il commit invia la richiesta al webhook n8n, che fa ripartire la validazione da zero. Così il frontend non mostra mai uno stato incoerente, con i vecchi errori ancora visibili mentre la validazione è già ripartita.
 
-\subsection{I repository}
+\subsection{Repository}
 \label{subsec:repository}
 
-Tutti e cinque i repository usano query SQL parametrizzate tramite Sequelize con \texttt{QueryTypes.SELECT} e le transazioni native del driver, senza ricorrere all'API ad alto livello dell'ORM. Questa scelta è motivata dalla natura delle query richieste: join su più tabelle, conversioni \texttt{UUID\_TO\_BIN}/\texttt{BIN\_TO\_UUID}, subquery correlate e istruzioni di aggregazione che sarebbero difficili da esprimere con le API orientate agli oggetti di Sequelize senza perdere leggibilità o controllo sull'esecuzione. Quattro dei repository sono presentati qui di seguito; il quinto, \texttt{EtlLoadRepository}, concentra la logica del caricamento finale in produzione ed è descritto nella \autoref{sec:caricamento-finale}.
+Quattro dei cinque repository accedono al database tramite Sequelize, usando solo query SQL parametrizzate e non le API ad alto livello dell'ORM\@. La scelta dipende dal tipo di query necessarie: join su più tabelle, conversioni, subquery e aggregazioni sono più semplici da scrivere in SQL diretto che con le API a oggetti di Sequelize.
 
-\texttt{EtlStagingRepository} implementa la logica di audit: ogni modifica a una cella di staging, sia singola (\texttt{updateStagingCell}) che massiva (\texttt{bulkUpdateStaging}), viene registrata in \texttt{brd\_items\_stg\_audit} all'interno della stessa transazione dell'update. Per la correzione massiva, i record di audit vengono costruiti con una singola \texttt{INSERT ... VALUES (t1), (t2), ...} per evitare N round-trip al database.
+\texttt{EtlStagingRepository} implementa la logica di audit: ogni modifica a una cella di staging, sia singola che massiva, viene registrata in una tabella di audit dedicata all'interno della stessa transazione dell'update.
 
-\texttt{EtlStagingRepository} espone anche \texttt{getFieldSuggestions}, che recupera i valori validi per i campi con chiave esterna dal database di produzione (ad esempio \texttt{SUPPLIER\_CODE} dalla tabella \texttt{crm01\_subjects}). La logica di confronto del \texttt{company\_id} usa \texttt{LPAD} per gestire la differenza di formato numerico con e senza zeri iniziali, variabile tra le diverse sorgenti dati.
+\texttt{EtlCorrectionRepository} è l'eccezione: non esegue query proprie, ma valida il nome del campo e delega la ri-validazione mirata di un singolo step (\autoref{subsec:validate-step}) al motore di validazione, che riesegue solo la regola interessata sulle righe pertinenti e conta gli errori residui. Restituisce se l'errore è risolto e quanti ne restano, così il wizard nel frontend mostra un feedback preciso.
 
-\texttt{EtlCorrectionRepository} si appoggia al motore di validazione per la ri-validazione mirata di un singolo step (\autoref{subsec:validate-step}): riceve il \texttt{runId}, il \texttt{fieldName} e l'\texttt{errorCode} da rivalutare, riesegue la sola regola interessata sul sottoinsieme di righe pertinente e conta gli errori residui, restituendo il flag \texttt{resolved} e il conteggio \texttt{remainingErrors}, così il wizard nel frontend può mostrare un feedback preciso all'operatore.
-
-La funzione \texttt{assertEditableField} traduce in codice il vincolo progettuale descritto nella \autoref{sec:arch-backend}: viene invocata all'inizio di ogni metodo di scrittura del repository e lancia un'eccezione se il campo richiesto non è presente nella lista \texttt{EDITABLE\_STAGING\_FIELDS}, prima che venga costruita qualsiasi query SQL.
 
 % ---------------------------------------------------------------
-\section{Mapping automatico delle colonne CSV}
-\label{sec:ai-mapping}
-% ---------------------------------------------------------------
-
-I file CSV prodotti dai gestionali dei clienti raramente rispettano un formato uniforme: i nomi delle colonne variano da fornitore a fornitore, cambiano tra versioni del medesimo sistema e spesso presentano abbreviazioni o sigle specifiche del dominio aziendale. Obbligare l'operatore a rinominare manualmente le colonne prima di ogni importazione introduce un passaggio fragile e non ripetibile. Per eliminare questa frizione, la pipeline è stata estesa con un modulo di mapping automatico delle colonne, che traduce gli header del file ricevuto nei cinquantaquattro header canonici attesi dal motore di validazione, prima ancora che la normalizzazione abbia inizio. A differenza delle altre componenti descritte in questo capitolo, il modulo non si limita a tradurre fedelmente una specifica esistente: introduce un livello di interpretazione semantica del dato, e per questo è stato progettato con un'attenzione particolare alla possibilità di sbagliare e di correggersi, sia in modo automatico (tramite lo storico e i fallback), sia con l'intervento dell'operatore.
-
-\subsection{Il problema dell'eterogeneità degli header}
-\label{subsec:ai-mapping-problema}
-
-Il motore di validazione e la tabella di staging si aspettano un insieme fisso di cinquantaquattro colonne (da \texttt{SEASON\_CODE} a \texttt{ITEM\_PRICE\_VEN}), di cui otto sono obbligatorie per avviare l'importazione: \texttt{SEASON\_CODE}, \texttt{YEAR}, \texttt{BRAND\_CODE}, \texttt{SUPPLIER\_CODE}, \texttt{ITEM\_SUPPLIER}, \texttt{ITEM\_CODE}, \texttt{ITEM\_DESCRIPTION\_IT} e \texttt{SHOP\_DESCRIPTION\_IT}. Un file proveniente da un sistema esterno potrebbe invece avere colonne come \texttt{COD\_STAGIONE}, \texttt{ARTICOLO\_FORNITORE}, \texttt{DESCR\_NEGOZIO}, oppure usare sigle ambigue o invertite rispetto al significato atteso. Per irrobustire lo sviluppo sono stati costruiti file di test deliberatamente ``fuorvianti'' (\texttt{ai\_mapping\_test\_header\_ambigui\_rumore\_ok.csv}, \texttt{ai\_mapping\_test\_header\_fuorvianti\_invertite\_ok.csv}), con header che invertono il significato consueto di due colonne o introducono nomi rumorosi, per verificare che il sistema non si lasci ingannare da una somiglianza lessicale superficiale. Il modulo di mapping ha il compito di costruire, per ogni file in ingresso, una corrispondenza \texttt{colonna sorgente $\rightarrow$ colonna canonica} e di riscrivere il CSV con gli header attesi, in modo che il resto della pipeline rimanga invariato e ignaro della provenienza del dato.
-
-\subsection{Strategia di risoluzione a più livelli}
-\label{subsec:ai-mapping-strategia}
-
-Il componente centrale è \texttt{EtlColumnMappingService}, che implementa una strategia di risoluzione a quattro livelli in cascata, mostrata in \autoref{listing:mapping-strategy}. I primi tre vengono tentati in sequenza in fase di analisi del file; il quarto (manuale) è avviato esplicitamente dall'operatore quando i precedenti non danno un risultato pienamente affidabile.
-
-\begin{listing}[H]
-\begin{minted}{typescript}
-// 0. Manuale: l'operatore ha confermato/corretto un mapping proposto
-if (input.manualMapping) {
-    const v = this.validateMappingObject(input.manualMapping, sourceHeaders, sampleRows);
-    if (!v.ok) throw new Error(v.reason);
-    return { mappingSource: "MANUAL", mapping: v.mapping, /* ... */ };
-}
-// 1. Identity: gli header sono già canonici
-if (this.isAlreadyCanonical(sourceHeaders)) {
-    return { mappingSource: "IDENTITY", mapping: buildIdentityMap(sourceHeaders) };
-}
-// 2. History: esiste un mapping salvato e ancora compatibile
-const cached = await this.repository.findActiveMapping(headerHash, companyId);
-if (cached && this.validateMappingObject(cached.mapping, sourceHeaders, sampleRows).ok) {
-    return { mappingSource: "HISTORY", mapping: cached.mapping };
-}
-// 3. AI: chiamata a Gemini, poi persistenza del risultato
-const aiResult = await this.provider.resolveMapping(sourceHeaders, sampleRows);
-return { mappingSource: "AI", mapping: aiResult.mapping };
-\end{minted}
-\caption{Strategia di risoluzione del mapping a più livelli}
-\label{listing:mapping-strategy}
-\end{listing}
-
-Un dettaglio progettuale degno di nota è che la stessa funzione di validazione, \texttt{validateMappingObject}, è riutilizzata per tutte e tre le fonti non identitarie (storico, AI, manuale): verifica che ogni colonna sorgente citata esista davvero nel file corrente, che non vi siano target canonici duplicati, e che tutti gli otto campi obbligatori (\texttt{ETL\_REQUIRED\_MAPPING\_HEADERS}) risultino assegnati. Centralizzare questo controllo evita che un mapping costruito da una fonte diversa dall'AI possa eludere le stesse garanzie semantiche.
-
-Il \textbf{livello IDENTITY} confronta, dopo normalizzazione (maiuscolo, rimozione di caratteri non alfanumerici, gestione del BOM UTF-8), gli header del file con i nomi canonici: se coincidono posizionalmente, il mapping è l'identità e non è necessario alcun accesso al database né all'IA.
-
-Il \textbf{livello HISTORY} calcola un hash SHA-256 degli header normalizzati e lo usa come chiave per cercare nella tabella \texttt{brd\_etl\_column\_mappings} un mapping già validato in precedenza. La normalizzazione tecnica volutamente non distingue due CSV con header lessicalmente diversi ma normalizzati allo stesso modo: se la validazione semantica sul contenuto fallisce, il mapping storico viene comunque scartato e l'AI ne genera uno specifico, evitando falsi riusi.
-
-Il \textbf{livello AI} delega la risoluzione a Gemini quando nessuno dei livelli precedenti produce un mapping valido.
-
-\subsection{Integrazione con Gemini}
-\label{subsec:ai-mapping-gemini}
-
-La classe \texttt{GeminiColumnMappingProvider} implementa l'interfaccia \texttt{ColumnMappingProvider} e incapsula tutta la logica di comunicazione con l'API di Google, tramite la sola \texttt{fetch} nativa di Node.js, senza dipendere da alcun SDK aggiuntivo. La chiamata avviene all'endpoint REST \texttt{generativelanguage.googleapis.com/v1beta/models/\{model\}:\allowbreak generateContent}, con \texttt{temperature~=~0} per ottenere risposte deterministiche e \texttt{responseMimeType~=~"application/json"} per ricevere direttamente un oggetto JSON senza dover analizzare del testo libero. Un timeout configurabile (default: 15 secondi) delimita l'attesa massima.
-
-Il prompt inviato al modello è strutturato in quattro parti: un contesto di sistema che descrive il compito e disambigua i casi più insidiosi (la differenza tra \texttt{SUPPLIER\_CODE}, identificativo del fornitore, e \texttt{ITEM\_SUPPLIER}, codice che il fornitore assegna all'articolo nel proprio sistema; il fatto che \texttt{SEASON} è un indice numerico da 1 a 4 e non una stringa testuale); gli header del file sorgente, in forma originale e normalizzata, accompagnati da un campione di righe di dato non vuote; l'elenco degli header canonici disponibili con l'indicazione di quelli obbligatori; e il formato JSON atteso in risposta, con i campi \texttt{mapping}, \texttt{unmappedSourceColumns}, \texttt{missingRequiredCanonicalHeaders}, \texttt{warnings} e il flag booleano \texttt{processable}.
-
-Durante lo sviluppo sono stati affrontati alcuni problemi non banali nell'estrazione del campione: righe iniziali vuote o sparse venivano incluse nel sample passato all'AI, indebolendo la qualità delle inferenze; il problema è stato risolto filtrando le righe con tutti i valori vuoti prima di costruire il campione, mantenendo invariata la gestione del CSV quotato con interruzioni di riga interne ai campi, già garantita da \texttt{splitCsvRecords}.
-
-\subsection{Persistenza e invalidazione dello storico}
-\label{subsec:ai-mapping-cache}
-
-Ogni mapping accettato (generato dall'IA oppure confermato dall'operatore) viene salvato in \texttt{brd\_etl\_column\_mappings}, con l'hash degli header, l'array degli header sorgenti originali, il mapping in formato JSON, il provider e il modello (\texttt{"gemini"}/\texttt{gemini-2.5-flash} oppure \texttt{"MANUAL"}/\texttt{"USER\_CONFIRMED"} per i mapping corretti a mano), un \texttt{sample\_signature} per la validazione semantica futura, e lo stato (\texttt{ACTIVE}, \texttt{OBSOLETE}). Una decisione progettuale esplicita è stata quella di non salvare nella stessa tabella i tentativi falliti: un errore di mapping resta visibile soltanto nella timeline degli eventi della run (\texttt{COLUMN\_MAPPING\_AI\_FAILED}), così che la tabella dello storico contenga solo mapping realmente utilizzabili.
-
-Quando viene salvato un nuovo mapping per lo stesso hash, il record precedente viene portato in \texttt{OBSOLETE} tramite \texttt{replaceActiveMapping}, in un'unica transazione, garantendo che per ogni combinazione di tenant e hash sia sempre attivo al più un mapping.
-
-\subsection{Anteprima e conferma umana del mapping}
-\label{subsec:ai-mapping-conferma}
-
-La parte più recente e architetturalmente più interessante del modulo riguarda il momento in cui il mapping proposto dall'AI viene mostrato all'operatore prima che l'importazione abbia effettivamente inizio, invertendo il principio per cui finora ogni passaggio della pipeline procedeva in modo automatico fino al primo errore bloccante.
-
-Un nuovo endpoint, \texttt{POST /api/v1/etl/mapping-preview}, esegue la stessa risoluzione del mapping usata dall'upload reale, ma con il flag \texttt{persistResolvedMapping: false}: la risposta restituisce all'operatore l'origine del mapping (\texttt{IDENTITY}, \texttt{HISTORY} o \texttt{AI}), la corrispondenza proposta, l'elenco completo degli header canonici disponibili e di quelli obbligatori, e, per ciascuna colonna del file, fino a tre valori di esempio estratti dalle prime righe non vuote (\texttt{sourceHeaderSamples}). Si tratta di una chiamata puramente di analisi: nessuna riga viene scritta in \texttt{brd\_etl\_column\_mappings} né nello storico delle run, perché in questa fase l'importazione non è stata ancora avviata. Questa separazione tra analisi e persistenza ha richiesto una correzione in corso d'opera: nelle prime versioni la sola chiamata di preview generava già una riga storica, inquinando la cache con mapping che l'operatore non aveva ancora confermato.
-
-Sul frontend, il componente \texttt{EtlMappingConfirmDialog} interviene solo quando il mapping proposto proviene dall'IA (i casi \texttt{IDENTITY} e \texttt{HISTORY}, già verificati o già usati con successo, procedono senza richiedere conferma). Il dialogo presenta una tabella con una riga per ciascuna colonna del file sorgente: una select permette di assegnare o correggere il target canonico, un badge segnala se la colonna era stata mappata dall'AI, esclusa dall'AI (evidenziata in ambra) oppure resa duplicata da una modifica manuale (evidenziata in rosso), e ogni riga è espandibile per mostrare i tre valori di esempio della colonna, utili all'operatore per decidere senza dover aprire il file originale. Il pulsante di conferma resta disabilitato finché esistono target duplicati o campi obbligatori non assegnati, replicando lato client gli stessi vincoli imposti dal backend.
-
-Alla conferma, il mapping (eventualmente corretto a mano) viene serializzato e inviato come campo \texttt{mappingOverride} nella richiesta multipart di \texttt{POST /runs}. Il backend non si fida ciecamente della correzione ricevuta dal client: la rivalida con la medesima \texttt{validateMappingObject} usata per gli altri livelli, e solo se supera il controllo la persiste con provider \texttt{MANUAL}, in modo che la correzione dell'operatore diventi essa stessa parte dello storico riutilizzabile per i caricamenti successivi con lo stesso schema di file. Il livello manuale chiude così il cerchio della strategia a cascata descritta in \autoref{subsec:ai-mapping-strategia}: un errore dell'AI non si ripete a ogni importazione, perché la prima correzione umana lo trasforma in un mapping storico affidabile.
-
-\subsection{Riscrittura del CSV e integrazione nel flusso di upload}
-\label{subsec:ai-mapping-riscrittura}
-
-Una volta risolto il mapping (da uno qualunque dei quattro livelli), la funzione \texttt{rewriteCsvToCanonicalShape} lo applica all'intero file: legge gli header originali, costruisce la riga di intestazione canonica nell'ordine atteso, e riscrive ogni riga di dato rimappando le colonne nella posizione corretta e lasciando vuote quelle non presenti nel file sorgente. Il risultato viene salvato come \texttt{mapped.csv} accanto al file originale (\texttt{original.csv}), che viene sempre conservato per consentire la tracciabilità del dato grezzo.
-
-L'integrazione nel flusso di upload avviene in \texttt{EtlService.uploadCsv} prima ancora dell'invio dei chunk al workflow di normalizzazione. L'esito del mapping viene registrato nella timeline degli eventi della run (\texttt{brd\_integration\_run\_events}) con uno tra \texttt{COLUMN\_MAPPING\_HISTORY\_HIT}, \texttt{COLUMN\_MAPPING\_AI\_SUCCESS} e, per il nuovo livello manuale, \texttt{COLUMN\_MAPPING\_MANUAL\_CONFIRMED}, così che l'operatore possa verificare nel pannello di dettaglio non solo se il mapping è stato dedotto dall'IA o recuperato dalla cronologia, ma anche se è stato corretto a mano. In caso di errore nella fase di mapping (timeout di Gemini, risposta non valida, campi obbligatori non trovati, correzione manuale incompleta), la run viene portata in stato di fallimento immediatamente, prima di contattare n8n, con un messaggio diagnostico che indica la causa specifica del problema.
-
-% ---------------------------------------------------------------
-\section{Il motore di validazione}
+\section{Validazione dei dati}
 \label{sec:validazione}
 % ---------------------------------------------------------------
 
-La validazione dei dati è realizzata nel backend in TypeScript (\texttt{EtlValidationEngine}), invocata via HTTP dal workflow comune di n8n. Le regole sono definite separatamente dal motore che le esegue (\texttt{etlValidationRules.ts}): ogni regola è così un'unità isolata, leggibile e coperta da test, indipendente dall'infrastruttura di orchestrazione.
+La validazione dei dati è realizzata nel backend in TypeScript ed è invocata via HTTP dal workflow comune di n8n. Le regole sono definite in un modulo separato da quello che le esegue, così ogni regola resta un'unità isolata, leggibile e coperta da test, senza dipendere dall'infrastruttura di orchestrazione.
 
 Il metodo \texttt{validateRun} esegue la validazione completa in tre passate, una per ciascuna classe di regole, distinte in base ai dati di cui hanno bisogno:
 
 \begin{itemize}
-    \item \textbf{per-row}: la regola si decide guardando la singola riga (obbligatorietà, formati, valori a dominio chiuso, coerenza tra livelli gerarchici, di attributo e dimensionali). Il motore carica le righe della run e applica a ciascuna \texttt{validateRowInMemory};
-    \item \textbf{cross-row}: la regola confronta più righe dello stesso file (unicità e coerenza interne). \texttt{validateCrossRow} costruisce mappe in memoria (ad esempio barcode $\rightarrow$ insieme dei codici articolo) per individuare in un solo passaggio duplicati e conflitti;
-    \item \textbf{lookup}: la regola confronta un valore con un'anagrafica del gestionale. Il motore risolve il site di riferimento, carica una sola volta gli insiemi delle anagrafiche (fornitori, codici IVA, tipi di barcode, gruppi dimensionali) in strutture \texttt{Set}, in parallelo con \texttt{Promise.all}, e applica \texttt{validateRowWithLookups}.
+    \item \textbf{per-row}: la regola si decide guardando la singola riga (obbligatorietà, formati, valori a dominio chiuso, coerenza tra livelli gerarchici, di attributo e dimensionali). Il motore carica le righe della run e applica a ciascuna le regole di questa classe;
+    \item \textbf{cross-row}: la regola confronta più righe dello stesso file (unicità e coerenza interne). Il motore costruisce mappe in memoria (ad esempio barcode $\rightarrow$ insieme dei codici articolo) per individuare in un solo passaggio duplicati e conflitti;
+    \item \textbf{lookup}: la regola confronta un valore con un'anagrafica del gestionale. Il motore risolve il site di riferimento, carica una sola volta gli insiemi delle anagrafiche (fornitori, codici IVA, tipi di barcode, gruppi dimensionali) in strutture \texttt{Set}, in parallelo con \texttt{Promise.all}, e applica le regole di lookup.
 \end{itemize}
 
 L'uso di \texttt{Set} per i confronti di lookup porta ogni verifica a costo costante e mantiene l'intero processo a complessità lineare nel numero di righe, condizione necessaria per reggere file fino a centomila righe. Il \autoref{listing:validate-rule} mostra il pattern di una regola per-row su un campo a dominio chiuso (il campo \texttt{SEASON} ammette solo i valori da 1 a 4).
@@ -269,29 +193,51 @@ function checkSeason(row: StagingRow): ValidationError | null {
 \label{listing:validate-rule}
 \end{listing}
 
-All'avvio la validazione esegue un \emph{reset idempotente} (cancella gli errori della run e riporta tutte le righe a \texttt{validation\_status = 'PENDING'}), così da poter essere rieseguita senza residui dopo ogni correzione. Seguono le decine di regole, raggruppabili in famiglie:
+All'avvio la validazione esegue un \emph{reset idempotente} (cancella gli errori della run e riporta tutte le righe allo stato \texttt{PENDING}), così da poter essere rieseguita senza residui dopo ogni correzione. Seguono le decine di regole, raggruppabili in famiglie:
 
 \begin{itemize}
     \item \textbf{campi obbligatori} (\texttt{\_REQUIRED}): presenza dei campi non nulli (codice articolo, descrizioni, stagione, marca, fornitore, barcode, \dots);
     \item \textbf{dominio e formato} (\texttt{\_INVALID}, \texttt{\_TOO\_LONG}, \texttt{NEGATIVE\_\dots}): valori ammessi (\texttt{SEASON} 1--4, \texttt{MAIN} T/F), intervallo dell'anno (1900--2100), lunghezza massima della descrizione shop (30 caratteri), prezzi non negativi;
     \item \textbf{unicità e conflitti interni al file} (\texttt{\_DUPLICATED}, \texttt{\_CONFLICT}): uno stesso barcode associato a più articoli, oppure uno stesso codice (marca, stagione) con descrizioni o valori discordi tra righe diverse;
     \item \textbf{coerenza padre-figlio} (\texttt{\_WITHOUT\_}): un livello gerarchico o di attributo $N$ richiede la presenza del livello $N\!-\!1$, e una descrizione di livello richiede il relativo codice; le dieci profondità sono verificate in un'unica passata sulla riga;
-    \item \textbf{riferimenti esterni} (\texttt{\_NOT\_FOUND}): fornitore, codice IVA e tipo di barcode devono esistere nelle tabelle del gestionale (\texttt{crm01\_subjects}, \texttt{ini36\_vats}, \texttt{ini02\_barcode\_types}).
+    \item \textbf{riferimenti esterni} (\texttt{\_NOT\_FOUND}): fornitore, codice IVA e tipo di barcode devono esistere nelle tabelle del gestionale.
 \end{itemize}
 
-I controlli sui riferimenti esterni devono confrontare codici provenienti da sorgenti eterogenee: per il \texttt{company\_id} il motore accetta sia il formato esatto sia quello normalizzato a cinque cifre (con un padding a sinistra di zeri, così che \texttt{584} corrisponda a \texttt{00584}), e per il codice IVA tollera la presenza di decimali nulli. Conclusi i controlli, il motore marca come \texttt{INVALID} ogni riga che ha almeno un errore di severità \texttt{ERROR} e come \texttt{VALID} le rimanenti, quindi aggiorna i contatori della run (\texttt{total\_rows}, \texttt{valid\_rows}, \texttt{invalid\_rows}, \texttt{warning\_count}) e ne imposta lo stato a \texttt{VALIDATED} o, se nessuna riga è valida, a \texttt{FAILED\_VALIDATION}.
+I controlli sui riferimenti esterni devono confrontare codici provenienti da sorgenti eterogenee: per il \texttt{company\_id} il motore accetta sia il formato esatto sia quello normalizzato a cinque cifre (con un padding a sinistra di zeri, così che \texttt{584} corrisponda a \texttt{00584}), e per il codice IVA tollera la presenza di decimali nulli. Conclusi i controlli, il motore marca come \texttt{INVALID} ogni riga che ha almeno un errore di severità \texttt{ERROR} e come \texttt{VALID} le rimanenti, quindi aggiorna i contatori della run e ne imposta lo stato a \texttt{VALIDATED} o, se nessuna riga è valida, a \texttt{FAILED\_VALIDATION}.
 
-\subsection{La validazione mirata per il wizard}
+\subsection{Validazione mirata per il wizard}
 \label{subsec:validate-step}
 
-Rieseguire l'intera validazione a ogni singola correzione sarebbe inutilmente costoso. Per questo il motore espone una variante mirata, \texttt{validateCorrectionStep}, che riceve un codice di errore e ricontrolla \emph{solo} ciò che serve. È la funzione \texttt{classifyErrorCode} a determinare la classe del codice e quindi l'insieme di righe da rivalutare: per le regole cross-row va ripercorso l'intero file (un duplicato dipende dall'insieme), mentre per quelle per-row e di lookup bastano le sole righe corrette. Il motore cancella gli errori del passo, riesegue il solo validatore pertinente filtrando per codice (ed eventualmente per campo), reinserisce gli errori residui, aggiorna lo stato delle righe e ricalcola i contatori. Restituisce infine la coppia \texttt{\{ resolved, remainingErrors \}}, che alimenta la validazione passo-passo del wizard di correzione (\autoref{subsec:wizard}): quando l'operatore conferma uno step, ottiene un riscontro immediato sul fatto che sia risolto.
+Rieseguire l'intera validazione a ogni singola correzione sarebbe inutilmente costoso. Per questo il motore espone una variante mirata, \texttt{validateCorrectionStep}, che riceve un codice di errore e ricontrolla \emph{solo} ciò che serve. Una funzione dedicata determina la classe del codice e quindi l'insieme di righe da rivalutare: per le regole cross-row va ripercorso l'intero file (un duplicato dipende dall'insieme), mentre per quelle per-row e di lookup bastano le sole righe corrette. Il motore cancella gli errori del passo, riesegue il solo validatore pertinente filtrando per codice (ed eventualmente per campo), reinserisce gli errori residui, aggiorna lo stato delle righe e ricalcola i contatori. Restituisce infine se l'errore risulta risolto e quanti errori restano, alimentando la validazione passo-passo del wizard di correzione (\autoref{subsec:wizard}): quando l'utente conferma uno step, ottiene un riscontro immediato sul fatto che sia risolto.
+
+\texttt{validateCorrectionStep} e \texttt{revalidateRun} (\autoref{subsec:service}) sono due strategie di ri-validazione con scopo e meccanismo diversi, riassunte nella \autoref{tab:revalidation-strategies}: le correzioni puntuali restano sincrone e in-process, senza round-trip verso n8n, mentre il reset completo torna a passare per l'orchestratore esterno, probabilmente perché la validazione integrale della run è costosa e viene trattata come un job asincrono tracciato da n8n piuttosto che come una chiamata sincrona bloccante nell'API.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.18\textwidth}|>{\raggedright\arraybackslash}p{0.36\textwidth}|>{\raggedright\arraybackslash}p{0.36\textwidth}|}
+\hline
+\rowcolor[gray]{0.9}
+ & \textbf{\texttt{validateCorrectionStep}} & \textbf{\texttt{revalidateRun}} \\
+\hline
+Scopo & Correzione mirata di un singolo errore/regola & Reset completo della run \\
+\hline
+Esecuzione & In-process nel motore di validazione & Delegata a n8n via webhook \\
+\hline
+Stato righe risultante & VALID/INVALID calcolato subito & PENDING (la validazione riparte da zero in n8n) \\
+\hline
+Quando si usa & Wizard di correzione, dopo la modifica di una cella & Per rivalidare tutto, ad esempio dopo correzioni massive o modifiche ai dati di riferimento \\
+\hline
+\end{tabular}
+\caption{Le due strategie di ri-validazione a confronto}
+\label{tab:revalidation-strategies}
+\end{table}
 
 % ---------------------------------------------------------------
-\section{La costruzione delle tabelle border}
+\section{Costruzione delle tabelle border}
 \label{sec:border}
 % ---------------------------------------------------------------
 
-Superata la validazione, il workflow comune richiama un secondo endpoint del backend (\texttt{ensureBorderTablesPopulated}, in \texttt{EtlLoadRepository}), che traduce la tabella di staging piatta nelle nove tabelle border normalizzate. La logica non è più affidata a una stored procedure: è il backend a eseguire una sequenza di istruzioni \texttt{DELETE} + \texttt{INSERT \dots SELECT} esplicite, racchiuse in un'unica transazione e ripetibili a ogni ri-validazione: prima svuota le border della run, poi le ripopola a partire dalle sole righe in stato \texttt{VALID}.
+Superata la validazione, il workflow comune richiama un secondo endpoint del backend, implementato in \texttt{EtlLoadRepository}, che traduce la tabella di staging piatta nelle nove tabelle border normalizzate. La logica è eseguita interamente dal backend tramite una sequenza di istruzioni \texttt{DELETE} + \texttt{INSERT \dots SELECT} esplicite, racchiuse in un'unica transazione e ripetibili a ogni ri-validazione: prima svuota le border della run, poi le ripopola a partire dalle sole righe in stato \texttt{VALID}.
 
 Due tecniche ricorrono in queste istruzioni. La prima è la \textbf{deduplica} tramite la funzione analitica \texttt{ROW\_NUMBER() OVER (PARTITION BY \dots)}: poiché la stessa entità (un articolo, un barcode, un fornitore) può comparire su più righe del CSV, si seleziona solo la prima occorrenza di ciascuna chiave. La seconda è l'\textbf{``unpivot''} delle colonne larghe: i dieci livelli di gerarchia (e analogamente quelli di attributo e le dimensioni), distesi in colonne nella tabella di staging, vengono ripiegati in righe tramite una catena di \texttt{UNION ALL}, ricostruendo per ciascun livello il riferimento al padre. Il \autoref{listing:border-unpivot} ne mostra la forma per i primi livelli della gerarchia.
 
@@ -326,7 +272,79 @@ GROUP BY h.run_id, h.company_id, h.level_number,
 \label{listing:border-unpivot}
 \end{listing}
 
-L'ultima istruzione decide l'esito complessivo con un'espressione \texttt{CASE}, in funzione del numero di righe valide e non valide: nessuna riga valida porta la run in \texttt{FAILED\_VALIDATION}; la presenza di righe non valide accanto ad almeno una valida produce \texttt{PARTIAL\_SUCCESS}; se tutte le righe sono valide lo stato diventa \texttt{BORDER\_LOADED}. Nei primi due casi viene anche composto un messaggio esplicativo per l'operatore.
+L'ultima istruzione decide l'esito complessivo con un'espressione \texttt{CASE}, in funzione del numero di righe valide e non valide: nessuna riga valida porta la run in \texttt{FAILED\_VALIDATION}; la presenza di righe non valide accanto ad almeno una valida produce \texttt{PARTIAL\_SUCCESS}; se tutte le righe sono valide lo stato diventa \texttt{BORDER\_LOADED}. Nei primi due casi viene anche composto un messaggio esplicativo per l'utente.
+
+% ---------------------------------------------------------------
+\section{Frontend}
+\label{sec:frontend-impl}
+% ---------------------------------------------------------------
+
+\subsection{Pagina di upload}
+\label{subsec:upload-page}
+
+La pagina di upload implementa una drop zone con gestione drag-and-drop nativa del browser. Prima di inviare qualsiasi dato al server, il componente valida il file lato client verificando l'estensione \texttt{.csv}; in caso di formato non valido viene mostrato un messaggio di errore inline senza alcuna richiesta di rete. Una volta selezionato il file, il componente mostra nome e dimensione in un riquadro di riepilogo. Al click su ``Avvia importazione'', il file viene inviato via \texttt{FormData} al backend; al completamento, l'utente viene reindirizzato automaticamente alla pagina di dettaglio della run appena creata, grazie all'identificativo della run restituito nella risposta.
+
+% [TODO — IMMAGINE: screenshot della pagina di upload con la drop zone e il
+%  riquadro di riepilogo del file selezionato. Salvare in img/Progettazione/ui_upload.png]
+
+\subsection{Lista delle run}
+\label{subsec:run-list}
+
+La pagina delle run carica la lista tramite TanStack Query e la mostra in una tabella PrimeReact con paginazione lato client. I filtri disponibili (stato, nome file e intervallo di date) sono gestiti con un pattern a due stati: un insieme draft contiene i valori mentre l'utente sta ancora digitando, e un insieme applied contiene i valori effettivamente usati per la query. La query viene aggiornata solo quando l'utente conferma i filtri, evitando refetch continui durante la digitazione.
+
+Il filtro per stato è implementato lato client su categorie aggregate (in corso, completati, falliti, parziale), poiché il backend espone gli stati puntuali e la categorizzazione è logica di presentazione. Un caso particolare è \texttt{FAILED\_NORMALIZATION}: non esiste come stato esplicito nel database, ma viene derivato a runtime dall'analisi del messaggio di errore, per distinguere un fallimento in fase di normalizzazione da un generico stato \texttt{FAILED}.
+
+% [TODO — IMMAGINE: screenshot della pagina lista run con tabella, filtri e badge
+%  di stato colorati. Salvare in img/Progettazione/ui_run_list.png]
+
+\subsection{Dettaglio run e polling}
+\label{subsec:run-detail}
+
+La pagina di dettaglio combina due query in polling: una sulla run stessa e una sui suoi errori di validazione. Entrambe vengono aggiornate ogni 3 secondi finché la run si trova in uno stato non terminale; quando raggiunge uno stato terminale, il polling si disattiva automaticamente tramite la funzione \texttt{refetchInterval}, mostrata nel \autoref{listing:polling}.
+
+\begin{listing}[H]
+\begin{minted}{typescript}
+refetchInterval: (query) => {
+    const status = getEffectiveRunStatus(query.state.data?.responseObject);
+    return status && TERMINAL_STATUSES.has(status) ? false : 3000;
+}
+\end{minted}
+\caption{Disattivazione automatica del polling al raggiungimento di uno stato terminale}
+\label{listing:polling}
+\end{listing}
+
+La barra di avanzamento (\texttt{RunProgress}) è un componente visivo che mappa i quattordici stati della run su una sequenza di sei tappe (ricezione, normalizzazione, validazione, costruzione delle border, border pronte, caricamento finale). Il colore di ogni tappa e delle linee connettore varia in base allo stato: verde per completata, blu animato con spinner per in corso, rosso per fallita e arancione per il caso parziale. Questa logica di colorazione è espressa come funzione pura che riceve la tappa e lo stato come input, senza stato interno nel componente.
+
+Gli errori vengono aggregati lato client per tipo (combinando campo, codice di errore, valore non valido e messaggio) e mostrati con un contatore. In questo modo l'utente identifica immediatamente quante righe presentano lo stesso problema senza dover scorrere una lista potenzialmente molto lunga.
+
+Lo stato \texttt{LOAD\_QUEUED} introdotto dalla coda dei caricamenti finali (\autoref{subsec:coda-load}) ha richiesto un'attenzione particolare in questa pagina, perché qui lo stato ``vero'', persistito sul backend, e lo stato mostrato all'utente non coincidono sempre nell'istante esatto in cui cambiano. Due problemi sono stati risolti in particolare. Il primo è una corsa tra la risposta della \texttt{POST /load}, che comunica subito se il caricamento è stato accodato, e il successivo polling dello stato della run, che per qualche secondo può ancora restituire lo stato precedente (\texttt{BORDER\_LOADED}) prima che il valore \texttt{LOAD\_QUEUED} sia leggibile da database: senza correzione, la barra di avanzamento tornerebbe per un istante a una tappa precedente, dando l'impressione di un passo indietro nel flusso. La soluzione è un piccolo stato locale, impostato subito dall'esito della \texttt{POST} e sostituito dal valore reale non appena il polling lo conferma. Il secondo problema riguarda gli stati intermedi attraversati dalla ri-validazione pre-load (\autoref{subsec:preload-gate}): durante l'intera finestra di un caricamento, lo stato persistito della run passa transitoriamente anche per \texttt{VALIDATING}, \texttt{LOADING\_BORDER}, \texttt{BORDER\_LOADED} o \texttt{PARTIAL\_SUCCESS}, che sono fasi reali del gate e non un errore. Senza un filtro, l'interfaccia rifletterebbe questi stati interni riattivando bottoni di correzione e avvisi di righe non valide pensati per un contesto diverso. Un flag derivato, calcolato a partire dallo stato corrente e dall'esito noto della richiesta di caricamento, mantiene quindi un'unica vista coerente per tutta la durata del caricamento, sopprimendo i messaggi legati agli stati interni attraversati. Il caso è un esempio concreto di un problema più generale nei sistemi con stato distribuito tra backend e frontend: lo stato ``vero'', persistito lato server, e lo stato ``mostrato'', ricostruito lato client a partire dal polling e da un esito ottimistico locale, non sono la stessa cosa, e l'interfaccia deve derivare un secondo livello di stato per non esporre all'utente transizioni interne che, dal suo punto di vista, sono solo rumore implementativo.
+
+% [TODO — IMMAGINE: screenshot della pagina di dettaglio run con la barra di
+%  avanzamento, i contatori di righe e la sezione degli errori aggregati.
+%  Salvare in img/Progettazione/ui_run_detail.png]
+
+\subsection{Wizard di correzione}
+\label{subsec:wizard}
+
+Il wizard di correzione è la parte più articolata del frontend. Tutta la logica è centralizzata nell'hook \texttt{useCorrectionWizard}, che calcola gli step e gestisce lo stato; i componenti UI ricevono tutto tramite props e sono privi di stato proprio.
+
+L'hook calcola gli step di correzione a partire dagli errori delle righe di staging: raggruppa gli errori per campo, determina il codice di errore prioritario per ciascun campo (i codici \texttt{\_REQUIRED} hanno priorità massima, i \texttt{\_NOT\_FOUND} media, i conflitti bassa) e ordina gli step secondo un ordine di priorità predefinito tra i campi, che riflette le dipendenze logiche tra di essi (ad esempio \texttt{season\_code} deve essere corretto prima di \texttt{season\_description\_it}).
+
+Per ogni step l'utente dispone di tre modalità di correzione:
+
+\begin{description}
+    \item[\textbf{Correzione individuale}] Modifica una cella per volta tramite un campo di testo inline nella tabella. La modifica viene tenuta in una mappa locale (riga:campo → valore) finché non viene salvata esplicitamente, permettendo di accumulare più modifiche prima di persistere.
+    \item[\textbf{Correzione massiva}] Applica lo stesso valore a tutte le righe visibili, con la possibilità di filtrare per valore corrente. Viene disabilitata per i codici di errore che richiedono un valore unico per riga (ad esempio \texttt{BARCODE\_DUPLICATED\_IN\_FILE}).
+    \item[\textbf{Suggerimenti}] Per i campi con chiave esterna (\texttt{SUPPLIER\_CODE}, \texttt{VAT\_CODE}), il wizard carica dall'API i valori validi presenti nel database di produzione e li propone come opzioni con filtraggio live.
+\end{description}
+
+Un caso a sé sono gli errori di \emph{conflitto} interni al file (lo stesso codice con descrizioni o valori discordi, oppure più fornitori principali per lo stesso articolo). Per questi la correzione massiva libera non è appropriata, perché il problema non è un valore sbagliato ma la \emph{discordanza} tra righe che dovrebbero coincidere: il wizard riconosce questi codici e propone all'utente solo i valori già presenti e coerenti tra le righe interessate, così da allinearle a uno di essi.
+
+Dopo le correzioni, l'utente clicca ``Valida step'': l'hook salva prima i draft non ancora persistiti, poi invoca \texttt{POST /corrections/validate-step} per ogni codice di errore dello step. Se il server risponde che l'errore è risolto, lo step viene marcato come completato e il wizard avanza automaticamente al successivo. Quando tutti gli step sono completati, il wizard mostra il pulsante ``Riavvia validazione'', che invoca \texttt{POST /revalidate} e reindirizza l'utente alla pagina di dettaglio aggiornata.
+
+% [TODO — IMMAGINE: screenshot del wizard di correzione con gli step laterali,
+%  la tabella delle righe con errori e il pannello di correzione.
+%  Salvare in img/Progettazione/ui_wizard.png]
 
 % ---------------------------------------------------------------
 \section{Il caricamento finale in produzione}
@@ -338,12 +356,12 @@ Il caricamento delle tabelle border negli schemi operativi del gestionale è la 
 \subsection{Il precheck non bloccante}
 \label{subsec:precheck}
 
-Prima di scrivere qualsiasi dato, \texttt{runPrecheck} esegue una batteria di controlli di configurazione e di coerenza (tabella border non vuota, copertura dei livelli gerarchici, posizioni degli attributi, gruppi e tipi dimensionali esistenti). La scelta progettuale è di \emph{non} interrompersi al primo problema, ma di raccoglierli tutti e restituirli insieme, così che l'operatore veda il quadro completo invece di scoprire gli ostacoli uno alla volta. Se il precheck rileva almeno un impedimento, la run passa in \texttt{FAILED\_PRECHECK} e l'API risponde \texttt{422} senza aver toccato la produzione.
+Prima di scrivere qualsiasi dato, \texttt{runPrecheck} esegue una batteria di controlli di configurazione e di coerenza (tabella border non vuota, copertura dei livelli gerarchici, posizioni degli attributi, gruppi e tipi dimensionali esistenti). La scelta progettuale è di \emph{non} interrompersi al primo problema, ma di raccoglierli tutti e restituirli insieme, così che l'utente veda il quadro completo invece di scoprire gli ostacoli uno alla volta. Se il precheck rileva almeno un impedimento, la run passa in \texttt{FAILED\_PRECHECK} e l'API risponde \texttt{422} senza aver toccato la produzione.
 
 \subsection{Riserva delle chiavi surrogate}
 \label{subsec:sequenze}
 
-Le tabelle di produzione usano chiavi intere generate da un contatore centralizzato (\texttt{ini21\_global\_sequences}). Prima di ogni inserimento, il metodo \texttt{reserveIds} legge il contatore con un \texttt{SELECT ... FOR UPDATE}, calcola in blocco i nuovi identificativi e riscrive subito il contatore avanzato, come nel \autoref{listing:reserve-ids}.
+Le tabelle di produzione usano chiavi intere generate da un contatore centralizzato (\texttt{ini21\_global\_sequences}). Prima di ogni inserimento, il metodo dedicato alla riserva legge il contatore con un \texttt{SELECT ... FOR UPDATE}, calcola in blocco i nuovi identificativi e riscrive subito il contatore avanzato, come nel \autoref{listing:reserve-ids}.
 
 \begin{listing}[H]
 \begin{minted}{typescript}
@@ -372,9 +390,9 @@ Il \texttt{FOR UPDATE} all'interno della transazione impedisce che due caricamen
 \subsection{Mappe di riferimento e ordine di caricamento}
 \label{subsec:mappe-ordine}
 
-Per tradurre i codici testuali delle border negli identificativi numerici del gestionale, il caricatore costruisce in anticipo alcune \emph{mappe di riferimento}: IVA, tipi di barcode, gruppi dimensionali e (caso più delicato) la catena dei tipi gerarchici. Il metodo \texttt{loadArt07LevelMap} ricostruisce quest'ultima navigando la relazione auto-referenziale di \texttt{art07\_hierarchy\_types} dalla radice verso le foglie e, durante la navigazione, ne verifica la consistenza: deve esistere una sola radice, nessun ciclo e al più un figlio per nodo. Qualsiasi anomalia è trattata come errore di configurazione e blocca il caricamento, perché renderebbe ambigua l'associazione tra i livelli del file e quelli del gestionale.
+Per tradurre i codici testuali delle border negli identificativi numerici del gestionale, il caricatore costruisce in anticipo alcune \emph{mappe di riferimento}: IVA, tipi di barcode, gruppi dimensionali e (caso più delicato) la catena dei tipi gerarchici. Un metodo dedicato ricostruisce quest'ultima navigando la relazione auto-referenziale della tabella dei tipi gerarchici dalla radice verso le foglie e, durante la navigazione, ne verifica la consistenza: deve esistere una sola radice, nessun ciclo e al più un figlio per nodo. Qualsiasi anomalia è trattata come errore di configurazione e blocca il caricamento, perché renderebbe ambigua l'associazione tra i livelli del file e quelli del gestionale.
 
-Le entità vengono poi caricate in un ordine fisso che rispetta le dipendenze referenziali: prima le anagrafiche indipendenti (stagioni, marche, livelli gerarchici e di attributo, livelli dimensionali), poi gli articoli (\texttt{art01}), che vi fanno riferimento, e infine le relazioni che dipendono dagli articoli (fornitori e barcode):
+Le entità vengono poi caricate in un ordine fisso che rispetta le dipendenze referenziali: prima le anagrafiche indipendenti (stagioni, marche, livelli gerarchici e di attributo, livelli dimensionali), poi gli articoli, che vi fanno riferimento, e infine le relazioni che dipendono dagli articoli (fornitori e barcode):
 
 \begin{listing}[H]
 \begin{minted}{typescript}
@@ -393,117 +411,116 @@ export const FINAL_LOAD_TABLES = [
 
 Verso ogni tabella il caricamento è \emph{idempotente}: le righe già presenti vengono aggiornate, le nuove inserite (\texttt{UPSERT}), così che rilanciare un caricamento non produca duplicati. Per reggere i volumi in gioco, le righe sono elaborate a blocchi di diecimila e ogni blocco usa una sola interrogazione di esistenza, seguita da inserimenti multi-riga e da aggiornamenti realizzati con il join a una tabella temporanea, evitando l'andamento riga per riga.
 
-Ogni tabella è infine avvolta da un \emph{logging} tecnico (\texttt{withLog}): un record di inizio e uno di fine in \texttt{brd\_final\_load\_audit}, con il numero di righe inserite, aggiornate e l'eventuale errore. È da questa traccia che nasce il pannello tecnico di audit del caricamento, consultabile a richiesta nella pagina di dettaglio della run (\autoref{sec:frontend-impl}) e il cui stato di apertura è conservato in \texttt{localStorage}. Conclusi tutti i passi, \texttt{loadRun} porta la run in \texttt{SUCCESS}; un'eccezione lungo il percorso la porta in \texttt{FAILED} e viene propagata come \texttt{ServiceResponse} di fallimento.
+Ogni tabella è infine avvolta da un \emph{logging} tecnico: un record di inizio e uno di fine in una tabella di audit dedicata, con il numero di righe inserite, aggiornate e l'eventuale errore. È da questa traccia che nasce il pannello tecnico di audit del caricamento, consultabile a richiesta nella pagina di dettaglio della run (\autoref{sec:frontend-impl}) e il cui stato di apertura è conservato in \texttt{localStorage}. Conclusi tutti i passi, \texttt{loadRun} porta la run in \texttt{SUCCESS}; un'eccezione lungo il percorso la porta in \texttt{FAILED} e viene propagata come \texttt{ServiceResponse} di fallimento.
 
 \subsection{Mutua esclusione sui caricamenti finali}
 \label{subsec:coda-load}
 
-Poiché il caricamento finale scrive sulle tabelle operative condivise tra tutte le run di un tenant, eseguire due caricamenti in parallelo esporrebbe il sistema a lock prolungati e a possibili incongruenze sulle stesse righe. Un'estensione successiva ha quindi introdotto un vincolo di mutua esclusione: \texttt{EtlService} mantiene una coda in-memory (\texttt{loadQueue}) e un semaforo (\texttt{processingLoadQueue}) che ammettono un solo caricamento alla volta. Il metodo \texttt{loadRun} avvia il caricamento immediatamente se la coda è libera, altrimenti accoda la richiesta e risponde subito con \texttt{\{ queued: true \}}, senza far attendere la chiamata HTTP il completamento del caricamento in corso.
+Poiché il caricamento finale scrive sulle tabelle operative condivise tra tutte le run di un tenant, eseguire due caricamenti in parallelo esporrebbe il sistema a lock prolungati e a possibili incongruenze sulle stesse righe. Un'estensione successiva ha quindi introdotto un vincolo di mutua esclusione: \texttt{EtlService} mantiene una coda in-memory e un semaforo che ammettono un solo caricamento alla volta. Il metodo \texttt{loadRun} avvia il caricamento immediatamente se la coda è libera, altrimenti accoda la richiesta e risponde subito segnalando che il caricamento è stato accodato, senza far attendere la chiamata HTTP il completamento del caricamento in corso.
 
-Una coda puramente in-memory non basterebbe da sola: non sopravvive a un riavvio del processo, e con essa andrebbe persa anche l'informazione che una determinata run è in attesa. Per questo, nel momento in cui una run viene accodata, lo stato \texttt{LOAD\_QUEUED} viene scritto su \texttt{brd\_integration\_runs} prima ancora che il caricamento parta: resta così consultabile via API indipendentemente dalla memoria del processo che lo gestisce. Al riavvio, \texttt{recoverQueuedLoads} interroga le run ancora ferme in \texttt{LOAD\_QUEUED} e le rimette in coda, in modo che un riavvio o un crash a metà coda non lascino run bloccate in un limbo non recuperabile. Il metodo \texttt{processLoadQueue}, infine, lavora la coda in modo seriale, un job alla volta, e si rilancia automaticamente se un nuovo job viene accodato proprio mentre il ciclo sta terminando.
+Una coda puramente in-memory non basterebbe da sola: non sopravvive a un riavvio del processo, e con essa andrebbe persa anche l'informazione che una determinata run è in attesa. Per questo, nel momento in cui una run viene accodata, lo stato \texttt{LOAD\_QUEUED} viene scritto subito su database, prima ancora che il caricamento parta: resta così consultabile via API indipendentemente dalla memoria del processo che lo gestisce. Al riavvio, una routine dedicata interroga le run ancora ferme in \texttt{LOAD\_QUEUED} e le rimette in coda, in modo che un riavvio o un crash a metà coda non lascino run bloccate in un limbo non recuperabile. La coda viene infine lavorata in modo seriale, un job alla volta, e si rilancia automaticamente se un nuovo job viene accodato proprio mentre il ciclo sta terminando.
 
 \subsection{Ri-validazione pre-load}
 \label{subsec:preload-gate}
 
-Tra la validazione di una run e il momento in cui l'operatore avvia effettivamente il caricamento può trascorrere un tempo arbitrario, durante il quale i dati di riferimento del gestionale (fornitori, codici IVA, tipi di barcode) potrebbero essere cambiati. Per questo, prima di scrivere sulle tabelle operative, \texttt{loadRun} richiama \texttt{preLoadRevalidationGate}, che ripete l'intera validazione sulle righe della run. Se il numero di righe risultate non valide è superiore a quello registrato all'ultima validazione, il caricamento viene annullato: la run torna in uno stato correggibile e viene scritto in \texttt{brd\_integration\_run\_events} l'evento \texttt{BACKEND\_PRELOAD\_REVALIDATION\_BLOCK}, con un messaggio che indica quante nuove righe non valide sono state rilevate. Il controllo rende esplicito un rischio che altrimenti resterebbe implicito: senza di esso, un caricamento avviato su dati di riferimento nel frattempo cambiati potrebbe scrivere in produzione righe che, alla luce dello stato corrente delle anagrafiche, non sarebbero più valide.
-
-% ---------------------------------------------------------------
-\section{Frontend}
-\label{sec:frontend-impl}
-% ---------------------------------------------------------------
-
-\subsection{Pagina di upload}
-\label{subsec:upload-page}
-
-La pagina di upload implementa una drop zone con gestione drag-and-drop nativa del browser. Prima di inviare qualsiasi dato al server, il componente valida il file lato client verificando l'estensione \texttt{.csv}; in caso di formato non valido viene mostrato un messaggio di errore inline senza alcuna richiesta di rete. Una volta selezionato il file, il componente mostra nome e dimensione in un riquadro di riepilogo. Al click su ``Avvia importazione'', il file viene inviato via \texttt{FormData} al backend; al completamento, l'utente viene reindirizzato automaticamente alla pagina di dettaglio della run appena creata, grazie al \texttt{runId} restituito nella risposta.
-
-% [TODO — IMMAGINE: screenshot della pagina di upload con la drop zone e il
-%  riquadro di riepilogo del file selezionato. Salvare in img/Progettazione/ui_upload.png]
-
-\subsection{Lista delle run}
-\label{subsec:run-list}
-
-La pagina delle run carica la lista tramite TanStack Query e la mostra in una tabella PrimeReact con paginazione lato client. I filtri disponibili (stato, nome file e intervallo di date) sono gestiti con un pattern a due stati: un insieme draft contiene i valori mentre l'utente sta ancora digitando, e un insieme applied contiene i valori effettivamente usati per la query. La query viene aggiornata solo quando l'utente conferma i filtri, evitando refetch continui durante la digitazione.
-
-Il filtro per stato è implementato lato client su categorie aggregate (in corso, completati, falliti, parziale), poiché il backend espone gli stati puntuali e la categorizzazione è logica di presentazione. Un caso particolare è \texttt{FAILED\_NORMALIZATION}: non esiste come stato esplicito nel database, ma viene derivato a runtime dall'analisi del campo \texttt{errorMessage}, per distinguere un fallimento in fase di normalizzazione da un generico stato \texttt{FAILED}.
-
-% [TODO — IMMAGINE: screenshot della pagina lista run con tabella, filtri e badge
-%  di stato colorati. Salvare in img/Progettazione/ui_run_list.png]
-
-\subsection{Dettaglio run e polling}
-\label{subsec:run-detail}
-
-La pagina di dettaglio combina due query in polling: una sulla run stessa e una sui suoi errori di validazione. Entrambe vengono aggiornate ogni 3 secondi finché la run si trova in uno stato non terminale; quando raggiunge uno stato terminale, il polling si disattiva automaticamente tramite la funzione \texttt{refetchInterval}, mostrata nel \autoref{listing:polling}.
-
-\begin{listing}[H]
-\begin{minted}{typescript}
-refetchInterval: (query) => {
-    const status = getEffectiveRunStatus(query.state.data?.responseObject);
-    return status && TERMINAL_STATUSES.has(status) ? false : 3000;
-}
-\end{minted}
-\caption{Disattivazione automatica del polling al raggiungimento di uno stato terminale}
-\label{listing:polling}
-\end{listing}
-
-La barra di avanzamento (\texttt{RunProgress}) è un componente visivo che mappa i quattordici stati della run su una sequenza di sei tappe (ricezione, normalizzazione, validazione, costruzione delle border, border pronte, caricamento finale). Il colore di ogni tappa e delle linee connettore varia in base allo stato: verde per completata, blu animato con spinner per in corso, rosso per fallita e arancione per il caso parziale. Questa logica di colorazione è espressa come funzione pura che riceve la tappa e lo stato come input, senza stato interno nel componente.
-
-Gli errori vengono aggregati lato client per tipo (combinando \texttt{fieldName}, \texttt{errorCode}, \texttt{invalidValue} e messaggio) e mostrati con un contatore. In questo modo l'operatore identifica immediatamente quante righe presentano lo stesso problema senza dover scorrere una lista potenzialmente molto lunga.
-
-Lo stato \texttt{LOAD\_QUEUED} introdotto dalla coda dei caricamenti finali (\autoref{subsec:coda-load}) ha richiesto un'attenzione particolare in questa pagina, perché qui lo stato "vero", persistito sul backend, e lo stato mostrato all'operatore non coincidono sempre nell'istante esatto in cui cambiano. Due problemi sono stati risolti in particolare. Il primo è una corsa tra la risposta della \texttt{POST /load}, che comunica subito se il caricamento è stato accodato, e il successivo polling dello stato della run, che per qualche secondo può ancora restituire lo stato precedente (\texttt{BORDER\_LOADED}) prima che il valore \texttt{LOAD\_QUEUED} sia leggibile da database: senza correzione, la barra di avanzamento tornerebbe per un istante a una tappa precedente, dando l'impressione di un passo indietro nel flusso. La soluzione è un piccolo stato locale, impostato subito dall'esito della \texttt{POST} e sostituito dal valore reale non appena il polling lo conferma. Il secondo problema riguarda gli stati intermedi attraversati dalla ri-validazione pre-load (\autoref{subsec:preload-gate}): durante l'intera finestra di un caricamento, lo stato persistito della run passa transitoriamente anche per \texttt{VALIDATING}, \texttt{LOADING\_BORDER}, \texttt{BORDER\_LOADED} o \texttt{PARTIAL\_SUCCESS}, che sono fasi reali del gate e non un errore. Senza un filtro, l'interfaccia rifletterebbe questi stati interni riattivando bottoni di correzione e avvisi di righe non valide pensati per un contesto diverso. Un flag derivato, calcolato a partire dallo stato corrente e dall'esito noto della richiesta di caricamento, mantiene quindi un'unica vista coerente per tutta la durata del caricamento, sopprimendo i messaggi legati agli stati interni attraversati. Il caso è un esempio concreto di un problema più generale nei sistemi con stato distribuito tra backend e frontend: lo stato "vero", persistito lato server, e lo stato "mostrato", ricostruito lato client a partire dal polling e da un esito ottimistico locale, non sono la stessa cosa, e l'interfaccia deve derivare un secondo livello di stato per non esporre all'operatore transizioni interne che, dal suo punto di vista, sono solo rumore implementativo.
-
-% [TODO — IMMAGINE: screenshot della pagina di dettaglio run con la barra di
-%  avanzamento, i contatori di righe e la sezione degli errori aggregati.
-%  Salvare in img/Progettazione/ui_run_detail.png]
-
-\subsection{Wizard di correzione}
-\label{subsec:wizard}
-
-Il wizard di correzione è la parte più articolata del frontend. Tutta la logica è centralizzata nell'hook \texttt{useCorrectionWizard}, che calcola gli step e gestisce lo stato; i componenti UI ricevono tutto tramite props e sono privi di stato proprio.
-
-L'hook calcola gli step di correzione a partire dagli errori delle righe di staging: raggruppa gli errori per \texttt{fieldName}, determina il codice di errore prioritario per ciascun campo (i codici \texttt{\_REQUIRED} hanno priorità massima, i \texttt{\_NOT\_FOUND} media, i conflitti bassa) e ordina gli step secondo un ordine definito in \texttt{FIELD\_PRIORITY}, che riflette le dipendenze logiche tra i campi (ad esempio \texttt{season\_code} deve essere corretto prima di \texttt{season\_description\_it}).
-
-Per ogni step l'operatore dispone di tre modalità di correzione:
-
-\begin{description}
-    \item[\textbf{Correzione individuale}] Modifica una cella per volta tramite un campo di testo inline nella tabella. La modifica viene tenuta in \texttt{draftValues} (una mappa riga:campo → valore) finché non viene salvata esplicitamente, permettendo di accumulare più modifiche prima di persistere.
-    \item[\textbf{Correzione massiva}] Applica lo stesso valore a tutte le righe visibili, con la possibilità di filtrare per valore corrente. Viene disabilitata per i codici di errore che richiedono un valore unico per riga (ad esempio \texttt{BARCODE\_DUPLICATED\_IN\_FILE}).
-    \item[\textbf{Suggerimenti}] Per i campi con chiave esterna (\texttt{SUPPLIER\_CODE}, \texttt{VAT\_CODE}), il wizard carica dall'API i valori validi presenti nel database di produzione e li propone come opzioni con filtraggio live.
-\end{description}
-
-Un caso a sé sono gli errori di \emph{conflitto} interni al file (lo stesso codice con descrizioni o valori discordi, oppure più fornitori principali per lo stesso articolo). Per questi la correzione massiva libera non è appropriata, perché il problema non è un valore sbagliato ma la \emph{discordanza} tra righe che dovrebbero coincidere: il wizard riconosce questi codici (\texttt{isMustMatch}) e propone all'operatore solo i valori già presenti e coerenti tra le righe interessate, così da allinearle a uno di essi.
-
-Dopo le correzioni, l'operatore clicca ``Valida step'': l'hook salva prima i draft non ancora persistiti, poi invoca \texttt{POST /corrections/validate-step} per ogni codice di errore dello step. Se il server risponde che l'errore è risolto, lo step viene marcato come completato e il wizard avanza automaticamente al successivo. Quando tutti gli step sono completati, il wizard mostra il pulsante ``Riavvia validazione'', che invoca \texttt{POST /revalidate} e reindirizza l'utente alla pagina di dettaglio aggiornata.
-
-% [TODO — IMMAGINE: screenshot del wizard di correzione con gli step laterali,
-%  la tabella delle righe con errori e il pannello di correzione.
-%  Salvare in img/Progettazione/ui_wizard.png]
-
-% ---------------------------------------------------------------
-\section{Workflow n8n}
-\label{sec:n8n-impl}
-% ---------------------------------------------------------------
-
-I workflow n8n ricevono le richieste dal backend tramite webhook HTTP. Coerentemente con la separazione tra parte personalizzata e parte comune descritta nel \autoref{chap:progettazione}, sono due: il \textbf{workflow di normalizzazione}, specifico del cliente, e il \textbf{workflow comune} di validazione e costruzione delle border.
-
-Il \textbf{workflow di normalizzazione} riceve un chunk CSV con i relativi metadati, ne traduce i valori nel formato canonico e li scrive nella tabella di staging. Lavora un chunk per chiamata: registra l'avvenuta ricezione (\texttt{RECEIVED}), normalizza e, quando elabora l'ultimo chunk (\texttt{is\_last\_chunk = true}), porta la run in \texttt{NORMALIZED} e invoca il webhook del workflow comune per avviare la validazione.
-
-Il \textbf{workflow comune} coordina in sequenza i due endpoint del backend descritti sopra, con due nodi HTTP Request che hanno preso il posto dei nodi MySQL che in origine invocavano le stored procedure. Imposta la run in \texttt{VALIDATING} e chiama l'endpoint di validazione, che popola \texttt{brd\_validation\_errors}, aggiorna i contatori (\texttt{valid\_rows}, \texttt{invalid\_rows}, \texttt{warning\_count}) e porta la run in \texttt{VALIDATED}, oppure in \texttt{FAILED\_VALIDATION} se nessuna riga è valida. Se esistono righe valide, passa la run in \texttt{LOADING\_BORDER} e chiama l'endpoint di costruzione delle border, che popola le tabelle border e ne fissa l'esito (\texttt{BORDER\_LOADED}, \texttt{PARTIAL\_SUCCESS} o \texttt{FAILED\_VALIDATION}). È lo stesso workflow rilanciato dall'endpoint di ri-validazione dopo le correzioni. La promozione finale in produzione non passa invece da n8n: è il backend a eseguirla (\autoref{sec:caricamento-finale}).
-
-Lungo le due pipeline i nodi scrivono eventi di processo in \texttt{brd\_integration\_run\_events}, con i valori \texttt{STARTED}, \texttt{SUCCESS} o \texttt{FAILED} e l'indicazione del livello architetturale (\texttt{workflow\_scope}), così che il frontend possa mostrare una timeline dettagliata anche per le run ancora in corso.
+Tra la validazione di una run e il momento in cui l'utente avvia effettivamente il caricamento può trascorrere un tempo arbitrario, durante il quale i dati di riferimento del gestionale (fornitori, codici IVA, tipi di barcode) potrebbero essere cambiati. Per questo, prima di scrivere sulle tabelle operative, \texttt{loadRun} richiama una fase dedicata di ri-validazione, che ripete l'intera validazione sulle righe della run. Se il numero di righe risultate non valide è superiore a quello registrato all'ultima validazione, il caricamento viene annullato: la run torna in uno stato correggibile e viene scritto un evento dedicato nella timeline della run, con un messaggio che indica quante nuove righe non valide sono state rilevate. Il controllo rende esplicito un rischio che altrimenti resterebbe implicito: senza di esso, un caricamento avviato su dati di riferimento nel frattempo cambiati potrebbe scrivere in produzione righe che, alla luce dello stato corrente delle anagrafiche, non sarebbero più valide.
 
 % ---------------------------------------------------------------
 \section{Esperimento: la rimozione di n8n}
 \label{sec:rimozione-n8n}
 % ---------------------------------------------------------------
 
-Le scelte descritte finora (validazione e costruzione delle border riportate nel codice del backend, al posto delle stored procedure MySQL) hanno ridotto il ruolo di n8n a quello di puro orchestratore: la sequenza dei passi e l'aggiornamento dello stato della run, mentre tutta la logica di business vive ormai nel codice TypeScript. Al termine del tirocinio questa osservazione ha aperto una domanda: se n8n non esegue più alcuna trasformazione, è ancora necessario? Per rispondere è stato condotto un esperimento conclusivo, mantenuto su un branch separato (\texttt{main-code-only}) per non destabilizzare la pipeline funzionante: rimuovere del tutto n8n, e con esso la dipendenza da Docker, riportando nel backend anche l'ultimo passo ancora delegato ai nodi del workflow, la normalizzazione.
+Come descritto nelle sezioni precedenti, il motore di validazione e la costruzione delle tabelle border vivono nel codice del backend, invocati da n8n tramite chiamate HTTP. Il ruolo di n8n si è così ridotto a quello di puro orchestratore (la sequenza dei passi e l'aggiornamento dello stato della run), mentre quasi tutta la logica di business risiede nel codice TypeScript; l'unico passo ancora eseguito nei nodi del workflow è la normalizzazione. A questo si aggiunge un costo meno visibile: poiché i nodi di n8n eseguono codice isolato e non possono importare moduli del backend, il parsing del CSV (\autoref{subsec:csv-parsing}) è reimplementato una seconda volta, in modo indipendente, dentro il nodo di normalizzazione, con il rischio che le due implementazioni divergano silenziosamente. Al termine del tirocinio questa osservazione ha aperto una domanda: se n8n non esegue più alcuna trasformazione significativa, è ancora necessario? Per rispondere è stato condotto un esperimento conclusivo, mantenuto su un branch separato (\texttt{main-code-only}) per non destabilizzare la pipeline funzionante: rimuovere del tutto n8n, e con esso la dipendenza da Docker, riportando nel backend anche l'ultimo passo ancora delegato ai nodi del workflow, la normalizzazione.
 
-La normalizzazione, prima specifica del cliente e realizzata nei nodi di n8n, è stata reimplementata in-process nel backend (\texttt{etlNormalization.ts}): trim dei campi, padding dei codici, rimozione della partita IVA dal codice fornitore, risoluzione del site e conversione di prezzi e anni in valori numerici. Le chiamate ai webhook n8n e le relative variabili d'ambiente sono state rimosse, e l'orchestrazione (prima distribuita nei nodi del workflow) è diventata la sequenza di chiamate dell'\texttt{EtlService}. La parità con la normalizzazione originale è stata verificata sui punti più delicati: padding dei codici, rimozione della partita IVA e risoluzione del site.
+La normalizzazione, prima specifica del cliente e realizzata nei nodi di n8n, è stata reimplementata in-process nel backend: trim dei campi, padding dei codici, rimozione della partita IVA dal codice fornitore, risoluzione del site e conversione di prezzi e anni in valori numerici. Le chiamate ai webhook n8n e le relative variabili d'ambiente sono state rimosse, e l'orchestrazione (prima distribuita nei nodi del workflow) è diventata la sequenza di chiamate dell'\texttt{EtlService}. La parità con la normalizzazione originale è stata verificata sui punti più delicati: padding dei codici, rimozione della partita IVA e risoluzione del site.
 
-Il vantaggio di questa riscrittura è che l'intera logica di business (normalizzazione, regole di validazione, costruzione delle border e caricamento) diventa codice versionato in Git, rivedibile in code review e coperto da test automatici, senza alcuna componente infrastrutturale esterna nel percorso critico.
+Il vantaggio di questa riscrittura è che la normalizzazione, ultimo passo ancora esterno al codice, eredita le stesse proprietà già valide per il resto della logica di business: l'intera pipeline (normalizzazione, validazione, costruzione delle border e caricamento) vive così nel solo backend, eseguibile e testabile senza alcuna componente infrastrutturale esterna (n8n, Docker) nel percorso critico.
 
 Va precisato, per onestà metodologica, che la rimozione di n8n è rimasta un esperimento condotto a fine tirocinio: il branch consegnato conserva n8n come orchestratore della pipeline, mentre \texttt{main-code-only} rappresenta la prova di concetto completa della sua eliminazione.
+
+% ---------------------------------------------------------------
+\section{Mapping automatico delle colonne CSV}
+\label{sec:ai-mapping}
+% ---------------------------------------------------------------
+
+I file CSV prodotti dai gestionali dei clienti raramente rispettano un formato uniforme: i nomi delle colonne variano da fornitore a fornitore, cambiano tra versioni del medesimo sistema e spesso presentano abbreviazioni o sigle specifiche del dominio aziendale. Obbligare l'utente a rinominare manualmente le colonne prima di ogni importazione introduce un passaggio fragile e non ripetibile. Per eliminare questa frizione, la pipeline è stata estesa con un modulo di mapping automatico delle colonne, che traduce gli header del file ricevuto nei sessantotto header canonici attesi dal motore di validazione, prima ancora che la normalizzazione abbia inizio. A differenza delle altre componenti descritte in questo capitolo, il modulo non si limita a tradurre fedelmente una specifica esistente: introduce un livello di interpretazione semantica del dato, e per questo è stato progettato con un'attenzione particolare alla possibilità di sbagliare e di correggersi, sia in modo automatico (tramite lo storico e i fallback), sia con l'intervento dell'utente.
+
+\subsection{Il problema dell'eterogeneità degli header}
+\label{subsec:ai-mapping-problema}
+
+Il motore di validazione e la tabella di staging si aspettano un insieme fisso di sessantotto colonne (da \texttt{SEASON\_CODE} a \texttt{ITEM\_PRICE\_VEN}), di cui otto sono obbligatorie per avviare l'importazione: \texttt{SEASON\_CODE}, \texttt{YEAR}, \texttt{BRAND\_CODE}, \texttt{SUPPLIER\_CODE}, \texttt{ITEM\_SUPPLIER}, \texttt{ITEM\_CODE}, \texttt{ITEM\_DESCRIPTION\_IT} e \texttt{SHOP\_DESCRIPTION\_IT}. Un file proveniente da un sistema esterno potrebbe invece avere colonne come \texttt{COD\_STAGIONE}, \texttt{ARTICOLO\_FORNITORE}, \texttt{DESCR\_NEGOZIO}, oppure usare sigle ambigue o invertite rispetto al significato atteso. Per irrobustire lo sviluppo sono stati costruiti file di test deliberatamente ``fuorvianti'', con header che invertono il significato consueto di due colonne o introducono nomi rumorosi, per verificare che il sistema non si lasci ingannare da una somiglianza lessicale superficiale. Il modulo di mapping ha il compito di costruire, per ogni file in ingresso, una corrispondenza \texttt{colonna sorgente $\rightarrow$ colonna canonica} e di riscrivere il CSV con gli header attesi, in modo che il resto della pipeline rimanga invariato e ignaro della provenienza del dato.
+
+\subsection{Strategia di risoluzione a più livelli}
+\label{subsec:ai-mapping-strategia}
+
+Il componente centrale è \texttt{EtlColumnMappingService}, che implementa una strategia di risoluzione a quattro livelli in cascata, mostrata in \autoref{listing:mapping-strategy}. I primi tre vengono tentati in sequenza in fase di analisi del file; il quarto (manuale) è avviato esplicitamente dall'utente quando i precedenti non danno un risultato pienamente affidabile.
+
+\begin{listing}[H]
+\begin{minted}{typescript}
+// 0. Manuale: l'utente ha confermato/corretto un mapping proposto
+if (input.manualMapping) {
+    const v = this.validateMappingObject(input.manualMapping, sourceHeaders, sampleRows);
+    if (!v.ok) throw new Error(v.reason);
+    return { mappingSource: "MANUAL", mapping: v.mapping, /* ... */ };
+}
+// 1. Identity: gli header sono già canonici
+if (this.isAlreadyCanonical(sourceHeaders)) {
+    return { mappingSource: "IDENTITY", mapping: buildIdentityMap(sourceHeaders) };
+}
+// 2. History: esiste un mapping salvato e ancora compatibile
+const cached = await this.repository.findActiveMapping(headerHash, companyId);
+if (cached && this.validateMappingObject(cached.mapping, sourceHeaders, sampleRows).ok) {
+    return { mappingSource: "HISTORY", mapping: cached.mapping };
+}
+// 3. AI: chiamata a Gemini, poi persistenza del risultato
+const aiResult = await this.provider.resolveMapping(sourceHeaders, sampleRows);
+return { mappingSource: "AI", mapping: aiResult.mapping };
+\end{minted}
+\caption{Strategia di risoluzione del mapping a più livelli}
+\label{listing:mapping-strategy}
+\end{listing}
+
+Un dettaglio progettuale degno di nota è che la stessa funzione di validazione, \texttt{validateMappingObject}, è riutilizzata per tutte e tre le fonti non identitarie (storico, AI, manuale): verifica che ogni colonna sorgente citata esista davvero nel file corrente, che non vi siano target canonici duplicati, e che tutti gli otto campi obbligatori risultino assegnati. Centralizzare questo controllo evita che un mapping costruito da una fonte diversa dall'AI possa eludere le stesse garanzie semantiche.
+
+Il \textbf{livello IDENTITY} confronta, dopo normalizzazione (maiuscolo, rimozione di caratteri non alfanumerici, gestione del BOM UTF-8), gli header del file con i nomi canonici: se coincidono posizionalmente, il mapping è l'identità e non è necessario alcun accesso al database né all'IA.
+
+Il \textbf{livello HISTORY} calcola un hash SHA-256 degli header normalizzati e lo usa come chiave per cercare nella tabella dello storico un mapping già validato in precedenza. La normalizzazione tecnica volutamente non distingue due CSV con header lessicalmente diversi ma normalizzati allo stesso modo: se la validazione semantica sul contenuto fallisce, il mapping storico viene comunque scartato e l'AI ne genera uno specifico, evitando falsi riusi.
+
+Il \textbf{livello AI} delega la risoluzione a Gemini quando nessuno dei livelli precedenti produce un mapping valido.
+
+\subsection{Integrazione con Gemini}
+\label{subsec:ai-mapping-gemini}
+
+La classe \texttt{GeminiColumnMappingProvider} implementa l'interfaccia \texttt{ColumnMappingProvider} e incapsula tutta la logica di comunicazione con l'API di Google, tramite la sola \texttt{fetch} nativa di Node.js, senza dipendere da alcun SDK aggiuntivo. La chiamata avviene all'endpoint REST \texttt{generativelanguage.googleapis.com/v1beta/models/\{model\}:\allowbreak generateContent}, con \texttt{temperature~=~0} per ottenere risposte deterministiche e \texttt{responseMimeType~=~"application/json"} per ricevere direttamente un oggetto JSON senza dover analizzare del testo libero. Un timeout configurabile (default: 15 secondi) delimita l'attesa massima.
+
+Il prompt inviato al modello è strutturato in quattro parti: un contesto di sistema che descrive il compito e disambigua i casi più insidiosi (la differenza tra \texttt{SUPPLIER\_CODE}, identificativo del fornitore, e \texttt{ITEM\_SUPPLIER}, codice che il fornitore assegna all'articolo nel proprio sistema; il fatto che \texttt{SEASON} è un indice numerico da 1 a 4 e non una stringa testuale); gli header del file sorgente, in forma originale e normalizzata, accompagnati da un campione di righe di dato non vuote; l'elenco degli header canonici disponibili con l'indicazione di quelli obbligatori; e il formato JSON atteso in risposta, con i campi \texttt{mapping}, \texttt{unmappedSourceColumns}, \texttt{missingRequiredCanonicalHeaders}, \texttt{warnings} e il flag booleano \texttt{processable}.
+
+Durante lo sviluppo sono stati affrontati alcuni problemi non banali nell'estrazione del campione: righe iniziali vuote o sparse venivano incluse nel sample passato all'AI, indebolendo la qualità delle inferenze; il problema è stato risolto filtrando le righe con tutti i valori vuoti prima di costruire il campione, mantenendo invariata la gestione del CSV quotato con interruzioni di riga interne ai campi, già garantita da \texttt{splitCsvRecords}.
+
+\subsection{Persistenza e invalidazione dello storico}
+\label{subsec:ai-mapping-cache}
+
+Ogni mapping accettato (generato dall'IA oppure confermato dall'utente) viene salvato nella tabella dello storico, con l'hash degli header, l'array degli header sorgenti originali, il mapping in formato JSON, il provider e il modello (\texttt{"gemini"}/\texttt{gemini-2.5-flash} oppure \texttt{"MANUAL"}/\texttt{"USER\_CONFIRMED"} per i mapping corretti a mano), un campo per la validazione semantica futura, e lo stato (\texttt{ACTIVE}, \texttt{OBSOLETE}). Una decisione progettuale esplicita è stata quella di non salvare nella stessa tabella i tentativi falliti: un errore di mapping resta visibile soltanto nella timeline degli eventi della run, così che la tabella dello storico contenga solo mapping realmente utilizzabili.
+
+Quando viene salvato un nuovo mapping per lo stesso hash, il record precedente viene portato in \texttt{OBSOLETE} tramite una funzione dedicata, in un'unica transazione, garantendo che per ogni combinazione di tenant e hash sia sempre attivo al più un mapping.
+
+\subsection{Anteprima e conferma umana del mapping}
+\label{subsec:ai-mapping-conferma}
+
+La parte più recente e architetturalmente più interessante del modulo riguarda il momento in cui il mapping proposto dall'AI viene mostrato all'utente prima che l'importazione abbia effettivamente inizio, invertendo il principio per cui finora ogni passaggio della pipeline procedeva in modo automatico fino al primo errore bloccante.
+
+Un nuovo endpoint, \texttt{POST /api/v1/etl/mapping-preview}, esegue la stessa risoluzione del mapping usata dall'upload reale, ma senza persistere il risultato risolto: la risposta restituisce all'utente l'origine del mapping (\texttt{IDENTITY}, \texttt{HISTORY} o \texttt{AI}), la corrispondenza proposta, l'elenco completo degli header canonici disponibili e di quelli obbligatori, e, per ciascuna colonna del file, fino a tre valori di esempio estratti dalle prime righe non vuote. Si tratta di una chiamata puramente di analisi: nessuna riga viene scritta nella tabella dello storico né nello storico delle run, perché in questa fase l'importazione non è stata ancora avviata. Questa separazione tra analisi e persistenza ha richiesto una correzione in corso d'opera: nelle prime versioni la sola chiamata di preview generava già una riga storica, inquinando la cache con mapping che l'utente non aveva ancora confermato.
+
+Sul frontend, il componente \texttt{EtlMappingConfirmDialog} interviene solo quando il mapping proposto proviene dall'IA (i casi \texttt{IDENTITY} e \texttt{HISTORY}, già verificati o già usati con successo, procedono senza richiedere conferma). Il dialogo presenta una tabella con una riga per ciascuna colonna del file sorgente: una select permette di assegnare o correggere il target canonico, un badge segnala se la colonna era stata mappata dall'AI, esclusa dall'AI (evidenziata in ambra) oppure resa duplicata da una modifica manuale (evidenziata in rosso), e ogni riga è espandibile per mostrare i tre valori di esempio della colonna, utili all'utente per decidere senza dover aprire il file originale. Il pulsante di conferma resta disabilitato finché esistono target duplicati o campi obbligatori non assegnati, replicando lato client gli stessi vincoli imposti dal backend.
+
+Alla conferma, il mapping (eventualmente corretto a mano) viene serializzato e inviato come parte della richiesta multipart di \texttt{POST /runs}. Il backend non si fida ciecamente della correzione ricevuta dal client: la rivalida con la medesima \texttt{validateMappingObject} usata per gli altri livelli, e solo se supera il controllo la persiste con provider \texttt{MANUAL}, in modo che la correzione dell'utente diventi essa stessa parte dello storico riutilizzabile per i caricamenti successivi con lo stesso schema di file. Il livello manuale chiude così il cerchio della strategia a cascata descritta in \autoref{subsec:ai-mapping-strategia}: un errore dell'AI non si ripete a ogni importazione, perché la prima correzione umana lo trasforma in un mapping storico affidabile.
+
+\subsection{Riscrittura del CSV e integrazione nel flusso di upload}
+\label{subsec:ai-mapping-riscrittura}
+
+Una volta risolto il mapping (da uno qualunque dei quattro livelli), una funzione dedicata lo applica all'intero file: legge gli header originali, costruisce la riga di intestazione canonica nell'ordine atteso, e riscrive ogni riga di dato rimappando le colonne nella posizione corretta e lasciando vuote quelle non presenti nel file sorgente. Il risultato viene salvato come \texttt{mapped.csv} accanto al file originale (\texttt{original.csv}), che viene sempre conservato per consentire la tracciabilità del dato grezzo.
+
+L'integrazione nel flusso di upload avviene in \texttt{EtlService.uploadCsv} prima ancora dell'invio dei chunk al workflow di normalizzazione. L'esito del mapping viene registrato nella timeline degli eventi della run, distinguendo se è stato recuperato dallo storico, generato dall'AI o confermato manualmente, così che l'utente possa verificare nel pannello di dettaglio non solo se il mapping è stato dedotto dall'IA o recuperato dalla cronologia, ma anche se è stato corretto a mano. In caso di errore nella fase di mapping (timeout di Gemini, risposta non valida, campi obbligatori non trovati, correzione manuale incompleta), la run viene portata in stato di fallimento immediatamente, prima di contattare n8n, con un messaggio diagnostico che indica la causa specifica del problema.
 
 % ---------------------------------------------------------------
 \section{Aspetti trasversali}
@@ -511,10 +528,10 @@ Va precisato, per onestà metodologica, che la rimozione di n8n è rimasta un es
 % ---------------------------------------------------------------
 
 \subsection{Autenticazione}
-Il sistema adotta Firebase Authentication come provider di identità, in conformità al vincolo aziendale descritto nel \autoref{chap:tecnologie}. Il token JWT emesso da Firebase viene verificato dal middleware Express a ogni richiesta protetta tramite Firebase Admin SDK. Il modulo IAM locale (\texttt{Iam01Users}, \texttt{Iam02Roles}, \texttt{Iam04Topics}) non gestisce le credenziali, ma associa l'utente Firebase a un profilo interno con i relativi permessi e al \texttt{company\_id} del tenant di appartenenza.
+Il sistema adotta Firebase Authentication come provider di identità, in conformità al vincolo aziendale descritto nel \autoref{chap:tecnologie}. Il token JWT emesso da Firebase viene verificato dal middleware Express a ogni richiesta protetta tramite Firebase Admin SDK. Il modulo IAM locale non gestisce le credenziali, ma associa l'utente Firebase a un profilo interno con i relativi permessi e al \texttt{company\_id} del tenant di appartenenza.
 
 \subsection{Validazione e documentazione API}
-Gli schemi Zod definiti nel modulo \texttt{etlModel.ts} svolgono tre ruoli contemporaneamente: validazione a runtime degli input HTTP nel controller, inferenza dei tipi TypeScript nel service e nei repository, e generazione della documentazione OpenAPI tramite \texttt{zod-to-openapi}. Questo elimina qualsiasi rischio di disallineamento tra la documentazione esposta e il comportamento reale dell'API, dato che entrambe derivano dalla stessa sorgente.
+Gli schemi Zod definiti nel modulo dei modelli ETL svolgono tre ruoli contemporaneamente: validazione a runtime degli input HTTP nel controller, inferenza dei tipi TypeScript nel service e nei repository, e generazione della documentazione OpenAPI tramite \texttt{zod-to-openapi}. Questo elimina qualsiasi rischio di disallineamento tra la documentazione esposta e il comportamento reale dell'API, dato che entrambe derivano dalla stessa sorgente.
 
 \subsection{Gestione degli errori}
 Il pattern \texttt{ServiceResponse<T>} garantisce una struttura uniforme per tutte le risposte del backend: \texttt{\{ success, message, responseObject, statusCode \}}. Qualsiasi eccezione non gestita viene intercettata nel service, registrata tramite Pino e trasformata in una \texttt{ServiceResponse.failure} con status 500. Il frontend può quindi gestire tutti gli errori in modo uniforme, senza logica speciale per ciascun endpoint.

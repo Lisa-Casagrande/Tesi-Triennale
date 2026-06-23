@@ -270,7 +270,7 @@ Il gruppo del motore di validazione comprende \texttt{EtlValidationEngine}, che 
 \label{sec:mapping-colonne}
 % ---------------------------------------------------------------
 
-Il flusso ETL riceve in ingresso file CSV il cui header non è noto a priori: ogni cliente nomina le colonne in modo diverso (lingua, abbreviazioni, ordine, separatori) anche quando il contenuto è lo stesso. Nella versione iniziale del processo si era progettato di gestire queste differenze con una mappatura manuale, scritta per ciascun cliente verso il formato canonico: un approccio poco conveniente, perché ogni nuovo cliente o tracciato avrebbe richiesto di riscrivere la mappatura a mano, con un notevole dispendio di tempo.
+Il flusso ETL riceve in ingresso un file il cui header non è noto a priori: ogni cliente nomina le colonne in modo diverso (lingua, abbreviazioni, ordine, separatori) anche quando il contenuto è lo stesso. Nella versione iniziale del processo si era progettato di gestire queste differenze con una mappatura manuale, scritta per ciascun cliente verso il formato canonico: un approccio poco conveniente, perché ogni nuovo cliente o tracciato avrebbe richiesto una mappatura personalizzata, con un notevole dispendio di tempo.
 
 La soluzione progettata introduce un passo di mapping automatico delle colonne che precede la normalizzazione (\autoref{subsec:normalizzazione}): prima che il CSV venga normalizzato riga per riga, l'header sorgente viene ricondotto al formato canonico atteso dallo staging e il file viene riscritto. Il mapping viene calcolato prima dell'elaborazione e usa la stessa logica, gli stessi criteri di validazione e la stessa tabella \texttt{brd\_etl\_column\_mappings}, ospitata nello schema di appoggio \texttt{keepit\_svil\_bulk}. Trovandosi prima della normalizzazione, il passo non altera le cinque fasi descritte nella \autoref{sec:flusso}, ma si limita a preparare il file dato in input.
 
@@ -289,18 +289,18 @@ Le motivazioni progettuali dell'hashing sono due e sono complementari:
 
 \begin{itemize}
     \item \textbf{Riduzione di costo e latenza}: un header ricorrente non genera una nuova chiamata al modello, che è l'operazione più lenta e onerosa del passo;
-    \item \textbf{Determinismo e ripetibilità}: lo stesso header produce sempre lo stesso mapping, evitando le risposte variabili di un LLM (quando viene interpellato, il modello è comunque configurato per rispondere in modo deterministico).
+    \item \textbf{Determinismo e ripetibilità}: lo stesso header produce sempre lo stesso mapping, evitando le risposte variabili di un LLM (quando viene interpellato, il modello è configurato per rispondere in modo deterministico).
 \end{itemize}
 
-Prima di essere applicato, il mapping recuperato dalla cache viene ricontrollato sull'header e sui dati correnti, verificando che le colonne sorgente attese siano presenti, che i target siano validi e non si ripetano e che tutti i campi obbligatori siano coperti. Se il controllo fallisce, segno che il tracciato del cliente è cambiato, il mapping viene marcato come obsoleto, l'evento viene registrato per l'audit e il mapping viene richiesto all'AI. In questo modo ogni mapping ha un proprio stato, mentre i tentativi falliti non vengono salvati e restano visibili solo nel registro degli eventi della run.
+Prima di essere applicato, il mapping recuperato dalla cache viene ricontrollato sull'header, verificando che le colonne sorgente attese siano presenti, che i target siano validi e non si ripetano e che tutti i campi obbligatori siano coperti. Se il controllo fallisce, segno che il tracciato del cliente è cambiato, il mapping viene marcato come obsoleto, l'evento viene registrato per l'audit e il mapping viene richiesto all'AI. In questo modo ogni mapping ha un proprio stato, mentre i tentativi falliti non vengono salvati e restano visibili solo nel registro degli eventi della run.
 
-Infine, prima dell'esecuzione effettiva, è disponibile all'utente un'anteprima del mapping proposto, con campioni dei valori sorgente, così che un operatore possa rivederlo e, se necessario, sostituirlo con una mappatura manuale, che viene salvata nella cache.
+Infine, prima dell'esecuzione effettiva, è disponibile all'utente un'anteprima del mapping proposto, con campioni dei valori sorgente, così che l'utente possa rivederlo e, se necessario, sostituirlo con una mappatura manuale, che viene salvata nella cache.
 
 La struttura della tabella in cui vengono memorizzati i mapping è riportata nella \autoref{fig:schema-mappings}.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[alt={Schema della tabella dei mapping delle colonne}, width=0.4\columnwidth]{img/Progettazione/schema_brd_mappings.png}
+    \includegraphics[alt={Schema della tabella dei mapping delle colonne}, width=0.37\columnwidth]{img/Progettazione/schema_brd_mappings.png}
     \caption{Schema della tabella dei mapping delle colonne}
     \label{fig:schema-mappings}
 \end{figure}
