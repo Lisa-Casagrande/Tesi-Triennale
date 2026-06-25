@@ -70,12 +70,6 @@
     description={Tecnica di virtualizzazione leggera che consiste nell'isolare un'applicazione e le sue dipendenze all'interno di un'unità autonoma ed eseguibile denominata container. A differenza delle macchine virtuali, i container condividono il kernel del sistema operativo sottostante, risultando più efficienti in termini di risorse e tempi di avvio. Nel progetto, i microservizi di Fourwayshop sono containerizzati ed eseguiti su Google Cloud Run}
 }
 
-\newglossaryentry{crud}{
-    name={CRUD},
-    sort=crud,
-    description={\textit{(Create, Read, Update, Delete)} \\
-    Insieme delle quattro operazioni fondamentali per la gestione dei dati persistenti: creazione, lettura, aggiornamento ed eliminazione di un record}
-}
 
 \newglossaryentry{csv}{
     name={CSV},
@@ -120,11 +114,6 @@
     description={\textit{(Extract, Transform, Load)} \\Paradigma classico di integrazione in cui i dati vengono prima estratti dalla sorgente, trasformati (pulizia, validazione, mappatura) in un ambiente intermedio, e infine caricati nella destinazione. La trasformazione avviene prima del caricamento, a differenza dell'approccio ELT}
 }
 
-\newglossaryentry{ftp}{
-    name={FTP},
-    sort=ftp,
-    description={\textit{(File Transfer Protocol)} \\Protocollo di rete utilizzato per il trasferimento di file tra client e server. Nel sistema attuale, ogni cliente dispone di un'area FTP dedicata in cui depositare i file CSV da integrare}
-}
 
 \newglossaryentry{iam}{
     name={IAM},
@@ -133,12 +122,6 @@
     Insieme di politiche e strumenti per la gestione delle identità degli utenti e dei loro permessi di accesso alle risorse. In Google Cloud l'IAM consente di definire ruoli e autorizzazioni in modo centralizzato}
 }
 
-\newglossaryentry{json}{
-    name={JSON},
-    sort=json,
-    description={\textit{(JavaScript Object Notation)} \\
-    Formato leggero per lo scambio di dati, basato su una sintassi di coppie chiave-valore e array. È il formato di serializzazione utilizzato dalle API REST di Fourwayshop}
-}
 
 \newglossaryentry{jwt}{
     name={JWT},
@@ -177,11 +160,6 @@
     description={Architettura software in cui una singola istanza dell'applicazione serve più clienti (tenant) mantenendo isolamento logico tra dati, configurazioni e flussi operativi.}
 }
 
-\newglossaryentry{nosql}{
-    name={NoSQL},
-    sort=nosql,
-    description={\textit{(Not only SQL)} \\Categoria di sistemi di gestione di basi di dati che si discostano dal modello relazionale tradizionale, offrendo schemi flessibili e scalabilità orizzontale. Firebase in modalità Datastore, utilizzato da Fourwayshop, è un database NoSQL di tipo documentale}
-}
 
 \newglossaryentry{orm}{
     name={ORM},
@@ -238,11 +216,6 @@
     description={Aggettivo riferito a un servizio web che aderisce allo stile architetturale REST: ogni risorsa è identificata da un URL e manipolata con i metodi HTTP standard}
 }
 
-\newglossaryentry{retry}{
-    name={retry},
-    sort=retry,
-    description={Tentativo automatico di rieseguire un'operazione fallita, eventualmente dopo un intervallo di attesa, al fine di gestire errori transitori senza intervento manuale}
-}
 
 \newglossaryentry{serverless}{
     name={serverless},
@@ -271,11 +244,6 @@
     Applicazione web che carica una singola pagina e ne aggiorna dinamicamente i contenuti senza ricaricarla interamente, offrendo un'esperienza più fluida. Il frontend del sistema è sviluppato come SPA in React}
 }
 
-\newglossaryentry{suite}{
-    name={suite},
-    sort=suite,
-    description={Insieme integrato di applicazioni software correlate, distribuite come un unico prodotto e progettate per cooperare all'interno di uno stesso dominio funzionale. Fourwayshop è una suite gestionale modulare per il settore retail, composta da prodotti quali KeepIT, MobileShop e Manager Web}
-}
 
 \newglossaryentry{tenant}{
     name={tenant},
@@ -283,19 +251,7 @@
     description={Nel contesto di un'architettura multitenant, indica un singolo cliente o organizzazione che utilizza la piattaforma condivisa, con i propri dati e configurazioni logicamente isolati dagli altri utenti del sistema}
 }
 
-\newglossaryentry{url}{
-    name={URL},
-    sort=url,
-    description={\textit{(Uniform Resource Locator)} \\
-    Stringa che identifica univocamente la posizione di una risorsa in rete e il protocollo con cui accedervi}
-}
 
-\newglossaryentry{vm}{
-    name={VM},
-    sort=vm,
-    description={\textit{(Virtual Machine)} \\
-    Ambiente software che emula un sistema hardware fisico, consentendo l'esecuzione isolata di un sistema operativo e delle relative applicazioni.}
-}
 
 \newglossaryentry{webhook}{
     name={webhook},

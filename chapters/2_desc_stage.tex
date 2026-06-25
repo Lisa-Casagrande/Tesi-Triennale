@@ -27,7 +27,7 @@ Tutte e tre le componenti accedono in modo trasversale all'intero stack di persi
 
 \begin{itemize}
     \item \textbf{MySQL}, configurato in modalità primary-replica: un'istanza principale gestisce le operazioni in scrittura e lettura ordinarie, mentre un'istanza secondaria (replica) garantisce la continuità del servizio in caso di guasto del nodo primario, assicurando disponibilità e ridondanza dei dati;
-    \item \textbf{Firebase in modalità Datastore}, che viene utilizzato come database \gls{nosql} di tipo documentale, per la gestione di strutture dati flessibili e l'elevata frequenza di accesso;
+    \item \textbf{Firebase in modalità Datastore}, che viene utilizzato come database NoSQL di tipo documentale, per la gestione di strutture dati flessibili e l'elevata frequenza di accesso;
     \item \textbf{BigQuery}, il \gls{datawarehouse} \gls{serverless} di Google Cloud, impiegato per le analisi dati su larga scala e per l'elaborazione di query complesse.
 \end{itemize}
 
@@ -46,7 +46,7 @@ Il processo di integrazione attuale si divide in due categorie principali, gesti
 
 \subsection{Flussi automatici e schedulati}
 
-I flussi automatici vengono attivati quando un cliente deposita un file CSV nella propria area \gls{ftp} dedicata. Un sistema di monitoraggio rileva la presenza del file e avvia l'elaborazione attraverso l'App integrazione backend. Quest'ultima applica una \gls{mappatura}, che traduce i campi del file cliente nel formato atteso dai sistemi aziendali, e invia i dati a Fourwayshop tramite chiamate API.
+I flussi automatici vengono attivati quando un cliente deposita un file CSV nella propria area FTP dedicata. Un sistema di monitoraggio rileva la presenza del file e avvia l'elaborazione attraverso l'App integrazione backend. Quest'ultima applica una \gls{mappatura}, che traduce i campi del file cliente nel formato atteso dai sistemi aziendali, e invia i dati a Fourwayshop tramite chiamate API.
 
 Se non viene richiesto dal cliente un avvio manuale, il processo è schedulato per essere eseguito automaticamente a intervalli regolari a fine giornata, garantendo un aggiornamento giornaliero dei dati e limitando l'intervento umano.
 
@@ -58,7 +58,7 @@ I flussi manuali sono tipicamente avviati da operatori interni di Sinesy. Il pro
 
 Fourwayshop espone pubblicamente una suite di API \gls{rest}, organizzata in due servizi distinti:
 \begin{itemize}
-    \item \textbf{Data Management API}: \gls{endpoint} per le operazioni \gls{crud} su record di prodotti e clienti, come ad esempio la creazione di un ordine o l'aggiornamento di un articolo. L'accesso avviene tramite autenticazione a token;
+    \item \textbf{Data Management API}: \gls{endpoint} per le operazioni CRUD su record di prodotti e clienti, come ad esempio la creazione di un ordine o l'aggiornamento di un articolo. L'accesso avviene tramite autenticazione a token;
     \item \textbf{Document Management API}: endpoint per la gestione di documenti quali fatture, ordini d'acquisto e ricevute. L'accesso avviene tramite autenticazione con username e password.
 \end{itemize}
 
