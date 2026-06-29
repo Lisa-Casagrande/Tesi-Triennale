@@ -19,7 +19,7 @@ A livello di interfaccia web entrambi i ruoli invocano le medesime funzionalità
 % =============================================================
 \section{Casi d'Uso}
 % =============================================================
-Ogni Caso d'Uso si compone di tutte le informazioni presenti nella seguente tabella, salvo i casi in cui uno specifico campo non risulti rilevante.
+Ogni caso d'uso si compone di tutte le informazioni presenti nella seguente tabella, salvo i casi in cui uno specifico campo non risulti rilevante.
 
 \renewcommand{\arraystretch}{1.15}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.25\textwidth}|>{\raggedright\arraybackslash}p{0.65\textwidth}|}
@@ -34,19 +34,19 @@ Ogni Caso d'Uso si compone di tutte le informazioni presenti nella seguente tabe
 \hline
 \endhead
 % --- righe della tabella ---
-Grafico UML & Rappresenta lo scenario dei Casi d'Uso in oggetto. \\
+Grafico UML & Rappresenta lo scenario dei casi d'uso in oggetto. \\
 \hline
 Attore Principale & Rappresenta coloro che interagiscono in quel sistema, senza il controllo da parte del sistema. \\
 \hline
-Precondizioni & Lista di elementi necessari per far sì che l'Attore possa soddisfare il Caso d'Uso in oggetto. \\
+Precondizioni & Lista di elementi necessari per far sì che l'attore possa soddisfare il caso d'uso in oggetto. \\
 \hline
-Scenario Principale & La sequenza ragionevole delle operazioni che l'Attore deve effettuare per portare a compimento lo scenario. \\
+Scenario Principale & La sequenza ragionevole delle operazioni che l'attore deve effettuare per portare a compimento lo scenario. \\
 \hline
 Postcondizioni & Lista di elementi che descrive le modifiche effettuate internamente dopo il corretto avvenimento dello scenario principale. \\
 \hline
 Scenario alternativo & Rappresenta un comportamento valido ma non principale, che devia dal flusso base a causa di errori. \\
 \hline
-Inclusioni & Ulteriori Casi d'Uso che l'Attore deve compiere per portare a termine lo scenario. \\
+Inclusioni & Ulteriori casi d'uso che l'attore deve compiere per portare a termine lo scenario. \\
 \hline
 Estensioni & Relazione che aggiunge comportamento opzionale o alternativo a un caso d'uso completo, attivata solo al verificarsi di una condizione specifica. \\
 \hline
@@ -60,7 +60,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
 
 % --------UC-----------------------------------------------------
 
-\begin{usecase}[auth]{Autenticazione al sistema}
+\begin{usecase}[auth]{Autenticazione}
 
 \begin{figure}[H]
     \centering
@@ -85,7 +85,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
   \end{itemize}
 }
 \usecasepost{L'\textit{utente} è autenticato e accede alle funzionalità del proprio ruolo}
-\usecasetrigger{L'\textit{utente} accede all'interfaccia web e inserisce le proprie credenziali}
+\usecasetrigger{L'\textit{utente} vuole accedere all'interfaccia web e inserisce le proprie credenziali}
 \end{usecase}
 
 \ucref{auth} presenta due ulteriori inclusioni, come mostrato in figura:
@@ -107,7 +107,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
 \usecasepost{L'\textit{utente} ha inserito un username valido}
 \usecasealternatives{
   \begin{itemize}[noitemsep]
-    \item Le credenziali inserite non sono valide
+    \item Le credenziali inserite non sono valide $\rightarrow$ Vedi \ucref{auth-error}
   \end{itemize}
 }
 \usecaseextend{%
@@ -128,7 +128,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
 \usecasepost{L'\textit{utente} ha inserito una password valida}
 \usecasealternatives{
   \begin{itemize}[noitemsep]
-    \item Le credenziali inserite non sono valide
+    \item Le credenziali inserite non sono valide $\rightarrow$ Vedi \ucref{auth-error}
   \end{itemize}
 }
 \usecaseextend{%
@@ -295,6 +295,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
   \end{enumerate}
 }
 \usecasepost{L'\textit{utente} ha selezionato un file CSV}
+\usecasetrigger{L'\textit{utente} vuole selezionare un file in formato CSV}
 \end{subsubusecase}
 
 \begin{subsubusecase}[upload-xlsx]{Selezione file XLSX}
@@ -312,6 +313,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
   \end{enumerate}
 }
 \usecasepost{L'\textit{utente} ha selezionato un file XLSX}
+\usecasetrigger{L'\textit{utente} vuole selezionare un file in formato XLSX}
 \end{subsubusecase}
 
 \begin{subsubusecase}[upload-pos]{Selezione file posizionale}
@@ -329,6 +331,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
   \end{enumerate}
 }
 \usecasepost{L'\textit{utente} ha selezionato un file posizionale}
+\usecasetrigger{L'\textit{utente} vuole selezionare un file in formato posizionale}
 \end{subsubusecase}
 
 \begin{usecase}[upload-error]{Visualizza errore caricamento file}
@@ -366,7 +369,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
   \end{enumerate}
 }
 \usecasepost{L'\textit{utente} ha avviato l'esecuzione del flusso di integrazione}
-\usecasetrigger{L'\textit{utente} avvia un flusso di integrazione tramite l'interfaccia web}
+\usecasetrigger{L'\textit{utente} vuole avviare un flusso di integrazione tramite l'interfaccia web}
 \end{usecase}
 
 \begin{usecase}[view-results]{Visualizza risultati esecuzione file}
@@ -435,6 +438,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
     \item \ucref{view-end-ts} - Visualizza timestamp fine flusso
   \end{itemize}
 }
+\usecasetrigger{L'\textit{utente} vuole consultare i dettagli di una singola esecuzione}
 \end{subusecase}
 
 \begin{subsubusecase}[view-filename]{Visualizza nome file}
@@ -446,6 +450,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
   \end{enumerate}
 }
 \usecasepost{L'\textit{utente} ha visualizzato il nome del file associato all'esecuzione}
+\usecasetrigger{L'\textit{utente} vuole visualizzare il nome del file associato all'esecuzione}
 \end{subsubusecase}
 
 \begin{subsubusecase}[view-status]{Visualizza stato esecuzione}
@@ -457,6 +462,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
   \end{enumerate}
 }
 \usecasepost{L'\textit{utente} ha visualizzato lo stato dell'esecuzione}
+\usecasetrigger{L'\textit{utente} vuole conoscere lo stato corrente dell'esecuzione}
 \end{subsubusecase}
 
 \begin{subsubusecase}[view-rows]{Visualizza numero righe file}
@@ -468,6 +474,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
   \end{enumerate}
 }
 \usecasepost{L'\textit{utente} ha visualizzato il numero di righe del file}
+\usecasetrigger{L'\textit{utente} vuole conoscere il numero totale di righe del file elaborato}
 \end{subsubusecase}
 
 \begin{subsubusecase}[view-rows-valid]{Visualizza numero righe valide}
@@ -479,6 +486,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
   \end{enumerate}
 }
 \usecasepost{L'\textit{utente} ha visualizzato il numero di righe valide del file}
+\usecasetrigger{L'\textit{utente} vuole conoscere il numero di righe valide del file elaborato}
 \end{subsubusecase}
 
 \begin{subsubusecase}[view-rows-invalid]{Visualizza numero righe non valide}
@@ -490,6 +498,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
   \end{enumerate}
 }
 \usecasepost{L'\textit{utente} ha visualizzato il numero di righe non valide del file}
+\usecasetrigger{L'\textit{utente} vuole conoscere il numero di righe non valide del file elaborato}
 \end{subsubusecase}
 
 \begin{subsubusecase}[view-start-ts]{Visualizza timestamp inizio flusso}
@@ -501,6 +510,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
   \end{enumerate}
 }
 \usecasepost{L'\textit{utente} ha visualizzato il timestamp di inizio dell'esecuzione}
+\usecasetrigger{L'\textit{utente} vuole conoscere il timestamp di avvio dell'esecuzione}
 \end{subsubusecase}
 
 \begin{subsubusecase}[view-end-ts]{Visualizza timestamp fine flusso}
@@ -512,6 +522,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
   \end{enumerate}
 }
 \usecasepost{L'\textit{utente} ha visualizzato il timestamp di fine dell'esecuzione}
+\usecasetrigger{L'\textit{utente} vuole conoscere il timestamp di completamento dell'esecuzione}
 \end{subsubusecase}
 
 \begin{usecase}[view-errors]{Visualizza errori file}
@@ -578,6 +589,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
     \item \ucref{view-error-record} - Visualizza dati completi del record
   \end{itemize}
 }
+\usecasetrigger{L'\textit{utente} vuole consultare i dettagli di un singolo errore di validazione}
 \end{subusecase}
 
 \begin{subsubusecase}[view-error-row]{Visualizza numero riga contenente errore}
@@ -589,6 +601,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
   \end{enumerate}
 }
 \usecasepost{L'\textit{utente} ha visualizzato il numero di riga del file in cui è presente l'errore}
+\usecasetrigger{L'\textit{utente} vuole conoscere il numero di riga in cui è stato rilevato l'errore}
 \end{subsubusecase}
 
 \begin{subsubusecase}[view-error-field]{Visualizza campo contenente errore}
@@ -600,6 +613,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
   \end{enumerate}
 }
 \usecasepost{L'\textit{utente} ha visualizzato il nome del campo in cui si trova l'errore}
+\usecasetrigger{L'\textit{utente} vuole conoscere il campo in cui è stato rilevato l'errore}
 \end{subsubusecase}
 
 \begin{subsubusecase}[view-error-code]{Visualizza codice errore}
@@ -611,6 +625,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
   \end{enumerate}
 }
 \usecasepost{L'\textit{utente} ha visualizzato il codice dell'errore rilevato}
+\usecasetrigger{L'\textit{utente} vuole conoscere il codice dell'errore rilevato}
 \end{subsubusecase}
 
 \begin{subsubusecase}[view-error-value]{Visualizza valore errato inserito nel campo}
@@ -622,6 +637,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
   \end{enumerate}
 }
 \usecasepost{L'\textit{utente} ha visualizzato il valore errato presente nel campo}
+\usecasetrigger{L'\textit{utente} vuole conoscere il valore errato presente nel campo}
 \end{subsubusecase}
 
 \begin{subsubusecase}[view-error-msg]{Visualizza messaggio di errore}
@@ -633,6 +649,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
   \end{enumerate}
 }
 \usecasepost{L'\textit{utente} ha visualizzato il messaggio che spiega l'errore rilevato}
+\usecasetrigger{L'\textit{utente} vuole conoscere la descrizione dell'errore rilevato}
 \end{subsubusecase}
 
 \begin{subsubusecase}[view-error-record]{Visualizza dati completi del record}
@@ -644,6 +661,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
   \end{enumerate}
 }
 \usecasepost{L'\textit{utente} ha visualizzato i dati completi del record contenente l'errore}
+\usecasetrigger{L'\textit{utente} vuole visualizzare il record completo in cui è stato rilevato l'errore}
 \end{subsubusecase}
 
 \begin{subusecase}[view-errorbtn-correction]{Visualizza tasto di correzione errori}
@@ -660,6 +678,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
   \end{enumerate}
 }
 \usecasepost{L'\textit{utente} ha visualizzato il tasto di correzione degli errori}
+\usecasetrigger{L'\textit{utente} vuole accedere alla funzionalità di correzione degli errori}
 \end{subusecase}
 
 \begin{usecase}[correct-error]{Correzione errori validazione}
@@ -805,13 +824,13 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
 \usecaseinclude{%
   \begin{itemize}[noitemsep]
     \item \ucref{view-mapping-list} - Visualizza lista campi
-    \item \ucref{edit-mapping} - Modifica mappatura campi
+    \item \ucref{edit-mapping} - Modifica mappatura campo
     \item \ucref{confirm-mapping} - Conferma mappatura campi
   \end{itemize}
 }
 \usecasealternatives{
   \begin{itemize}[noitemsep]
-    \item L'\textit{utente} non vuole procedere con l'importazione del file con la mappatura proposta dal sistema
+    \item L'\textit{utente} non vuole procedere con l'importazione del file con la mappatura proposta dal sistema $\rightarrow$ Vedi \ucref{cancel-mapping}
   \end{itemize}
 }
 \usecaseextend{%
@@ -861,6 +880,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
   \end{enumerate}
 }
 \usecasepost{L'\textit{utente} ha visualizzato i dettagli del campo mappato}
+\usecasetrigger{L'\textit{utente} vuole visualizzare il nome della colonna del file sorgente}
 \end{subsubusecase}
 
 \begin{subsubusecase}[view-mapped-field-match]{Visualizza corrispondenza singolo campo mappato}
@@ -877,9 +897,10 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
   \end{enumerate}
 }
 \usecasepost{L'\textit{utente} ha visualizzato la corrispondenza proposta per il campo}
+\usecasetrigger{L'\textit{utente} vuole visualizzare il campo canonico associato alla colonna del file}
 \end{subsubusecase}
 
-\begin{subsubusecase}[view-mapped-field-samples]{Visualizza valori di esempio campo mappato}
+\begin{subsubusecase}[view-mapped-field-samples]{Visualizza valori esempio}
 \usecaseactor{\textit{utente}}
 \usecasepre{
   \begin{itemize}[noitemsep]
@@ -893,6 +914,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
   \end{enumerate}
 }
 \usecasepost{L'\textit{utente} ha visualizzato i valori di esempio del campo mappato}
+\usecasetrigger{L'\textit{utente} vuole visualizzare i valori di esempio della colonna del file}
 \end{subsubusecase}
 
 \begin{subsubusecase}[view-mapped-field-flag]{Visualizza flag campo mappato}
@@ -909,6 +931,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
   \end{enumerate}
 }
 \usecasepost{L'\textit{utente} ha visualizzato lo stato del campo mappato}
+\usecasetrigger{L'\textit{utente} vuole conoscere lo stato della colonna nella mappatura proposta}
 \end{subsubusecase}
 
 \begin{subusecase}[edit-mapping]{Modifica mappatura campo}
@@ -927,7 +950,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
 \usecasepost{La mappatura proposta è stata corretta manualmente dall'\textit{utente}}
 \usecasealternatives{
   \begin{itemize}[noitemsep]
-    \item La modifica assegna lo stesso campo canonico a più colonne del file
+    \item La modifica assegna lo stesso campo canonico a più colonne del file $\rightarrow$ Vedi \ucref{duplicate-column-error}
   \end{itemize}
 }
 \usecaseextend{%
@@ -954,7 +977,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
 \usecasepost{La mappatura è stata confermata e il file viene riscritto con gli header canonici}
 \usecasealternatives{
   \begin{itemize}[noitemsep]
-    \item Uno o più campi canonici obbligatori non risultano assegnati a nessuna colonna del file
+    \item Uno o più campi canonici obbligatori non risultano assegnati a nessuna colonna del file $\rightarrow$ Vedi \ucref{missing-column-error}
   \end{itemize}
 }
 \usecaseextend{%
@@ -1045,11 +1068,6 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
     \item \ucref{filter-end-date} - Filtra per data fine
   \end{itemize}
 }
-\usecaseextend{%
-  \begin{itemize}[noitemsep]
-    \item \ucref{filter-reset} - Reset filtri
-  \end{itemize}
-}
 \usecasetrigger{L'\textit{utente} vuole filtrare la lista delle esecuzioni secondo determinati criteri}
 \end{usecase}
 
@@ -1121,7 +1139,15 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
 \usecasetrigger{L'\textit{utente} vuole visualizzare solo le esecuzioni completate entro una certa data}
 \end{subusecase}
 
-\begin{subusecase}[filter-reset]{Reset filtri}
+\begin{usecase}[filter-reset]{Reset filtri}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[alt={UC_14}, width=0.6\columnwidth]{img/usecase/uc14.png}
+    \caption{UC14: Reset filtri}
+    \label{fig:uc14}
+\end{figure}
+
 \usecaseactor{\textit{utente}}
 \usecasepre{%
   \begin{itemize}[noitemsep]
@@ -1137,7 +1163,7 @@ Trigger & Evento o condizione che dà avvio all'esecuzione del caso d'uso. \\
 }
 \usecasepost{Tutti i filtri attivi sono stati rimossi e la lista delle esecuzioni è visualizzata nella sua interezza}
 \usecasetrigger{L'\textit{utente} vuole rimuovere i filtri attivi e visualizzare nuovamente tutte le esecuzioni}
-\end{subusecase}
+\end{usecase}
 % =============================================================
 \section{Tabella dei Requisiti}
 % =============================================================
@@ -1196,10 +1222,6 @@ Ad esempio, \textbf{RF-OB-01} indica il primo Requisito Funzionale Obbligatorio;
 \rfob{download-template}{L'\textit{utente} deve poter scaricare il template del documento tramite il link fornito}{\ucref{download-template}}
 \hline
 \rfob{upload-csv-support}{L'\textit{utente} deve poter caricare file in formato CSV}{\ucref{upload-csv}}
-\hline
-\rfde{upload-xlsx-support}{L'\textit{utente} deve poter caricare file in formato XLSX}{\ucref{upload-xlsx}}
-\hline
-\rfde{upload-pos-support}{L'\textit{utente} deve poter caricare file in formato posizionale}{\ucref{upload-pos}}
 \hline
 % ---- UC04: Errore caricamento file --------------------------------
 \rfob{upload-error-fmt}{L'\textit{utente} deve visualizzare un messaggio di errore in caso di formato file non valido}{\ucref{upload-error}}
@@ -1276,6 +1298,11 @@ Ad esempio, \textbf{RF-OB-01} indica il primo Requisito Funzionale Obbligatorio;
 con inserimento in tabelle nel database tramite API.}{Tutor aziendale}
 \hline
 \rfob{multi-wf}{La soluzione deve supportare la gestione di più flussi di integrazione.}{Tutor aziendale}
+\hline
+% ---- UC03: Caricamento file (formati desiderabili) ---------------
+\rfde{upload-xlsx-support}{L'\textit{utente} deve poter caricare file in formato XLSX}{\ucref{upload-xlsx}}
+\hline
+\rfde{upload-pos-support}{L'\textit{utente} deve poter caricare file in formato posizionale}{\ucref{upload-pos}}
 \hline
 % ---- UC10: Mappatura campi file ----------------------------------
 \rfde{map-fields}{L'\textit{utente} deve poter visualizzare e confermare la mappatura tra le colonne del file caricato e i campi canonici attesi dal sistema}{\ucref{map-fields}}
@@ -1380,7 +1407,7 @@ diversi.}{Tutor aziendale}
 \hline
 \rvob{rv-tenant-isolation}{I dati di ciascun tenant devono essere logicamente isolati: nessun \textit{utente} deve poter accedere ai dati appartenenti a un tenant diverso dal proprio}{Tutor aziendale}
 \hline
-\rvde{rv-browser}{L'interfaccia web deve essere fruibile sui principali browser moderni (Chrome, Firefox, Edge) nelle loro versioni aggiornate}{Tutor aziendale}
+\rvde{rv-browser}{L'interfaccia web deve essere fruibile sui principali browser moderni: Chrome $\geq$ 120, Firefox $\geq$ 121, Edge $\geq$ 120}{Tutor aziendale}
 \hline
 
 \caption{Requisiti di Vincolo}
@@ -1412,5 +1439,5 @@ Requisiti di Vincolo  &  6 &  1 & 0 &  7 \\
 \hline
 \end{tabular}
 \caption{Riepilogo dei requisiti}
-\label{tab:riepilogo-requisiti}
+\label{tab:conteggio-requisiti}
 \end{table}

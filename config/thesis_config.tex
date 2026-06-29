@@ -3,7 +3,7 @@
 \input{references/glossary_acronyms}
 
 % Define custom colors
-\definecolor{hyperColor}{HTML}{0B3EE3}
+\definecolor{hyperColor}{HTML}{0B2E8A}
 \definecolor{tableGray}{HTML}{F5F5F7}
 \definecolor{veryPeri}{HTML}{6667ab}
 
@@ -26,6 +26,9 @@
 
 % Set line height
 \linespread{1.25}
+
+% Evita che parole non spezzabili (es. identificatori in \texttt) sporgano dal margine
+\setlength{\emergencystretch}{3em}
 
 % Disable automatic paragraph indentation
 \setlength{\parindent}{0pt}
@@ -278,7 +281,7 @@
 % Make glossaries and bibliography
 \makeglossaries
 % Redefine the format for the glossary entries to be italic
-\renewcommand*{\glstextformat}[1]{\textit{#1}\glox}
+\renewcommand*{\glstextformat}[1]{\textcolor{hyperColor}{\textit{#1}\glox}}
 
 
 \bibliography{references/bibliography}
@@ -309,9 +312,12 @@
 \newcommand\listingautorefname{Codice}
 
 % Set up hyperlinks
+% Nota: i metadati del PDF (titolo, autore, ecc.) NON si impostano qui ma in
+% thesis.xmpdata, perche' il documento e' un PDF/A (pacchetto pdfx): la fonte
+% autorevole e' lo stream XMP, che sovrascrive le chiavi pdftitle/pdfauthor.
 \hypersetup{
     colorlinks=true,
-    linktocpage=true,
+    linktoc=all,
     pdfstartpage=1,
     pdfstartview=,
     breaklinks=true,
@@ -324,8 +330,13 @@
     bookmarksopenlevel=1,
     hypertexnames=true,
     pdfhighlight=/O,
-    allcolors = hyperColor
+    allcolors = black,
+    urlcolor = hyperColor
 }
+
+% Tutti i link del documento sono neri di default (vedi allcolors=black sopra);
+% i riferimenti al glossario e gli URL (sitografia e note a piè di pagina) restano blu:
+% i primi gestiti da \glstextformat, i secondi da urlcolor=hyperColor.
 
 % Set up captions
 \captionsetup{
@@ -348,7 +359,7 @@
 % Stile dei blocchi di codice.
 % Il margine sinistro riserva spazio ai numeri di riga, che restano fuori dalla
 % cornice del codice ma dentro i margini della pagina.
-\definecolor{codebg}{HTML}{EDEDED}
+\definecolor{codebg}{HTML}{F5F5F7}
 \definecolor{codeframe}{HTML}{5F6368}
 \definecolor{codelinenos}{HTML}{5F6368}
 \setminted{
@@ -361,7 +372,7 @@
     framesep=6pt,
     bgcolor=codebg,
     fillcolor=codebg,
-    style=manni, %tango, xcode, manni
+    style=xcode, %tango, xcode, manni
     rulecolor=codeframe,
     fontsize=\footnotesize,
     baselinestretch=1.05

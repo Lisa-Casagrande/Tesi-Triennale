@@ -3,11 +3,11 @@
 
 \section{Considerazioni finali}
 
-Il progetto di stage ha portato alla realizzazione di una piattaforma ETL cloud-native per il team di integrazioni di Sinesy, in risposta alle criticità del sistema AS-IS descritte nel \autoref{sec:ContestoTecnologico}. La soluzione copre l'intero ciclo di vita del dato: dall'acquisizione tramite interfaccia web, alla normalizzazione, alla validazione con correzione interattiva degli errori, fino al caricamento nelle tabelle operative del gestionale Keepit. Il nucleo tecnico è un backend REST in Node.js con TypeScript, un'interfaccia web in React e un motore di orchestrazione n8n, con l'aggiunta di un modulo di mapping semantico automatico delle colonne basato su Gemini.
+Il progetto di stage ha portato alla realizzazione di una piattaforma ETL cloud-native per il team di integrazioni di Sinesy, in risposta alle criticità del sistema AS-IS descritte nel \autoref{sec:ContestoTecnologico}. La soluzione copre l'intero ciclo di vita del dato: dall'acquisizione tramite interfaccia web, alla normalizzazione, alla validazione con correzione interattiva degli errori, fino al caricamento nelle tabelle operative del gestionale KeepIT. Il sistema si compone di un backend Node.js in TypeScript che espone le API REST, di un'interfaccia web in React e di un motore di orchestrazione basato su n8n, a cui si aggiunge un modulo di mapping automatico delle colonne basato sull'intelligenza artificiale (Gemini).
 
-Rispetto al sistema precedente, le criticità principali sono state affrontate: la scalabilità è garantita dall'elaborazione a chunk e dall'isolamento tra tenant; il monitoraggio è continuo e granulare, con una timeline degli eventi per ogni esecuzione; la validazione interattiva con wizard di correzione sostituisce il ciclo manuale di segnalazione e risoluzione degli errori tramite canali esterni; il principio open/closed nell'architettura dei flussi rende l'onboarding di un nuovo cliente un'attività limitata alla sola scrittura del workflow di normalizzazione, senza intervenire sulla logica comune già collaudata.
+Rispetto al sistema precedente, le criticità principali sono state affrontate: la gestione di grandi volumi di dati è risolta tramite la suddivisione del file in chunk, mentre l'isolamento tra tenant impedisce che un'anomalia su un cliente comprometta gli altri; il monitoraggio è dettagliato, con una timeline degli eventi per ogni esecuzione. Il wizard di correzione nell'interfaccia sostituisce il precedente ciclo di risoluzione degli errori, che obbligava gli operatori a contattare direttamente il cliente al di fuori del sistema; grazie al principio open/closed nell'architettura dei flussi, per integrare un nuovo cliente è sufficiente scrivere il relativo workflow di normalizzazione, senza intervenire sulla logica comune condivisa, e il mapping automatico delle colonne riduce ulteriormente questo sforzo gestendo da solo le differenze nei nomi degli header.
 
-Il modulo di mapping automatico, aggiunto al piano di lavoro in corso di sviluppo, è la componente che si discosta maggiormente dalla concezione tradizionale di un ETL deterministico: introduce un livello di interpretazione semantica del dato e un meccanismo di fallback a più livelli (identità, storico, AI, conferma umana) che rende il processo di importazione prevalentemente automatico, pur mantenendo il controllo umano come garanzia finale.
+Il modulo di mapping automatico è la componente che si discosta maggiormente da un ETL deterministico, in cui ogni passo applica regole già definite: questo modulo deve invece capire da solo a quale colonna canonica corrisponde ciascuna colonna del file. La risoluzione su quattro livelli rende possibile il processo prevalentemente automatico e lasciano all'intervento dell'utente i soli casi in cui la proposta dell'AI va confermata o corretta.
 
 \section{Consuntivo finale}
 
@@ -26,7 +26,7 @@ Realizzazione PoC & 48 \\
 \hline
 Progettazione & 40 \\
 \hline
-Sviluppo della soluzione & 104 \\
+Sviluppo & 104 \\
 \hline
 Test & 24 \\
 \hline
@@ -63,40 +63,40 @@ Requisiti di Vincolo  &  6/6 &  1/1 & 0 &  7/7 \\
 \textbf{Totale}       & \textbf{53/53} & \textbf{19/21} & \textbf{0} & \textbf{73/75} \\
 \hline
 \end{tabular}
-\caption{Riepilogo dei requisiti}
+\caption{Riepilogo dei requisiti soddisfatti}
 \label{tab:riepilogo-requisiti}
 \end{table}
 
-Su 75 requisiti totali, 73 sono stati soddisfatti. Tutti i 53 obbligatori sono stati completati integralmente; i due requisiti non soddisfatti sono entrambi desiderabili e riguardano il supporto al caricamento di file in formato XLSX e di file posizionali. La loro esclusione è stata una scelta consapevole dettata dalle priorità del piano di lavoro: il modulo di mapping automatico basato su AI, introdotto dopo il piano iniziale, ha assorbito la quota di impegno originariamente destinata ai parser dei formati meno diffusi, e il CSV rimane il formato più utilizzato dai clienti attuali. Il supporto a XLSX e ai file posizionali rimane un obiettivo per le fasi successive del progetto.
+Su 75 requisiti totali, 73 sono stati soddisfatti. Tutti i 53 obbligatori sono stati completati, i due requisiti non soddisfatti sono entrambi desiderabili e riguardano il supporto al caricamento di file in formato XLSX e di file posizionali. La loro esclusione è stata una scelta consapevole dettata dalle priorità del piano di lavoro: il tempo è stato dedicato al modulo di mapping automatico delle colonne, il CSV resta comunque il formato più utilizzato dai clienti attuali. Il supporto a XLSX e ai file posizionali rimane un obiettivo per le fasi successive del progetto.
 
 \section{Conoscenze acquisite}
 
-Lo stage ha rappresentato un'occasione di crescita tecnica su fronti che il percorso universitario aveva introdotto solo in parte.
+Lo stage ha rappresentato un'occasione di crescita tecnica su fronti che il percorso universitario affronta solo in parte.
+La conoscenza più rilevante riguarda il fatto che il progetto ha permesso di capire a fondo cos'è una pipeline di integrazione e come si sviluppa, dall'acquisizione del file fino al caricamento nel gestionale.
 
-Dal punto di vista dello sviluppo, il progetto ha consentito di approfondire TypeScript in un contesto professionale reale, sia lato backend (pattern di servizio e repository, gestione delle transazioni, query SQL complesse tramite Sequelize) sia lato frontend (gestione dello stato in React, componenti controllati, wizard multi-step). La tipizzazione forte ha reso evidenti errori che in un progetto accademico emergono tipicamente solo a runtime.
+Sul piano degli strumenti, il tirocinio mi ha insegnato a lavorare con i workflow: a costruirli, a organizzarne i passi e a collegarli all'interfaccia web, in modo che un'azione dell'operatore (come l'avvio di un caricamento o la conferma di una correzione) faccia partire l'esecuzione del flusso corrispondente. L'analisi comparativa svolta nelle prime fasi ha inoltre permesso di conoscere le principali tecnologie ETL presenti sul mercato e di capirne il funzionamento, valutandole e scegliendo la soluzione più adatta sulla base dei criteri forniti dall'azienda.
 
-Il lavoro con n8n ha introdotto al paradigma dell'orchestrazione low-code e ha permesso di valutare concretamente dove un motore visuale aggiunge valore (configurabilità, leggibilità del flusso) e dove invece introduce vincoli non banali da aggirare, come l'impossibilità di condividere moduli di codice tra nodi dello stesso workflow.
+TypeScript e React erano linguaggi e strumenti già incontrati durante il percorso universitario, ma il progetto ha dato modo di approfondirli.
 
-L'integrazione con Gemini è il contributo più distante dalla formazione accademica: progettare il prompt, gestire il non-determinismo tramite temperatura nulla, validare l'output strutturato in JSON e costruire meccanismi di fallback per le risposte malformate sono problemi che richiedono un approccio diverso rispetto allo sviluppo tradizionale.
+Un'altra competenza consolidata durante lo stage è stata l'integrazione di un modello di linguaggio all'interno di un sistema software. Lavorare con un componente la cui risposta non è sempre prevedibile ha richiesto di scrivere un prompt adeguato e di gestire i casi in cui la risposta non è valida, così da costruire attorno ad esso un sistema che resti comunque affidabile.
 
-Trasversalmente, lo stage ha fornito esperienza diretta con l'architettura multi-tenant e con le problematiche di isolamento, scalabilità e osservabilità che essa comporta, con la progettazione di API REST (contratto sincrono e asincrono, codici di stato semantici, documentazione OpenAPI generata dagli schemi Zod), con l'auditing e la tracciabilità del dato lungo l'intera pipeline, e con il testing orientato alla regressione sul motore di validazione.
+Infine, il progetto ha permesso di toccare con mano un'architettura multi-tenant e i problemi che comporta, dall'isolamento tra i clienti alla tracciabilità del dato lungo tutta la pipeline, oltre alla progettazione delle API REST e al testing del motore di validazione.
+
 
 \section{Possibili margini di miglioramento}
 
-Il completamento del supporto a file XLSX e posizionali è il passo più diretto verso una copertura più ampia dei formati di ingresso. I file posizionali in particolare richiedono un parser dedicato e la definizione del tracciato (larghezza delle colonne) a livello di configurazione del cliente; la struttura a workflow personalizzati per la normalizzazione già prevede questo punto di estensione senza modificare la pipeline comune.
-
-L'esperimento di rimozione di n8n, descritto nella \autoref{sec:rimozione-n8n}, rappresenta un'evoluzione architetturale a basso rischio: portare la normalizzazione nel backend eliminerebbe la dipendenza da Docker in sviluppo e renderebbe la pipeline interamente contenuta in un unico processo TypeScript, versionabile e testabile senza componenti infrastrutturali esterne nel percorso critico.
-
-Un'ulteriore evoluzione riguarda l'automazione dell'acquisizione dei file: nella versione attuale il caricamento avviene solo tramite interfaccia web. Un trigger automatico sulle aree FTP consentirebbe di avviare l'elaborazione senza intervento dell'utente, recuperando la modalità schedulata presente nel sistema precedente.
-
-Infine, il modulo di mapping potrebbe beneficiare di un meccanismo di feedback attivo: registrare le correzioni manuali più frequenti e utilizzarle per affinare il prompt nel tempo ridurrebbe la dipendenza dall'AI per schemi di file già noti al sistema, abbassando la latenza complessiva del primo caricamento per nuovi clienti con tracciati ricorrenti.
+Il miglioramento più immediato è aggiungere il supporto ai file XLSX e ai file posizionali, così da gestire più formati di ingresso oltre al CSV. I file posizionali richiedono qualche attenzione in più, perché non hanno un separatore tra le colonne: serve un \gls{parser} apposito e occorre definire nella configurazione del cliente la larghezza di ogni colonna. La struttura a workflow personalizzati per la normalizzazione permette di aggiungere questo supporto senza toccare la parte di pipeline comune a tutti i clienti.
 
 \section{Valutazione personale}
 
-L'esperienza di stage presso Sinesy è stata molto positiva. La possibilità di lavorare su un progetto green-field, con la responsabilità di disegnare l'architettura e prendere decisioni tecniche autonome, è stata un'opportunità difficile da replicare in ambito accademico. Il confronto costante con il tutor aziendale ha reso il processo iterativo e orientato al risultato, con cicli brevi di sviluppo, feedback e correzione.
+L'esperienza di stage presso Sinesy è stata molto positiva. La possibilità di lavorare su un progetto sviluppato da zero, con la responsabilità di progettare l'architettura e prendere decisioni tecniche autonome, mi ha fatta crescere e mi ha permesso di mettere in pratica quanto appreso durante il percorso universitario. Il confronto continuo con il tutor aziendale ha permesso di lavorare per piccoli passi, con cicli brevi di sviluppo, feedback e correzione.
 
-Le situazioni più formative sono state quelle in cui la soluzione iniziale si è rivelata inadeguata: la scoperta dei limiti di n8n nello scambio di codice con il backend, la gestione dei falsi riusi nello storico del mapping, i problemi di concorrenza nel caricamento finale. Ciascuno di questi ostacoli ha reso il sistema più robusto e ha approfondito la comprensione dei compromessi tra semplicità iniziale e correttezza a lungo termine.
+Le situazioni più formative sono state quelle in cui la prima soluzione si è rivelata inadeguata e mi ha costretta a ripensarla più a fondo. Il caso più significativo ha riguardato il mapping automatico delle colonne tramite AI: l'idea iniziale di affidarmi direttamente all'output del modello si è rivelata fragile, perché anche configurandolo per essere il più deterministico possibile (temperatura nulla e output vincolato a un formato rigido) produceva mapping formalmente corretti ma sbagliati nel significato, ad esempio associando una colonna di valori booleani a un campo che richiede un codice articolo. Ho capito così che l'affidabilità non poteva stare nel modello, ma andava costruita attorno ad esso, ho così aggiunto un livello di validazione deterministica che controlla la coerenza tra le colonne e i dati reali, lasciando all'AI il ruolo di suggeritore e non di decisore. 
 
-Il modulo di mapping basato su AI è stata la parte più distante dallo sviluppo ordinario: lavorare con un componente il cui output non è deterministico, e progettare attorno a questa proprietà un sistema che rimane comunque affidabile, è stato l'aspetto più stimolante e insolito dell'intero percorso.
+Lo stesso principio è tornato con lo storico dei mapping che è nato come ottimizzazione e riproponeva scelte non più valide quando i dati a monte cambiavano, anche qui la risposta è stata non fidarsi del passato ma riconvalidarlo a ogni utilizzo. Una logica analoga ha guidato, in forma più semplice, anche la separazione delle responsabilità tra l'orchestratore n8n e il backend, assegnando a ciascuno i compiti più adatti al proprio ruolo. 
+
+Tutto ciò mi ha insegnato che la scelta più semplice all'inizio raramente è quella corretta sul lungo periodo, e che un sistema risulta spesso più robusto quando le garanzie di correttezza vengono collocate nel punto più appropriato.
+
+Tutte le fasi di progettazione e sviluppo sono state stimolanti, ognuna per un motivo diverso. Il motore di validazione mi ha messa di fronte alla difficoltà di tradurre in regole precise i controlli che gli operatori facevano a mente, mentre il widget di correzione interattiva mi ha fatta ragionare dal punto di vista di chi userà davvero il sistema, cercando di rendere semplice un'operazione che prima richiedeva scambi continui con il cliente. Vedere queste parti prendere forma e funzionare su dati reali è stata la soddisfazione più grande del progetto.
 
 \newpage

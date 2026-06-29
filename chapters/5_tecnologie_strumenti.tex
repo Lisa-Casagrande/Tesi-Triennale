@@ -216,28 +216,4 @@ Git & Versionamento del codice sorgente \\ \hline
 \label{tab:tech-tooling}
 \end{longtable}
 
-% ---------------------------------------------------------------
-\section{Servizi cloud esterni}
-% ---------------------------------------------------------------
-
-Alcune funzionalità del sistema sono affidate a servizi esterni, in particolare per l'autenticazione e la gestione dei log. L'autenticazione è gestita da Firebase Authentication: il client ottiene un token JWT che viene inviato al backend insieme a ogni richiesta e verificato prima dell'accesso alle risorse protette. I log di produzione sono invece raccolti in Google Cloud Logging, a cui vengono inviati i log generati dall'applicazione tramite Pino. Questa configurazione consente di consultare gli eventi del sistema da un unico punto e facilita l'individuazione di eventuali problemi. La \autoref{tab:tech-cloud} riassume i servizi utilizzati.
-
-\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.34\textwidth}|>{\raggedright\arraybackslash}p{0.56\textwidth}|}
-\hline
-\rowcolor[gray]{0.9}
-\textbf{Servizio} & \textbf{Ruolo} \\
-\hline
-\endfirsthead
-\hline
-\rowcolor[gray]{0.9}
-\textbf{Servizio} & \textbf{Ruolo} \\
-\hline
-\endhead
-Firebase / Google Firebase Auth & Identity provider per l'autenticazione degli utenti \\ \hline
-Google Cloud Logging & Raccolta centralizzata dei log di produzione \\ \hline
-\caption{Servizi cloud esterni}
-\label{tab:tech-cloud}
-\end{longtable}
-
 \newpage

@@ -46,7 +46,7 @@ Il processo di integrazione attuale si divide in due categorie principali, gesti
 
 \subsection{Flussi automatici e schedulati}
 
-I flussi automatici vengono attivati quando un cliente deposita un file CSV nella propria area FTP dedicata. Un sistema di monitoraggio rileva la presenza del file e avvia l'elaborazione attraverso l'App integrazione backend. Quest'ultima applica una \gls{mappatura}, che traduce i campi del file cliente nel formato atteso dai sistemi aziendali, e invia i dati a Fourwayshop tramite chiamate API.
+I flussi automatici vengono attivati quando un cliente deposita un file CSV nella propria area \gls{ftp} dedicata. Un sistema di monitoraggio rileva la presenza del file e avvia l'elaborazione attraverso l'App integrazione backend. Quest'ultima applica una \gls{mappatura}, che traduce i campi del file cliente nel formato atteso dai sistemi aziendali, e invia i dati a Fourwayshop tramite chiamate API.
 
 Se non viene richiesto dal cliente un avvio manuale, il processo è schedulato per essere eseguito automaticamente a intervalli regolari a fine giornata, garantendo un aggiornamento giornaliero dei dati e limitando l'intervento umano.
 

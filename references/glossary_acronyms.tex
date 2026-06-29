@@ -26,7 +26,7 @@
 }
 
 \newglossaryentry{backpressure}{
-    name={backpressure},
+    name={Backpressure},
     sort=backpressure,
     description={Meccanismo di controllo del flusso che regola la velocità di produzione dei dati in funzione della capacità di elaborazione a valle, prevenendo la saturazione delle risorse. Apache NiFi lo gestisce nativamente all'interno delle proprie pipeline}
 }
@@ -46,7 +46,7 @@
 }
 
 \newglossaryentry{chunk}{
-    name={chunk},
+    name={Chunk},
     sort=chunk,
     description={Porzione di un file o di un flusso di dati suddiviso in blocchi di dimensione ridotta per essere elaborato in modo incrementale. La suddivisione in chunk (\textit{chunking}) consente di gestire file di grandi dimensioni senza caricarli interamente in memoria}
 }
@@ -59,13 +59,13 @@
 }
 
 \newglossaryentry{cloudnative}{
-    name={cloud-native},
+    name={Cloud-native},
     sort=cloudnative,
     description={Approccio allo sviluppo software progettato per sfruttare nativamente le caratteristiche del cloud, quali scalabilità elastica, resilienza e containerizzazione, anziché adattare successivamente applicazioni concepite per ambienti on-premise}
 }
 
 \newglossaryentry{containerizzazione}{
-    name={containerizzazione},
+    name={Containerizzazione},
     sort=containerizzazione,
     description={Tecnica di virtualizzazione leggera che consiste nell'isolare un'applicazione e le sue dipendenze all'interno di un'unità autonoma ed eseguibile denominata container. A differenza delle macchine virtuali, i container condividono il kernel del sistema operativo sottostante, risultando più efficienti in termini di risorse e tempi di avvio. Nel progetto, i microservizi di Fourwayshop sono containerizzati ed eseguiti su Google Cloud Run}
 }
@@ -85,13 +85,13 @@
 }
 
 \newglossaryentry{datacleaning}{
-    name={data cleaning},
+    name={Data cleaning},
     sort=datacleaning,
     description={Processo di identificazione, correzione e normalizzazione di errori, inconsistenze e valori anomali presenti in un dataset, al fine di migliorarne la qualità prima dell'integrazione nei sistemi destinatari. È una delle fasi fondamentali di una pipeline ETL/ELT}
 }
 
 \newglossaryentry{datawarehouse}{
-    name={data warehouse},
+    name={Data warehouse},
     sort=datawarehouse,
     description={Repository centralizzato progettato per l'archiviazione e l'analisi di grandi volumi di dati storici provenienti da sorgenti eterogenee. BigQuery, usato da Fourwayshop, è un data warehouse serverless offerto da Google Cloud}
 }
@@ -103,7 +103,7 @@
 }
 
 \newglossaryentry{endpoint}{
-    name={endpoint},
+    name={Endpoint},
     sort=endpoint,
     description={Punto di accesso esposto da un servizio web, identificato da un URL, attraverso cui un client invia richieste per usufruire di una specifica funzionalità. Le API di Fourwayshop espongono endpoint distinti per le operazioni puntuali e massive}
 }
@@ -114,6 +114,13 @@
     description={\textit{(Extract, Transform, Load)} \\Paradigma classico di integrazione in cui i dati vengono prima estratti dalla sorgente, trasformati (pulizia, validazione, mappatura) in un ambiente intermedio, e infine caricati nella destinazione. La trasformazione avviene prima del caricamento, a differenza dell'approccio ELT}
 }
 
+
+\newglossaryentry{ftp}{
+    name={FTP},
+    sort=ftp,
+    description={\textit{(File Transfer Protocol)} \\
+    Protocollo per il trasferimento di file tra client e server su rete TCP/IP. Nel contesto del progetto, le sorgenti FTP rappresentano uno dei canali di acquisizione dei file di input da parte della piattaforma ETL}
+}
 
 \newglossaryentry{iam}{
     name={IAM},
@@ -131,31 +138,31 @@
 }
 
 \newglossaryentry{mappatura}{
-    name={mappatura dei dati},
+    name={Mappatura dei dati},
     sort=mappatura,
     description={Operazione di corrispondenza tra i campi di un file sorgente e quelli attesi dai sistemi destinatari, che traduce la struttura dei dati del cliente nel formato richiesto dall'applicazione. Costituisce una fase chiave del processo ETL}
 }
 
 \newglossaryentry{microservizio}{
-    name={microservizio},
+    name={Microservizio},
     sort=microservizio,
     description={Stile architetturale in cui un'applicazione è decomposta in piccoli servizi, indipendenti e deployabili autonomamente, ciascuno responsabile di una singola funzionalità e comunicante con gli altri tramite API. Fourwayshop utilizza microservizi containerizzati su Google Cloud Run}
 }
 
 \newglossaryentry{middleware}{
-    name={middleware},
+    name={Middleware},
     sort=middleware,
     description={Componente software che si interpone nella catena di elaborazione di una richiesta, eseguendo operazioni trasversali (sicurezza, autenticazione, logging, rate limiting) prima che la richiesta raggiunga la logica applicativa. Il backend basato su Express organizza queste funzionalità come una catena di middleware}
 }
 
 \newglossaryentry{monorepo}{
-    name={monorepo},
+    name={Monorepo},
     sort=monorepo,
     description={Strategia di organizzazione del codice in cui più moduli o applicazioni distinte risiedono in un unico repository, condividendo configurazioni, convenzioni e dipendenze. Il progetto adotta un monorepo gestito tramite i workspace di pnpm}
 }
 
 \newglossaryentry{multitenant}{
-    name={multi-tenant},
+    name={Multi-tenant},
     sort=multitenant,
     description={Architettura software in cui una singola istanza dell'applicazione serve più clienti (tenant) mantenendo isolamento logico tra dati, configurazioni e flussi operativi.}
 }
@@ -175,13 +182,13 @@
 }
 
 \newglossaryentry{parser}{
-    name={parser},
+    name={Parser},
     sort=parser,
     description={Componente software che analizza un testo o un flusso di dati strutturato secondo una grammatica definita, trasformandolo in una rappresentazione interna elaborabile dall'applicazione}
 }
 
 \newglossaryentry{pipeline}{
-    name={pipeline},
+    name={Pipeline},
     sort=pipeline,
     description={Sequenza strutturata di fasi di elaborazione dati in cui l'output di una fase costituisce l'input della successiva. Nel contesto ETL/ELT, una pipeline definisce le operazioni di estrazione, trasformazione e caricamento dei dati}
 }
@@ -189,11 +196,11 @@
 \newglossaryentry{poc}{
     name={PoC},
     sort=poc,
-    description={vedi la definizione di Proof of Concept}
+    description={Vedi la definizione di Proof of Concept}
 }
 
 \newglossaryentry{polling}{
-    name={polling},
+    name={Polling},
     sort=polling,
     description={Tecnica con cui un client interroga ripetutamente un servizio a intervalli regolari per verificare un cambiamento di stato o la disponibilità di un dato, invece di essere notificato dal servizio stesso. Nel sistema il frontend usa il polling per seguire l'avanzamento di una run fino a uno stato terminale}
 }
@@ -218,7 +225,7 @@
 
 
 \newglossaryentry{serverless}{
-    name={serverless},
+    name={Serverless},
     sort=serverless,
     description={Modello di esecuzione cloud in cui il provider gestisce interamente l'infrastruttura sottostante, allocando e rilasciando risorse in modo automatico in base al carico. Lo sviluppatore si concentra esclusivamente sul codice applicativo, senza dover configurare o dimensionare server. BigQuery e Google Cloud Run, utilizzati da Fourwayshop, seguono questo modello}
 }
@@ -246,7 +253,7 @@
 
 
 \newglossaryentry{tenant}{
-    name={tenant},
+    name={Tenant},
     sort=tenant,
     description={Nel contesto di un'architettura multitenant, indica un singolo cliente o organizzazione che utilizza la piattaforma condivisa, con i propri dati e configurazioni logicamente isolati dagli altri utenti del sistema}
 }
@@ -254,7 +261,7 @@
 
 
 \newglossaryentry{webhook}{
-    name={webhook},
+    name={Webhook},
     sort=webhook,
     description={Meccanismo con cui un'applicazione notifica un evento a un'altra inviando una richiesta HTTP a un URL predefinito nel momento in cui l'evento si verifica. Nel sistema, il backend avvia l'esecuzione dei workflow n8n richiamandone i webhook}
 }
