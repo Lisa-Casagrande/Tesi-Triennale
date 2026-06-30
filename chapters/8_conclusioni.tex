@@ -7,7 +7,7 @@ Il progetto di stage ha portato alla realizzazione di una piattaforma ETL cloud-
 
 Rispetto al sistema precedente, le criticità principali sono state affrontate: la gestione di grandi volumi di dati è risolta tramite la suddivisione del file in chunk, mentre l'isolamento tra tenant impedisce che un'anomalia su un cliente comprometta gli altri; il monitoraggio è dettagliato, con una timeline degli eventi per ogni esecuzione. Il wizard di correzione nell'interfaccia sostituisce il precedente ciclo di risoluzione degli errori, che obbligava gli operatori a contattare direttamente il cliente al di fuori del sistema; grazie al principio open/closed nell'architettura dei flussi, per integrare un nuovo cliente è sufficiente scrivere il relativo workflow di normalizzazione, senza intervenire sulla logica comune condivisa, e il mapping automatico delle colonne riduce ulteriormente questo sforzo gestendo da solo le differenze nei nomi degli header.
 
-Il modulo di mapping automatico è la componente che si discosta maggiormente da un ETL deterministico, in cui ogni passo applica regole già definite: questo modulo deve invece capire da solo a quale colonna canonica corrisponde ciascuna colonna del file. La risoluzione su quattro livelli rende possibile il processo prevalentemente automatico e lasciano all'intervento dell'utente i soli casi in cui la proposta dell'AI va confermata o corretta.
+Il modulo di mapping automatico è la componente che si discosta maggiormente da un ETL deterministico, in cui ogni passo applica regole già definite: questo modulo deve invece capire da solo a quale colonna canonica corrisponde ciascuna colonna del file. La risoluzione su quattro livelli rende possibile il processo prevalentemente automatico, lasciando l'utente ad intervenire solo nei casi in cui la proposta dell'IA va confermata o corretta.
 
 \section{Consuntivo finale}
 
@@ -30,7 +30,7 @@ Sviluppo & 104 \\
 \hline
 Test & 24 \\
 \hline
-Integrazione con AI & 24 \\
+Integrazione con IA & 24 \\
 \hline
 Documentazione & 32 \\
 \hline
@@ -91,7 +91,7 @@ Il miglioramento più immediato è aggiungere il supporto ai file XLSX e ai file
 
 L'esperienza di stage presso Sinesy è stata molto positiva. La possibilità di lavorare su un progetto sviluppato da zero, con la responsabilità di progettare l'architettura e prendere decisioni tecniche autonome, mi ha fatta crescere e mi ha permesso di mettere in pratica quanto appreso durante il percorso universitario. Il confronto continuo con il tutor aziendale ha permesso di lavorare per piccoli passi, con cicli brevi di sviluppo, feedback e correzione.
 
-Le situazioni più formative sono state quelle in cui la prima soluzione si è rivelata inadeguata e mi ha costretta a ripensarla più a fondo. Il caso più significativo ha riguardato il mapping automatico delle colonne tramite AI: l'idea iniziale di affidarmi direttamente all'output del modello si è rivelata fragile, perché anche configurandolo per essere il più deterministico possibile (temperatura nulla e output vincolato a un formato rigido) produceva mapping formalmente corretti ma sbagliati nel significato, ad esempio associando una colonna di valori booleani a un campo che richiede un codice articolo. Ho capito così che l'affidabilità non poteva stare nel modello, ma andava costruita attorno ad esso, ho così aggiunto un livello di validazione deterministica che controlla la coerenza tra le colonne e i dati reali, lasciando all'AI il ruolo di suggeritore e non di decisore. 
+Le situazioni più formative sono state quelle in cui la prima soluzione si è rivelata inadeguata e mi ha costretta a ripensarla più a fondo. Il caso più significativo ha riguardato il mapping automatico delle colonne tramite IA: l'idea iniziale di affidarmi direttamente all'output del modello si è rivelata fragile, perché anche configurandolo per essere il più deterministico possibile (temperatura nulla e output vincolato a un formato rigido) produceva mapping formalmente corretti ma sbagliati nel significato, ad esempio associando una colonna di valori booleani a un campo che richiede un codice articolo. Ho capito così che l'affidabilità non poteva stare nel modello, ma andava costruita attorno ad esso, ho così aggiunto un livello di validazione deterministica che controlla la coerenza tra le colonne e i dati reali, lasciando all'IA il ruolo di suggeritore e non di decisore. 
 
 Lo stesso principio è tornato con lo storico dei mapping che è nato come ottimizzazione e riproponeva scelte non più valide quando i dati a monte cambiavano, anche qui la risposta è stata non fidarsi del passato ma riconvalidarlo a ogni utilizzo. Una logica analoga ha guidato, in forma più semplice, anche la separazione delle responsabilità tra l'orchestratore n8n e il backend, assegnando a ciascuno i compiti più adatti al proprio ruolo. 
 

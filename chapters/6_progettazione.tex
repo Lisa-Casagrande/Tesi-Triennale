@@ -269,7 +269,7 @@ L'idea di fondo è non affidare ogni file al modello linguistico, ma interpellar
     \item \textbf{Mapping manuale confermato}: se l'utente ha già rivisto e confermato una mappatura, questa ha la precedenza;
     \item \textbf{Identità}: se l'header è già conforme al formato canonico non è necessaria nessuna trasformazione;
     \item \textbf{Storico (DB)}: se quell'header è già stato incontrato in passato, si riutilizza il mapping salvato;
-    \item \textbf{AI}: solo se nessuno dei casi precedenti si applica, il mapping viene richiesto al modello.
+    \item \textbf{IA}: solo se nessuno dei casi precedenti si applica, il mapping viene richiesto al modello.
 \end{enumerate}
 
 Il riconoscimento di un header ``già visto'' è realizzato tramite hashing dell'header: si calcola un'impronta a partire dai soli nomi di colonna normalizzati e nel loro ordine, non dai dati né dai tipi. La normalizzazione preventiva (rimozione degli spazi, uniformazione del maiuscolo, riduzione dei separatori) fa sì che header uguali nel contenuto ma diversi solo nella forma producano la stessa impronta, che viene poi utilizzata come chiave per recuperare il mapping salvato.
@@ -281,7 +281,7 @@ Le motivazioni progettuali dell'hashing sono due e sono complementari:
     \item \textbf{Determinismo e ripetibilità}: lo stesso header produce sempre lo stesso mapping, evitando le risposte variabili di un LLM (quando viene interpellato, il modello è configurato per rispondere in modo deterministico).
 \end{itemize}
 
-Prima di essere applicato, il mapping recuperato dalla cache viene ricontrollato sull'header, verificando che le colonne sorgente attese siano presenti, che i target siano validi e univoci, e che tutti i campi obbligatori siano coperti. Se il controllo fallisce, segno che il tracciato del cliente è cambiato, il mapping viene marcato come obsoleto, l'evento viene registrato per l'audit e il mapping viene richiesto all'AI. In questo modo ogni mapping ha un proprio stato, mentre i tentativi falliti non vengono salvati e restano visibili solo nel registro degli eventi della run.
+Prima di essere applicato, il mapping recuperato dalla cache viene ricontrollato sull'header, verificando che le colonne sorgente attese siano presenti, che i target siano validi e univoci, e che tutti i campi obbligatori siano coperti. Se il controllo fallisce, segno che il tracciato del cliente è cambiato, il mapping viene marcato come obsoleto, l'evento viene registrato per l'audit e il mapping viene richiesto all'IA. In questo modo ogni mapping ha un proprio stato, mentre i tentativi falliti non vengono salvati e restano visibili solo nel registro degli eventi della run.
 
 Infine, prima dell'esecuzione effettiva, è disponibile all'utente un'anteprima del mapping proposto, con campioni dei valori sorgente, così che l'utente possa rivederlo e, se necessario, sostituirlo con una mappatura manuale, che viene salvata nella cache.
 

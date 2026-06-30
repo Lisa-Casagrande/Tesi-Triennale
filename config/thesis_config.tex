@@ -282,6 +282,10 @@
 \makeglossaries
 % Redefine the format for the glossary entries to be italic
 \renewcommand*{\glstextformat}[1]{\textcolor{hyperColor}{\textit{#1}\glox}}
+% Nella LISTA del glossario mostra ogni voce con l'iniziale maiuscola
+% (solo prima lettera). Non tocca \gls{} nel testo, che usa il campo "text"
+% e resta quindi minuscolo dove serve.
+\renewcommand*{\glsnamefont}[1]{\makefirstuc{#1}}
 
 
 \bibliography{references/bibliography}

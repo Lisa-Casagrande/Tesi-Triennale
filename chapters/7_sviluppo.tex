@@ -10,7 +10,7 @@ Il presente capitolo descrive i principali aspetti implementativi del sistema, s
 \label{sec:struttura-progetto}
 % ---------------------------------------------------------------
 
-Come anticipato nel \autoref{chap:tecnologie}, il codice sorgente è organizzato come un monorepo gestito tramite i workspace di \texttt{pnpm}, che raccoglie in un unico repository i tre componenti principali del sistema:
+Come anticipato nel \autoref{chap:tecnologie}, il codice sorgente è organizzato come un \textit{monorepo} gestito tramite i workspace di \texttt{pnpm}, che raccoglie in un unico repository i tre componenti principali del sistema:
 
 \begin{itemize}
     \item \texttt{typescript-backend/}: il servizio Node.js che espone le API REST;
@@ -59,18 +59,18 @@ I nodi dei due workflow scrivono eventi di processo in una tabella dedicata, che
 
 I principi di progettazione dell'API sono descritti nella \autoref{sec:api-rest}, questa sezione ne presenta l'implementazione. 
 
-Il modulo ETL espone quindici endpoint sotto il prefisso \texttt{/api/v1/etl}. Ogni endpoint ha due registrazioni distinte: una come rotta Express, che lo rende effettivamente funzionante, e una come percorso OpenAPI, che serve solo a generarne la documentazione. La \autoref{tab:etl-endpoints} ne riassume verbo, percorso (relativo al prefisso), operazione ed esito in caso di successo.
+Il modulo ETL espone quindici endpoint sotto il prefisso \texttt{/api/v1/etl}. Ogni endpoint ha due registrazioni distinte: una come rotta Express, che lo rende effettivamente funzionante, e una come percorso OpenAPI, che serve solo a generarne la documentazione. La \autoref{tab:etl-endpoints} ne riassume metodo, percorso (relativo al prefisso), operazione ed esito in caso di successo.
 
 \renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.10\textwidth}|>{\raggedright\arraybackslash}p{0.33\textwidth}|>{\raggedright\arraybackslash}p{0.33\textwidth}|>{\centering\arraybackslash}p{0.1\textwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.11\textwidth}|>{\raggedright\arraybackslash}p{0.33\textwidth}|>{\raggedright\arraybackslash}p{0.33\textwidth}|>{\centering\arraybackslash}p{0.1\textwidth}|}
 \hline
 \rowcolor[gray]{0.9}
-\textbf{Verbo} & \textbf{Path} & \textbf{Operazione} & \textbf{Esito} \\
+\textbf{Metodo} & \textbf{Path} & \textbf{Operazione} & \textbf{Esito} \\
 \hline
 \endfirsthead
 \hline
 \rowcolor[gray]{0.9}
-\textbf{Verbo} & \textbf{Path} & \textbf{Operazione} & \textbf{Esito} \\
+\textbf{Metodo} & \textbf{Path} & \textbf{Operazione} & \textbf{Esito} \\
 \hline
 \endhead
 POST & /api/v1/etl/runs & Caricamento di un file CSV e avvio di una nuova run & 202 \\ \hline
@@ -111,7 +111,7 @@ Ai quindici endpoint pubblici si affiancano due endpoint interni, \texttt{POST /
 
 Una delle prime scelte implementative riguarda il modo in cui il file CSV viene trasmesso a n8n. Inviare l'intero file come singola richiesta HTTP avrebbe avuto due problemi: i timeout su file di grandi dimensioni e l'impossibilità di parallelizzare l'elaborazione. La soluzione adottata divide il file in chunk di dimensione configurabile tramite una variabile d'ambiente, ognuno inviato come richiesta HTTP separata al webhook n8n. Ogni chunk include l'header originale, così che n8n riceva sempre un CSV completo, e i metadati di posizione che permettono di assegnare a ogni riga il proprio numero sorgente. A seguito di test con file di diverse righe e dimensioni il valore ottimale è stato fissato a 15.000 righe per chunk, che consente di elaborare file superiori a 100.000 righe senza superare i timeout di n8n e senza saturare la memoria del backend.
 
-Il parsing è implementato manualmente anziché delegato a una libreria esterna. La ragione è una limitazione comune nei file: un valore può contenere virgole o caratteri di a-capo all'interno di virgolette, e una semplice suddivisione per \texttt{\textbackslash n} produrrebbe righe spezzate. La funzione \texttt{splitCsvRecords}, mostrata nel \autoref{listing:split-csv}, scorre il testo carattere per carattere tenendo traccia dello stato dentro le virgolette e gestendo anche il caso della virgoletta doppia escapata (\texttt{""}).
+Il parsing è implementato manualmente anziché delegato a una libreria esterna. La ragione è una limitazione comune nei file: un valore può contenere virgole o caratteri di a-capo all'interno di virgolette, e una semplice suddivisione per \texttt{\textbackslash n} produrrebbe righe spezzate. La funzione \texttt{splitCsvRecords}, mostrata nel \autoref{listing:split-csv}, scorre il testo carattere per carattere tenendo traccia dello stato dentro le virgolette e gestendo anche il caso della virgoletta doppia con escape (\texttt{""}).
 
 \begin{listing}[H]
 \begin{minted}{typescript}
@@ -344,8 +344,6 @@ L'introduzione dello stato \texttt{LOAD\_QUEUED} (\autoref{subsec:coda-load}) ha
 
 Inoltre, durante la ri-validazione pre-caricamento (\autoref{subsec:preload-gate}), la run attraversa stati intermedi come \texttt{VALIDATING} o \texttt{LOADING\_BORDER}, che rappresentano normali fasi del processo ma non devono essere esposte all'utente. Un valore booleano, calcolato dallo stato corrente e dall'esito della richiesta di caricamento, segnala all'interfaccia che è in corso un caricamento e impedisce la comparsa di pulsanti di correzione e avvisi non pertinenti.
 
-In questo caso lo stato visualizzato dal client, ricostruito dal polling e dagli esiti locali delle richieste, non coincide necessariamente con quello presente sul server e deve quindi essere modificato per garantire chiarezza all'utente.
-
 
 \begin{figure}[H]
     \centering
@@ -445,7 +443,7 @@ Ogni tabella è integrata da un tracciamento tecnico: un record di inizio e uno 
 \subsection{Gestione dei caricamenti}
 \label{subsec:coda-load}
 
-Dato che il caricamento finale scrive sulle tabelle operative condivise tra tutte le run di un tenant, eseguire due caricamenti in parallelo esporrebbe il sistema a lock prolungati e a possibili incongruenze sulle stesse righe. Per questo è stato aggiunto un vincolo di mutua esclusione: il Service mantiene una coda in memoria e un semaforo che ammettono un solo caricamento alla volta. Il caricamento parte immediatamente se la coda è libera, altrimenti la richiesta viene accodata e il Service risponde segnalando che il caricamento è stato accodato, senza far attendere alla chiamata HTTP il completamento del caricamento in corso.
+Dato che il caricamento finale scrive sulle tabelle operative condivise tra tutte le run di un tenant, eseguire due caricamenti in parallelo esporrebbe il sistema a lock prolungati e a possibili incongruenze sulle stesse righe. Per questo è stato aggiunto un vincolo di mutua esclusione: il Service mantiene una coda in memoria e un semaforo che ammette un solo caricamento alla volta. Il caricamento parte immediatamente se la coda è libera, altrimenti la richiesta viene accodata e il Service risponde segnalando che il caricamento è stato accodato, senza far attendere alla chiamata HTTP il completamento del caricamento in corso.
 
 Tenere la coda solo in memoria non sarebbe stato sufficiente: a un riavvio del processo andrebbe persa, insieme all'informazione che una run è in attesa. Per questo, nel momento in cui una run viene accodata, lo stato \texttt{LOAD\_QUEUED} viene scritto sul database, prima ancora che il caricamento parta, così resta consultabile via API indipendentemente dalla memoria del processo che lo gestisce. Un controllo all'avvio individua le run ancora ferme e le rimette in coda, in modo che un riavvio o un arresto anomalo a metà coda non lascino run bloccate e non recuperabili. I caricamenti in coda vengono eseguiti uno alla volta. Se una nuova richiesta si aggiunge proprio mentre la coda sta per svuotarsi, l'elaborazione riprende da sola, senza lasciare richieste in attesa.
 
@@ -486,7 +484,7 @@ Nel ramo \textbf{senza n8n} (\texttt{main-code-only}) l'intera pipeline (normali
     \label{fig:dettagli-norm}
 \end{figure}
 
-Il ramo \textbf{con n8n} (\texttt{main}) presenta invece i vantaggi di un tool di orchestrazione: la visibilità grafica del workflow e il controllo puntuale dei log e delle esecuzioni nodo per nodo, inoltre con dei test su file di grandi dimensioni si osservano prestazioni migliori (su un file da 100.000 righe completa l'elaborazione circa trenta secondi prima rispetto al ramo senza n8n). Lo svantaggio è la condivisione del lavoro fra sviluppatori: senza il piano a pagamento, l'unico modo per allineare i workflow è esportarli in JSON, insieme alle credenziali, e versionarli manualmente su GitHub.
+Il ramo \textbf{con n8n} (\texttt{main}) presenta invece i vantaggi di un tool di orchestrazione: la visibilità grafica del workflow e il controllo puntuale dei log e delle esecuzioni nodo per nodo, inoltre con dei test su file di grandi dimensioni si osservano prestazioni migliori (su un file da 100.000 righe completa l'elaborazione circa trenta secondi prima rispetto al ramo senza n8n). Lo svantaggio è la condivisione del lavoro fra sviluppatori: senza il piano a pagamento, l'unico modo per allineare i workflow è esportarli in JSON, insieme alle credenziali, e tracciarne le versioni manualmente su GitHub.
 
 Siccome nessuna delle due alternative prevale in modo netto, sono stati consegnati entrambi i rami: la scelta su quale privilegiare è lasciata all'azienda, in base a quali tra le caratteristiche descritte vengano ritenute più rilevanti nel loro caso.
 
@@ -500,14 +498,23 @@ I file forniti dai clienti raramente rispettano il formato canonico: i nomi dell
 \subsection{Il problema degli header non conformi}
 \label{subsec:ai-mapping-problema}
 
-La normalizzazione si aspetta un insieme di sessantotto colonne, di cui otto sono obbligatorie per avviare l'importazione, ciò significa che se non è presente una di queste otto colonne l'utente viene notificato e dovrà aggiungere la colonna mancante al file, o non potrà procedere con l'importazione. Per mettere alla prova il mapping automatico sono stati costruiti file di test ``fuorvianti'', con header che scambiano il significato di due colonne o utilizzano nomi ambigui, così da verificare che il sistema non si faccia ingannare da nomi solo apparentemente simili. 
+La normalizzazione si aspetta un insieme di sessantotto colonne, di cui otto sono obbligatorie per avviare l'importazione, ciò significa che se non è presente una di queste otto colonne il sistema manda una notifica all'utente che dovrà aggiungere la colonna mancante al file, o non potrà procedere con l'importazione. Per mettere alla prova il mapping automatico sono stati costruiti file di test ``fuorvianti'', con header che scambiano il significato di due colonne o utilizzano nomi ambigui, così da verificare che il sistema non si faccia ingannare da nomi solo apparentemente simili. 
 
-Il modulo di mapping costruisce per ogni file in ingresso una corrispondenza tra le colonne del file e quelle canoniche, riscrivendo il file con gli header attesi. In questo modo la normalizzazione può essere eseguita senza modifiche, come se l'utente avesse fornito un file già conforme.
+Il sistema riesce a riconoscere correttamente queste colonne non tanto grazie al loro nome, ma analizzando i valori presenti nelle celle sotto l'intestazione. Questo approccio ha però un limite: se quei valori mancano, cioè se la colonna è vuota, il sistema perde l'unico riferimento utile per capire di che colonna si tratta e può sbagliare l'associazione. Il problema riguarda soltanto le colonne non obbligatorie: in quel caso l'utente non riceve nessun avviso e il mapping viene comunque prodotto, anche se è stato deciso su basi più deboli. Se invece la colonna riconosciuta male è una delle otto obbligatorie, il sistema non mostra nemmeno il dialogo di correzione del mapping, ma compare un messaggio di errore (\autoref{fig:errore-campi-mancanti}) che segnala il campo obbligatorio mancante e chiede all'utente di aggiungerlo al file.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{img/Sviluppo/errore_campi_mancanti_mapping}
+    \caption{Messaggio di errore per tre campi obbligatori mancanti}
+    \label{fig:errore-campi-mancanti}
+\end{figure}
+
+Quando invece il riconoscimento va a buon fine, il modulo costruisce per ogni file in ingresso una corrispondenza tra le colonne del file e quelle canoniche, riscrivendo il file con gli header attesi. In questo modo la normalizzazione può essere eseguita senza modifiche, come se l'utente avesse fornito un file già conforme.
 
 \subsection{Strategia di risoluzione del mapping}
 \label{subsec:ai-mapping-strategia}
 
-Per associare le colonne il mapping utilizza quattro livelli, che per praticità chiamiamo \textbf{di corrispondenza}, \textbf{storico}, \textbf{AI} e \textbf{manuale}. I primi tre sono automatici, mentre il quarto richiede l'intervento dell'utente. Il livello manuale, non è semplicemente l'alternativa a cui si ricorre quando i tre automatici non danno un risultato sicuro: corrispondenza e storico, se hanno successo, vengono applicati direttamente senza alcuna interazione con l'utente. L'anteprima con conferma o correzione (\autoref{subsec:ai-mapping-conferma}) viene mostrata solo quando il mapping arriva dall'AI. In quel caso la scelta che l'utente conferma o corregge viene poi re-inviata come mapping manuale con una seconda chiamata. Questa è la ragione per cui nel \autoref{listing:mapping-strategy} il livello manuale compare per primo e, solo in sua assenza, si procede con corrispondenza, storico o AI.
+Per associare le colonne il mapping utilizza quattro livelli, che per praticità chiamiamo \textbf{di corrispondenza}, \textbf{storico}, \textbf{IA} e \textbf{manuale}. I primi tre sono automatici, mentre il quarto richiede l'intervento dell'utente. Il livello manuale non è semplicemente l'alternativa a cui si ricorre quando i tre automatici non danno un risultato sicuro: corrispondenza e storico, se hanno successo, vengono applicati direttamente senza alcuna interazione con l'utente. L'anteprima con conferma o correzione (\autoref{subsec:ai-mapping-conferma}) viene mostrata solo quando il mapping arriva dall'IA. In quel caso la scelta che l'utente conferma o corregge viene poi re-inviata come mapping manuale con una seconda chiamata. Questa è la ragione per cui nel \autoref{listing:mapping-strategy} il livello manuale compare per primo e, solo in sua assenza, si procede con corrispondenza, storico o IA.
 
 \begin{listing}[H]
 \begin{minted}{typescript}
@@ -526,7 +533,7 @@ const cached = await this.repository.findActiveMapping(headerHash, companyId);
 if (cached && this.validateMappingObject(cached.mapping, sourceHeaders, sampleRows).ok) {
     return { mappingSource: "HISTORY", mapping: cached.mapping };
 }
-// AI: il mapping viene chiesto a Gemini
+// IA: il mapping viene chiesto a Gemini
 const aiResult = await this.provider.resolveMapping(sourceHeaders, sampleRows);
 return { mappingSource: "AI", mapping: aiResult.mapping };
 \end{minted}
@@ -534,38 +541,47 @@ return { mappingSource: "AI", mapping: aiResult.mapping };
 \label{listing:mapping-strategy}
 \end{listing}
 
-La stessa funzione di validazione viene utilizzata per tre livelli (storico, AI e manuale): verifica che ogni colonna indicata nel mapping esista nel file corrente, che due colonne del file non vengano mappate sulla stessa colonna canonica, e che tutti gli otto campi obbligatori risultino assegnati.
+La stessa funzione di validazione viene utilizzata per tre livelli (storico, IA e manuale): verifica che ogni colonna indicata nel mapping esista nel file corrente, che due colonne del file non vengano mappate sulla stessa colonna canonica, e che tutti gli otto campi obbligatori risultino assegnati.
 
 Il \textbf{livello di corrispondenza} verifica se gli header del file coincidono già esattamente nello stesso ordine, con i nomi canonici, in tal caso costruisce un mapping senza alcun accesso al database né all'IA. Non si tratta di una ricerca per somiglianza, ma di una corrispondenza esatta per posizione, quindi basta una differenza nei nomi o nell'ordine perché il livello non scatti e si passi a quello successivo.
 
-Il \textbf{livello storico} calcola un hash (SHA-256) degli header normalizzati e lo usa come chiave per cercare nella tabella dello storico (\autoref{fig:schema-mappings}) un mapping già validato in precedenza. La chiave ignora di proposito le differenze superficiali tra header (maiuscole, spazi, punteggiatura), così da poter riutilizzare lo stesso mapping anche per file con nomi di colonna leggermente diversi. Prima applicarlo il mapping viene comunque verificato sul contenuto del file, se non risulta valido viene scartato e l'AI ne genera uno nuovo, così da non applicare associazioni sbagliate.
+Il \textbf{livello storico} calcola un hash (SHA-256) degli header normalizzati e lo usa come chiave per cercare nella tabella dello storico (\autoref{fig:schema-mappings}) un mapping già validato in precedenza. La chiave ignora di proposito le differenze superficiali tra header (maiuscole, spazi, punteggiatura), così da poter riutilizzare lo stesso mapping anche per file con nomi di colonna leggermente diversi. Prima applicarlo il mapping viene comunque verificato sul contenuto del file, se non risulta valido viene scartato e l'IA ne genera uno nuovo, così da non applicare associazioni sbagliate.
 
-Il \textbf{livello AI} delega la risoluzione a Gemini quando nessuno dei livelli precedenti produce un mapping valido.
+Il \textbf{livello IA} delega la risoluzione a Gemini quando nessuno dei livelli precedenti produce un mapping valido.
 
 \subsection{Integrazione con Gemini}
 \label{subsec:ai-mapping-gemini}
 
 La comunicazione con Gemini avviene tramite chiamate dirette all'API di Google, senza ricorrere a librerie aggiuntive. Il modello è configurato in modo da privilegiare sempre la risposta più probabile (temperatura nulla) e in formato JSON, così da poterla interpretare direttamente senza dover analizzare testo libero, inoltre un timeout (configurato a 30 secondi) limita l'attesa massima della risposta.
 
-Il prompt inviato al modello è strutturato in quattro parti: un contesto che descrive il compito e chiarisce i casi in cui è più facile sbagliare; gli header del file (in forma originale e normalizzato) accompagnati da alcune righe di esempio del file; l'elenco degli header canonici disponibili, con l'indicazione di quelli obbligatori e il formato della risposta attesa, che oltre al mapping riporta le colonne del file non associate; gli eventuali header obbligatori mancanti e un esito che indica la possibilità di procedere o meno.
+Il prompt inviato al modello è strutturato in quattro parti:
 
-Durante lo sviluppo è emerso un problema nella scelta delle righe di esempio: alcune righe vuote finivano tra quelle passate all'AI, peggiorando la qualità delle associazioni  degli header proposti. Il problema è stato risolto scartando le righe completamente vuote prima di selezionare gli esempi, facendo attenzione a non rompere la lettura dei file in cui una singola cella contiene al suo interno un a capo.
+\begin{itemize}
+    \item un contesto che descrive il compito e chiarisce i casi in cui è più facile sbagliare;
+    \item gli header del file caricato dall'utente (in forma originale e normalizzato), accompagnati da alcune sue righe di esempio;    
+    \item l'elenco degli header canonici disponibili, con l'indicazione di quelli obbligatori e il formato della risposta attesa, che oltre al mapping riporta le colonne del file non associate;
+    \item gli eventuali header obbligatori mancanti e un esito che indica la possibilità di procedere o meno.
+\end{itemize}
+
+Durante lo sviluppo è emerso un problema nella scelta delle righe di esempio: alcune righe vuote finivano tra quelle passate all'IA, peggiorando la qualità delle associazioni degli header proposti. Il problema è stato risolto scartando le righe completamente vuote prima di selezionare gli esempi, facendo attenzione a non rompere la lettura dei file in cui una singola cella contiene al suo interno un carattere di fine riga.
 
 \subsection{Storico dei mapping}
 \label{subsec:ai-mapping-cache}
 
 Ogni mapping confermato (generato dall'IA oppure modificato dall'utente) viene salvato nella relativa tabella dello storico (\autoref{fig:schema-mappings}), con l'hash degli header, l'array degli header sorgenti originali, il mapping in formato JSON, il provider e il modello (\texttt{gemini-2.5-flash} oppure \texttt{MANUAL} per i mapping corretti dall'utente), un campo per la validazione semantica, e lo stato (\texttt{ACTIVE} o \texttt{OBSOLETE}). 
 
-Una decisione progettuale rilevante è stata quella di non salvare nella tabella i tentativi falliti, in questo modo un errore di mapping resta visibile soltanto nella timeline degli eventi della run, così che la tabella dello storico contenga solo mapping realmente utilizzabili. Quando viene salvato un nuovo mapping per lo stesso hash, il record precedente viene portato in \texttt{OBSOLETE}, facendo in modo che per ogni combinazione di tenant e hash sia sempre attivo al più un mapping.
+Una decisione progettuale rilevante è stata quella di non salvare nella tabella i tentativi falliti, in questo modo un errore di mapping resta visibile soltanto nella timeline degli eventi della run, così che la tabella dello storico contenga solo mapping realmente utilizzabili. Quando viene salvato un nuovo mapping per lo stesso hash, il record precedente viene portato nello stato \texttt{OBSOLETE}, facendo in modo che per ogni combinazione di tenant e hash sia sempre attivo al più un mapping.
 
 \subsection{Anteprima e conferma del mapping}
 \label{subsec:ai-mapping-conferma}
 
-Prima che l'importazione abbia effettivamente inizio, il mapping proposto dall'AI viene mostrato all'utente. A differenza degli altri passaggi della pipeline, che procedono in modo automatico fino al primo errore bloccante, qui il flusso si ferma e attende una conferma esplicita.
+Prima che l'importazione abbia effettivamente inizio, il mapping proposto dall'IA viene mostrato all'utente. A differenza degli altri passaggi della pipeline, che procedono in modo automatico fino al primo errore bloccante, qui il flusso si ferma e attende una conferma esplicita.
 
 Un nuovo endpoint (\texttt{POST /api/v1/etl/mapping-preview}) calcola il mapping con la stessa strategia a cascata descritta nella \autoref{subsec:ai-mapping-strategia}, ma, dato che l'importazione non è ancora stata avviata, non salva nessun dato nel database: si limita a restituire ad interfaccia l'origine del mapping, la corrispondenza proposta, l'elenco completo degli header canonici disponibili e di quelli obbligatori e, per ciascuna colonna del file, tre valori di esempio estratti dalle prime righe non vuote.
 
-Nel frontend, il dialogo di conferma (\autoref{fig:mappatura-errore}) compare solo quando il mapping proposto proviene dall'IA. L'utente visualizza una tabella con una riga per ciascuna colonna del file sorgente: una select permette di assegnare o correggere il target canonico, un badge segnala se la colonna è stata mappata dall'AI, esclusa dall'AI (evidenziata in giallo) oppure resa duplicata da una modifica manuale (evidenziata in rosso), infine ogni riga è espandibile, permettendo la visualizzazione dei primi tre valori di esempio della colonna, utili all'utente per capire a che colonna si fa riferimento senza dover aprire il file originale. Nella \autoref{fig:mappatura-errore}, ad esempio, la colonna \texttt{CODICE\_CAMPAGNA} è stata associata a un campo già assegnato (\texttt{BRAND\_CODE}) e viene quindi segnalata come duplicata in rosso, mentre il pannello di controllo in alto avverte del conflitto. Il pulsante di conferma resta disabilitato finché esistono target duplicati o campi obbligatori non assegnati, replicando lato client gli stessi vincoli imposti dal backend.
+Nel frontend, il dialogo di conferma (\autoref{fig:mappatura-errore}) compare solo quando il mapping proposto proviene dall'IA. L'utente visualizza una tabella con una riga per ciascuna colonna del file sorgente: un comando select permette di assegnare o correggere il target canonico, un badge segnala se la colonna è stata mappata dall'IA, esclusa dall'IA (evidenziata in giallo) oppure resa duplicata da una modifica manuale (evidenziata in rosso), infine ogni riga è espandibile, permettendo la visualizzazione dei primi tre valori di esempio della colonna, utili all'utente per capire a che colonna si fa riferimento senza dover aprire il file originale. Nella \autoref{fig:mappatura-errore}, ad esempio, la colonna \texttt{CODICE\_CAMPAGNA} è stata associata a un campo già assegnato (\texttt{BRAND\_CODE}) e viene quindi segnalata come duplicata in rosso, mentre il pannello di controllo in alto avverte del conflitto. Il pulsante di conferma resta disabilitato finché esistono target duplicati o campi obbligatori non assegnati, replicando lato client gli stessi vincoli imposti dal backend.
+
+Alla conferma il mapping viene inviato al backend nella stessa richiesta che avvia l'importazione. Il backend rivalida la correzione ricevuta dal client e solo se supera il controllo la salva come mapping manuale, in modo che la correzione dell'utente diventi parte dello storico riutilizzabile per i caricamenti successivi.
 
 \begin{figure}[H]
     \centering
@@ -574,14 +590,12 @@ Nel frontend, il dialogo di conferma (\autoref{fig:mappatura-errore}) compare so
     \label{fig:mappatura-errore}
 \end{figure}
 
-Alla conferma il mapping viene inviato al backend nella stessa richiesta che avvia l'importazione. Il backend rivalida la correzione ricevuta dal client e solo se supera il controllo la salva come mapping manuale, in modo che la correzione dell'utente diventi parte dello storico riutilizzabile per i caricamenti successivi.
-
 \subsection{Applicazione del mapping}
 \label{subsec:ai-mapping-riscrittura}
 
 Una volta risolto il mapping (da uno qualunque dei quattro livelli), quando è necessaria una trasformazione una funzione dedicata lo applica all'intero file: legge gli header originali, costruisce la riga di intestazione canonica nell'ordine atteso e riscrive ogni riga di dato collocando le colonne nelle posizioni corrette e lasciando vuote quelle assenti nella sorgente. Il risultato viene salvato come nuovo file accanto al file originale, che viene sempre conservato per consentire la tracciabilità del dato grezzo.
 
-L'intera operazione avviene durante l'upload, prima della suddivisione in chunk e dell'invio al workflow di normalizzazione. L'esito viene registrato nella timeline degli eventi della run, distinguendo se il mapping è stato recuperato dallo storico, generato dall'AI o confermato manualmente, così che l'utente possa ricostruirne l'origine dal pannello di dettaglio. In caso di errore (timeout di Gemini, risposta non valida, campi obbligatori non trovati, correzione manuale incompleta), la run viene portata in stato di fallimento immediatamente, prima di contattare n8n, con un messaggio diagnostico che indica la causa specifica del problema.
+L'intera operazione avviene durante l'upload, prima della suddivisione in chunk e dell'invio al workflow di normalizzazione. L'esito viene registrato nella timeline degli eventi della run, distinguendo se il mapping è stato recuperato dallo storico, generato dall'IA o confermato manualmente, così che l'utente possa ricostruirne l'origine dal pannello di dettaglio. In caso di errore (timeout di Gemini, risposta non valida, campi obbligatori non trovati, correzione manuale incompleta), la run viene portata in stato di fallimento immediatamente, prima di contattare n8n, con un messaggio diagnostico che indica la causa specifica del problema.
 
 
 \newpage
