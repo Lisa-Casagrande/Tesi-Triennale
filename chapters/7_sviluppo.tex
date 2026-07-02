@@ -420,7 +420,7 @@ await sequelize.query(
     { replacements: { nv: ids.at(-1), t: tableName }, transaction: tx },
 );
 \end{minted}
-\caption{Riserva atomica di un blocco di identificativi}
+\caption{Riserva di un blocco di identificativi in transazione}
 \label{listing:reserve-ids}
 \end{listing}
 
