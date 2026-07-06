@@ -1,7 +1,8 @@
 \documentclass[
     table,
     12pt,
-    oneside,
+    twoside,
+    openright,
     a4paper,
     italian
 ]{book}
@@ -32,14 +33,13 @@
 \begin{document}
     \frontmatter
     \input{preface/1_title_page}
-    \increasepagenumbering % increase the page numbrering by 1, in order to cout the frontispiece
+    \blankpage % increase the page numbrering by 1, in order to cout the frontispiece
     \input{preface/dedica}
     \input{preface/epigraph}
-    \input{preface/3_acknowledgements_relatrice}
+    %\input{preface/3_acknowledgements_relatrice}
     \input{preface/2_copyright}
     \input{preface/4_abstract}
-    \input{preface/5_table_of_contents}
-    \blankpage % example of a blank page that also increases the page couter by 1
+    \input{preface/5_table_of_contents} % example of a blank page that also increases the page couter by 1
 
     \mainmatter
     \input{chapters/1_introduction}
@@ -56,5 +56,5 @@
     \printglossary[type=main, title=Glossario, toctitle=Glossario]
     %\input{references/bibliography}
     \input{references/webliography}
-    %\input{preface/3_acknowledgements}
+    \input{preface/3_acknowledgements}
 \end{document}

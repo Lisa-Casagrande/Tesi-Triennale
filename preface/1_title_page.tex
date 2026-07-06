@@ -17,13 +17,13 @@
         \end{large}
 
         \vspace{25pt}
-        
-        \begin{figure}[htbp]
-            \centering
-            \includegraphics[alt={Emblema dell'Università degli Studi di Padova}, height=6cm]{img/logo_unipd.jpeg}
-        \end{figure}
 
-        
+        \begin{center}
+            \includegraphics[alt={Emblema dell'Università degli Studi di Padova}, height=6cm]{img/logo_unipd.jpeg}
+        \end{center}
+
+        \vspace{25pt}
+
         \begin{Large}
             \textbf{\myTitle}\\
         \end{Large}
@@ -34,26 +34,24 @@
             \textit{\myDegree}\\
         \end{large}
 
-        \vspace{50pt}
-        
-        \begin{normalsize}
-            \begin{flushleft}
-                \textit{Relatore}\\
-                \profTitle\ \myProf
-            \end{flushleft}
+        \vspace{\stretch{1.5}}
 
-            \vspace{-48pt}
-            
-            \begin{flushright}
-                \textit{\graduateTitle}\\
-                \myName\\
-                Matricola \myStudentID
-            \end{flushright}
-        \end{normalsize}
+        \noindent
+        \begin{minipage}[t]{0.48\textwidth}
+            \textit{Relatore}\\
+            \profTitle\ \myProf
+        \end{minipage}%
+        \hfill
+        \begin{minipage}[t]{0.48\textwidth}
+            \raggedleft
+            \textit{\graduateTitle}\\
+            \myName\\
+            Matricola \myStudentID
+        \end{minipage}
 
-        \vspace*{\fill}
-        
-        \line(1, 0){338} \\
+        \vspace{\stretch{1}}
+
+        \rule{\textwidth}{0.4pt} \\
         \begin{normalsize}
             \textsc{Anno Accademico \myAA}
         \end{normalsize}

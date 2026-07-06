@@ -53,6 +53,13 @@
 \setlength{\headheight}{14.5pt}
 \addtolength{\topmargin}{-2.45pt}
 
+% In twoside la classe book attiva \flushbottom, che stira lo spazio verticale
+% per far terminare tutte le pagine alla stessa altezza: davanti a un'interruzione
+% forzata (es. una figura [H] che non entra) questo crea vistosi buchi tra i
+% paragrafi. \raggedbottom ripristina il comportamento della modalità oneside:
+% le pagine possono finire un po' più corte, senza spazi elastici gonfiati.
+\raggedbottom
+
 % Add a subscript G to a glossary entry
 %\newcommand{\glox}{\textsubscript{{\textit{G}}}}  g in basso
 \newcommand{\glox}{\textsuperscript{{G}}}% g in alto e nera
