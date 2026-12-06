@@ -288,7 +288,7 @@
 % Make glossaries and bibliography
 \makeglossaries
 % Redefine the format for the glossary entries to be italic
-\renewcommand*{\glstextformat}[1]{\textcolor{hyperColor}{\textit{#1}\glox}}
+\renewcommand*{\glstextformat}[1]{\textcolor{black}{\textit{#1}\glox}}
 % Nella LISTA del glossario mostra ogni voce con l'iniziale maiuscola
 % (solo prima lettera). Non tocca \gls{} nel testo, che usa il campo "text"
 % e resta quindi minuscolo dove serve.
@@ -346,8 +346,8 @@
 }
 
 % Tutti i link del documento sono neri di default (vedi allcolors=black sopra);
-% i riferimenti al glossario e gli URL (sitografia e note a piè di pagina) restano blu:
-% i primi gestiti da \glstextformat, i secondi da urlcolor=hyperColor.
+% gli URL (sitografia e note a piè di pagina) restano blu, gestiti da urlcolor=hyperColor.
+% I riferimenti al glossario sono neri per la stampa (\glstextformat).
 
 % Set up captions
 \captionsetup{

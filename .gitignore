@@ -38,5 +38,6 @@
 build.log
 minted-caches/
 
-# PDF generato (tienilo commentato se vuoi versionarlo)
-thesis.pdf
+
+# Impostazioni dell'editor
+.vscode/
