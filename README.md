@@ -12,7 +12,7 @@ Anno accademico 2025/2026
 | Relatrice | Prof.ssa Ombretta Gaggi |
 | Azienda ospitante | Sinesy S.r.l. |
 
-## 📄 Leggi la tesi
+## Leggi la tesi
 
 - **Pubblicazione ufficiale (UNITESI, accesso aperto):** [thesis.unipd.it/handle/20.500.12608/111040](https://thesis.unipd.it/handle/20.500.12608/111040)
 - **PDF in questo repository:** [thesis.pdf](thesis.pdf)
